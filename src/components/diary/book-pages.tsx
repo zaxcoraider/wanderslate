@@ -42,7 +42,21 @@ function googleRoute(points: [number, number][]) {
 /** "Paris, Île-de-France, France" → "Paris" */
 const shortPlace = (place: string) => place.split(",")[0]!.trim();
 
-export function BookPageView({ page, style, mapSrc, locations, art }: { page: BookPage; style: StoryStyle; mapSrc: string | null; locations: string[]; art: Book["art"] }) {
+export function BookPageView({
+  page,
+  style,
+  mapSrc,
+  locations,
+  art,
+  sample = false,
+}: {
+  page: BookPage;
+  style: StoryStyle;
+  mapSrc: string | null;
+  locations: string[];
+  art: Book["art"];
+  sample?: boolean;
+}) {
   const w = WORDS[style];
   const inside = art.page;
   switch (page.kind) {
@@ -129,7 +143,9 @@ export function BookPageView({ page, style, mapSrc, locations, art }: { page: Bo
         </Page>
       );
 
-    case "scene":
+    case "scene": {
+      // In the demo, the landmark painting stands in for the visitor's own photo.
+      const painting = sample && !page.photo && page.sticker ? page.sticker : null;
       return (
         <Page style={style} art={inside} label={`Scene ${page.scene}`}>
           <div className="bk-inner">
@@ -142,13 +158,23 @@ export function BookPageView({ page, style, mapSrc, locations, art }: { page: Bo
                   {page.title}
                 </h2>
               </div>
-              {page.sticker && (
+              {page.sticker && !painting && (
                 // eslint-disable-next-line @next/next/no-img-element -- AI sticker from our own S3 (places only, checked by Nova)
                 <img className="bk-sticker" src={page.sticker} alt={`Sticker of ${page.landmark}`} loading="eager" />
               )}
             </header>
             <div className="bk-photo">
-              {page.photo ? <Img photo={page.photo} alt={`${page.title} at ${page.landmark}`} /> : <div className="bk-empty">This scene wasn&apos;t shot.</div>}
+              {page.photo ? (
+                <Img photo={page.photo} alt={`${page.title} at ${page.landmark}`} />
+              ) : painting ? (
+                <div className="bk-painting">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static demo art */}
+                  <img src={painting} alt={`Painting of ${page.landmark}`} loading="eager" />
+                  <span>Your photo goes here</span>
+                </div>
+              ) : (
+                <div className="bk-empty">This scene wasn&apos;t shot.</div>
+              )}
               {page.dialogue && <p className="bk-subtitle">{page.dialogue}</p>}
             </div>
             <p className="bk-caption">{page.caption}</p>
@@ -166,6 +192,7 @@ export function BookPageView({ page, style, mapSrc, locations, art }: { page: Bo
           </div>
         </Page>
       );
+    }
 
     case "end":
       return (

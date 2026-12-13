@@ -11,7 +11,7 @@ export default function DemoPage() {
   return (
     <div className="space-y-4 pt-4 print:p-0">
       <div className="print:hidden">
-        <p className="text-xs text-slate">Heist · Mumbai · sample storybook</p>
+        <p className="text-xs text-slate">Mystery · Kyoto · sample storybook</p>
         <h1 className="title text-2xl">{book.title}</h1>
       </div>
       <Flipbook

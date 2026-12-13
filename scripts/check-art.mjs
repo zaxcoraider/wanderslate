@@ -36,6 +36,18 @@ CITIES.mumbai = {
     ['Marine Drive', 18.9432, 72.8236, 'The getaway', 'The city lights cover the escape.', 'Drive.'],
   ],
 }
+CITIES.kyoto = {
+  place: 'Kyoto, Japan',
+  title: 'The lantern key',
+  stops: [
+    ['Kiyomizu-dera', 34.9949, 135.785, 'The note on the stage', 'A folded note waits on the wooden stage.', 'Who left this here?'],
+    ['Sannenzaka', 34.9965, 135.7811, 'Footsteps on the stairs', 'The same umbrella turns every corner ahead.', 'Slow down… or speed up?'],
+    ['Yasaka Pagoda', 34.9986, 135.7792, 'The five-storey witness', 'A tiny chalk fox on the pagoda gate.', 'A fox. Of course.'],
+    ['Yasaka Shrine', 35.0037, 135.7785, 'The lanterns', 'One lantern string holds a small brass key.', 'Too easy.'],
+    ['Gion Shirakawa', 35.0059, 135.7748, 'The willow bridge', 'The stream hides a little brass box.', 'So that is where you went.'],
+    ['Pontocho Alley', 35.005, 135.7708, 'The reveal', 'The box holds a photo of me from this morning.', 'It was me all along.'],
+  ],
+}
 const C = CITIES[city]
 const photos = readdirSync(photoDir).filter((f) => /^p\d+\.jpg$/.test(f)).map((f) => readFileSync(join(photoDir, f)))
 const db = createClientFromEnv()

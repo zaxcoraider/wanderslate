@@ -39,6 +39,8 @@ export type Book = {
   mapSrc: string | null;
   /** AI frame art for this city and style; null until it is made (the pages then draw a simple border). */
   art: { cover: string | null; page: string | null };
+  /** The demo: scenes without photos show their landmark painting where your photo would go. */
+  sample?: boolean;
 };
 
 /** Acts for chapter pages: a three-act film over N scenes. */
