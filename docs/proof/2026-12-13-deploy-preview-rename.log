@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env preview  # rename to trips + storybook, Sun Dec 13 16:49:53 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.3s
+
+DeploymentID 1cvff3lybm created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/1cvff3lybm
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 6.6s (0 applied, 1 skipped)
+  ✓ Built in 19s
+  ✓ Deployed in 8.1s
+  ✓ Deployment succeeded! (36s)
+✓ Backend READY on branch source-upload: no new migrations, 1 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
