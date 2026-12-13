@@ -1,0 +1,24 @@
+import type { StoryStyle } from "./schemas";
+
+export type DiaryRow = {
+  id: string;
+  title: string;
+  place_name: string;
+  style: StoryStyle;
+  scene_count: number;
+  status: "draft" | "shooting" | "assembled";
+  created_at: string;
+};
+
+export type SceneRow = {
+  id: string;
+  order_index: number;
+  landmark_name: string;
+  scene_title: string;
+  story_beat: string | null;
+  pose: string | null;
+  angle: string | null;
+  prop: string | null;
+  dialogue: string | null;
+  status: "todo" | "shot" | "approved";
+};

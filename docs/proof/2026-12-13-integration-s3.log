@@ -1,0 +1,17 @@
+$ aws amplifygen3 integration connect s3 --name photos --id wanderslate-photos-d037bd --env preview  # Sun Dec 13 11:42:45 IST 2026
+Failed to create integration: Unable to assume the role 'AmplifyGen3ServiceRole' in your account to prepare the resource. Verify that the role exists and its trust policy allows the Amplify service to assume it.
+$ aws amplifygen3 integration connect s3 --name photos --id wanderslate-photos-d037bd --env preview  # retry after policy, Sun Dec 13 12:06:16 IST 2026
+Failed to create integration: Unable to assume the role 'AmplifyGen3ServiceRole' in your account to prepare the resource. Verify that the role exists and its trust policy allows the Amplify service to assume it.
+$ aws amplifygen3 integration connect s3 --name photos --id wanderslate-photos-d037bd --env preview  # after attaching policy, Sun Dec 13 12:11:22 IST 2026
+Failed to create integration: Unable to assume the role 'AmplifyGen3ServiceRole' in your account to prepare the resource. Verify that the role exists and its trust policy allows the Amplify service to assume it.
+$ retry Sun Dec 13 12:13:52 IST 2026
+✓ Created S3 integration 'photos' (arn:aws:s3:::wanderslate-photos-d037bd)
+  Bucket:     arn:aws:s3:::wanderslate-photos-d037bd
+✓ Connected to preview
+
+Note: this integration's environment variables and session policy are not
+available to the app until the environment is deployed again.
+
+Next:
+  Deploy preview to apply it:
+    aws amplifygen3 deploy --env preview

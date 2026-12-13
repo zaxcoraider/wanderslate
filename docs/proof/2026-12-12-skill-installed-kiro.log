@@ -1,0 +1,142 @@
+# Agent Toolkit for AWS: aws-amplify skill installed for Kiro
+# Date: 2026-12-12 18:00 IST
+
+$ aws agent-toolkit add-skill --skill-name aws-amplify --agent kiro
+  Installed aws-amplify (v3) to Kiro — ~/.kiro/skills.
+
+$ aws agent-toolkit list-installed-skills --agent kiro
+{
+    "skills": [
+        {
+            "agent": "Kiro",
+            "name": "amazon-bedrock",
+            "path": "~/.kiro/skills/amazon-bedrock/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-ai-ml",
+            "path": "~/.kiro/skills/aws-ai-ml/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-amplify",
+            "path": "~/.kiro/skills/aws-amplify/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-auth",
+            "path": "~/.kiro/skills/aws-auth/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-billing-and-cost-management",
+            "path": "~/.kiro/skills/aws-billing-and-cost-management/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-cdk",
+            "path": "~/.kiro/skills/aws-cdk/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-cloudformation",
+            "path": "~/.kiro/skills/aws-cloudformation/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-compute",
+            "path": "~/.kiro/skills/aws-compute/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-containers",
+            "path": "~/.kiro/skills/aws-containers/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-database",
+            "path": "~/.kiro/skills/aws-database/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-deployment",
+            "path": "~/.kiro/skills/aws-deployment/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-iam",
+            "path": "~/.kiro/skills/aws-iam/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-investigation",
+            "path": "~/.kiro/skills/aws-investigation/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-messaging-and-streaming",
+            "path": "~/.kiro/skills/aws-messaging-and-streaming/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-networking",
+            "path": "~/.kiro/skills/aws-networking/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-observability",
+            "path": "~/.kiro/skills/aws-observability/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-sdk-js-v3-usage",
+            "path": "~/.kiro/skills/aws-sdk-js-v3-usage/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-sdk-python-usage",
+            "path": "~/.kiro/skills/aws-sdk-python-usage/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-sdk-swift-usage",
+            "path": "~/.kiro/skills/aws-sdk-swift-usage/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-security",
+            "path": "~/.kiro/skills/aws-security/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-serverless",
+            "path": "~/.kiro/skills/aws-serverless/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-storage",
+            "path": "~/.kiro/skills/aws-storage/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "aws-well-architected-review",
+            "path": "~/.kiro/skills/aws-well-architected-review/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "launch-with-aws",
+            "path": "~/.kiro/skills/launch-with-aws/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "ocr-document-processing-skill",
+            "path": "~/.kiro/skills/ocr-document-processing-skill/SKILL.md"
+        },
+        {
+            "agent": "Kiro",
+            "name": "signing-in-to-aws",
+            "path": "~/.kiro/skills/signing-in-to-aws/SKILL.md"
+        }
+    ]
+}
+

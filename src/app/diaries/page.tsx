@@ -1,0 +1,70 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { RequireAuth } from "@/components/require-auth";
+import { backend, friendlyError } from "@/lib/backend";
+import { STYLE_INFO } from "@/lib/schemas";
+import type { DiaryRow } from "@/lib/types";
+
+export default function DiariesPage() {
+  return <RequireAuth>{() => <DiaryList />}</RequireAuth>;
+}
+
+function DiaryList() {
+  const [diaries, setDiaries] = useState<DiaryRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    void (async () => {
+      const { data, error } = await backend()
+        .from("diaries")
+        .select("id, title, place_name, style, scene_count, status, created_at")
+        .order("created_at", { ascending: false });
+      if (error) setError(friendlyError(error));
+      else setDiaries((data ?? []) as DiaryRow[]);
+    })();
+  }, []);
+
+  return (
+    <div className="space-y-6 pt-6">
+      <div className="flex items-end justify-between gap-4">
+        <h1 className="title text-2xl">My diaries</h1>
+        <Link href="/diaries/new" className="btn-primary">
+          Start a diary
+        </Link>
+      </div>
+
+      {error && (
+        <p role="alert" className="text-take">
+          {error}
+        </p>
+      )}
+      {!error && diaries === null && <p className="text-slate">Loading your diaries…</p>}
+      {diaries?.length === 0 && (
+        <div className="rounded border-2 border-dashed border-board p-8 text-center">
+          <p>No diaries yet. Start one for your next trip, or your own city.</p>
+        </div>
+      )}
+      {diaries && diaries.length > 0 && (
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {diaries.map((d) => (
+            <li key={d.id}>
+              <Link href={`/diaries/${d.id}`} className="block rounded border border-board bg-white p-4 no-underline hover:shadow-md">
+                <p className="text-xs text-slate">
+                  {STYLE_INFO[d.style].name} · {d.scene_count} scenes · {statusLabel(d.status)}
+                </p>
+                <p className="title text-lg">{d.title}</p>
+                <p className="text-sm">{d.place_name}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function statusLabel(s: DiaryRow["status"]) {
+  return s === "draft" ? "Script to write" : s === "shooting" ? "Shooting" : "Assembled";
+}

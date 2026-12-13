@@ -1,0 +1,24 @@
+$ aws amplifygen3 create --name wanderslate  # via aws-amplify skill, Sun Dec 13 11:42:33 IST 2026
+Waiting for IAM role to become available...
+
+✓ App 'wanderslate' created successfully.
+
+Configuration file unchanged:
+    amplify.jsonc
+
+Website URL will be created after the first deployment.
+
+Environments created:
+  - preview  (default)
+  - production
+
+Next:
+  Deploy to preview:
+    aws amplifygen3 deploy
+  Deploy to production:
+    aws amplifygen3 deploy -e production
+  Change app settings (build commands, WAF):
+    aws amplifygen3 app edit
+
+Using an AI coding agent? Install the Amplify Gen 3 skill so the agent knows the Gen 3 commands and config:
+    aws agent-toolkit add-skill --skill-name aws-amplify

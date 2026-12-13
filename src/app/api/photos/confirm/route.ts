@@ -1,0 +1,56 @@
+import { z } from "zod";
+import { PHOTO_MAX_BYTES } from "@/lib/schemas";
+import { getServerUser } from "@/server/auth";
+import { adminDb } from "@/server/db";
+import { fail, ok } from "@/server/http";
+import { deleteObject, hasExif, headObject, keyBelongsTo, presignView, storageConfigured } from "@/server/storage";
+
+export const dynamic = "force-dynamic";
+
+const confirmSchema = z.object({
+  scene_id: z.uuid(),
+  key: z.string().max(300),
+  width: z.number().int().positive().max(8000),
+  height: z.number().int().positive().max(8000),
+});
+
+// After the browser uploads: check the object is ours, is a small JPEG with no EXIF, then record it.
+export async function POST(request: Request) {
+  const user = await getServerUser();
+  if (!user) return fail(401, "signed_out", "Sign in to upload photos.");
+  if (!storageConfigured()) return fail(503, "storage_off", "Photo uploads aren't switched on yet. Try again later.");
+
+  const parsed = confirmSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return fail(400, "bad_request", "Something was off with that upload. Try again.");
+  const { scene_id, key, width, height } = parsed.data;
+  if (!keyBelongsTo(key, user.id, scene_id)) return fail(403, "forbidden", "That upload doesn't belong to you.");
+
+  const db = adminDb();
+  const { data: scene } = await db.from("scenes").select("id").eq("id", scene_id).eq("user_id", user.id).maybeSingle();
+  if (!scene) return fail(404, "not_found", "We couldn't find that scene.");
+
+  let head;
+  try {
+    head = await headObject(key);
+  } catch {
+    return fail(400, "missing_upload", "The upload didn't finish. Try again.");
+  }
+  if (head.ContentType !== "image/jpeg" || (head.ContentLength ?? 0) > PHOTO_MAX_BYTES) {
+    await deleteObject(key);
+    return fail(400, "bad_file", "That file isn't a photo. Upload a JPG or PNG under 10 MB.");
+  }
+  if (await hasExif(key)) {
+    await deleteObject(key);
+    return fail(400, "exif", "That photo still had location data, so we didn't keep it. Try again from the app.");
+  }
+
+  const { data: photo, error } = await db
+    .from("photos")
+    .insert({ scene_id, user_id: user.id, s3_key: key, width, height, exif_stripped: true })
+    .select("id")
+    .single();
+  if (error || !photo) return fail(500, "db_error", "We saved the photo but couldn't record it. Try again.");
+  await db.from("scenes").update({ status: "shot" }).eq("id", scene_id).eq("user_id", user.id);
+
+  return ok({ photo_id: (photo as { id: string }).id, view_url: await presignView(key) });
+}

@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env preview  # shoot page button bar fix, Sun Dec 13 12:25:10 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.2s
+
+DeploymentID 8d0bkwce1c created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/8d0bkwce1c
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 23s (0 applied, 1 skipped)
+  ✓ Built in 14s
+  ✓ Deployed in 7.1s
+  ✓ Deployment succeeded! (47s)
+✓ Backend READY on branch source-upload: no new migrations, 1 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200 after 1s
+The change reaches all visitors in about 5 to 10 seconds.

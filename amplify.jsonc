@@ -1,0 +1,19 @@
+{
+  "name": "wanderslate",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      // Shown to users on sign-in pages and in auth email.
+      "appName": "Wanderslate",
+      "emailAndPassword": { "enabled": true, "minPasswordLength": 8 }
+    }
+  }
+}
