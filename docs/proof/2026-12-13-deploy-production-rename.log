@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # rename to trips + storybook, Sun Dec 13 16:52:15 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 2.6s
+
+DeploymentID phj7gpgfyw created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/phj7gpgfyw
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 6.7s (0 applied, 1 skipped)
+  ✓ Built in 16s
+  ✓ Deployed in 6.1s
+  ✓ Deployment succeeded! (31s)
+✓ Backend READY on branch production: no new migrations, 1 already applied; /health answers 200
+✓ https://wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
