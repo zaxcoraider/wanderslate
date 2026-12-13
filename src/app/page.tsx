@@ -26,11 +26,11 @@ export default function Home() {
           </h1>
           <p className="max-w-prose">
             Pick a place and a story style. Wanderslate writes a story across real landmarks, gives you a
-            shot card for every spot, and turns your real photos into a storybook diary.
+            shot card for every spot, and turns your real photos into a storybook.
           </p>
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/diaries/new" className="btn-primary">
-              Start a diary
+            <Link href="/trips/new" className="btn-primary">
+              Start a trip
             </Link>
             <Link href="/demo" className="underline underline-offset-4">
               Flip through the demo
@@ -48,7 +48,7 @@ export default function Home() {
           {[
             ["Script", "Choose a heist, a romance or a mystery. The story walks you through real landmarks in route order."],
             ["Shoot", "At each spot, the shot card tells you the pose, the angle and the line. A director checks every take."],
-            ["Storybook", "Your real photos become a styled diary. Share it with a link or save it as a PDF."],
+            ["Storybook", "Your real photos become a styled storybook. Share it with a link or save it as a PDF."],
           ].map(([title, body], i) => (
             <li key={title} className="border-t-2 border-ink pt-3">
               <p className="title text-lg">

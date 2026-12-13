@@ -19,7 +19,7 @@ const bigShoulders = Big_Shoulders({
 export const metadata: Metadata = {
   title: { default: "Wanderslate: your trip is a movie", template: "%s · Wanderslate" },
   description:
-    "Pick a place and a story style. Wanderslate writes the script across real landmarks, gives you a shot card for each spot, and turns your real photos into a storybook diary.",
+    "Pick a place and a story style. Wanderslate writes the script across real landmarks, gives you a shot card for each spot, and turns your real photos into a storybook.",
 };
 
 export const viewport: Viewport = {

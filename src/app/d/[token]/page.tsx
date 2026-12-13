@@ -5,7 +5,7 @@ import { loadBook } from "@/server/book";
 import { sharedDiaryId } from "@/server/share";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "A shared diary", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "A shared storybook", robots: { index: false, follow: false } };
 
 // GET /d/:token → a read-only shared diary. Anyone with the link, only while sharing is on.
 export default async function SharedDiaryPage({ params }: PageProps<"/d/[token]">) {
@@ -16,10 +16,10 @@ export default async function SharedDiaryPage({ params }: PageProps<"/d/[token]"
   if (!book) {
     return (
       <div className="space-y-4 pt-10">
-        <h1 className="title text-2xl">This diary isn&apos;t shared</h1>
+        <h1 className="title text-2xl">This storybook isn&apos;t shared</h1>
         <p>The link may have been turned off by its owner. Ask them for a new one.</p>
         <Link href="/demo" className="btn-secondary">
-          Flip through the demo diary
+          Flip through a sample storybook
         </Link>
       </div>
     );
@@ -34,7 +34,7 @@ export default async function SharedDiaryPage({ params }: PageProps<"/d/[token]"
           <p className="text-sm">
             Made with Wanderslate.{" "}
             <Link href="/" className="underline underline-offset-4">
-              Make your own trip diary
+              Make your own trip storybook
             </Link>
           </p>
         }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Flipbook } from "@/components/diary/flipbook";
 import { demoBook } from "@/lib/demo-book";
 
-export const metadata: Metadata = { title: "Demo diary" };
+export const metadata: Metadata = { title: "Sample storybook" };
 
 // The no-login demo: a finished storybook anyone can flip through (judges included).
 export default function DemoPage() {
@@ -11,14 +11,14 @@ export default function DemoPage() {
   return (
     <div className="space-y-4 pt-4 print:p-0">
       <div className="print:hidden">
-        <p className="text-xs text-slate">Heist · Mumbai · sample diary</p>
+        <p className="text-xs text-slate">Heist · Mumbai · sample storybook</p>
         <h1 className="title text-2xl">{book.title}</h1>
       </div>
       <Flipbook
         book={book}
         toolbar={
-          <Link href="/diaries/new" className="btn-primary w-full">
-            Start your own diary
+          <Link href="/trips/new" className="btn-primary w-full">
+            Start your own trip
           </Link>
         }
       />

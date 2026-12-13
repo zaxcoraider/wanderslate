@@ -11,8 +11,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/diaries/[id]
   const user = await getServerUser();
   if (!user) return fail(401, "signed_out", "Sign in to see the map.");
   const id = z.uuid().safeParse((await ctx.params).id);
-  if (!id.success) return fail(400, "bad_request", "That diary link isn't right.");
+  if (!id.success) return fail(400, "bad_request", "That trip link isn't right.");
   const { data } = await adminDb().from("diaries").select("id").eq("id", id.data).eq("user_id", user.id).maybeSingle();
-  if (!data) return fail(404, "not_found", "We couldn't find that diary.");
+  if (!data) return fail(404, "not_found", "We couldn't find that trip.");
   return routeMapResponse(id.data, "private, max-age=86400", mapShape(request));
 }

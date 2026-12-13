@@ -39,12 +39,12 @@ function NewDiaryForm() {
       .single();
     setBusy(false);
     if (error || !data) return setError(friendlyError(error));
-    router.push(`/diaries/${(data as { id: string }).id}`);
+    router.push(`/trips/${(data as { id: string }).id}`);
   }
 
   return (
     <form onSubmit={submit} className="space-y-8 pt-6">
-      <h1 className="title text-2xl">Start a diary</h1>
+      <h1 className="title text-2xl">Start a trip</h1>
 
       <div className="space-y-2">
         <label htmlFor="place" className="title block text-lg">
@@ -91,7 +91,7 @@ function NewDiaryForm() {
         </p>
       )}
       <button type="submit" className="btn-primary w-full sm:w-auto" disabled={busy}>
-        {busy ? "Saving…" : "Create diary"}
+        {busy ? "Saving…" : "Create trip"}
       </button>
     </form>
   );

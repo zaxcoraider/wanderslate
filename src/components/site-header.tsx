@@ -29,8 +29,8 @@ export function SiteHeader() {
         )}
         {session.status === "signed-in" && (
           <>
-            <Link href="/diaries" className="underline underline-offset-4">
-              My diaries
+            <Link href="/trips" className="underline underline-offset-4">
+              My trips
             </Link>
             <button type="button" onClick={signOut} className="min-h-11 underline underline-offset-4">
               Sign out

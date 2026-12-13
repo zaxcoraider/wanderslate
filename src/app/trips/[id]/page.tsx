@@ -104,9 +104,9 @@ function Storyboard() {
   if (state === "missing")
     return (
       <div className="space-y-4 pt-10">
-        <p>We couldn&apos;t find that diary. It may have been deleted, or it belongs to another account.</p>
-        <Link href="/diaries" className="btn-secondary">
-          Back to my diaries
+        <p>We couldn&apos;t find that trip. It may have been deleted, or it belongs to another account.</p>
+        <Link href="/trips" className="btn-secondary">
+          Back to my trips
         </Link>
       </div>
     );
@@ -135,7 +135,7 @@ function Storyboard() {
           <p className="text-sm">
             {diary.place_lat != null
               ? `The AI will scout real landmarks in ${diary.place_name}, plan a walking route, and write a ${STYLE_INFO[diary.style].name.toLowerCase()} story with a shot card for each stop. It takes about 20 seconds.`
-              : `This diary has no map location, so the AI can't scout landmarks. You'll get a ready-made ${STYLE_INFO[diary.style].name.toLowerCase()} script that works anywhere.`}
+              : `This trip has no map location, so the AI can't scout landmarks. You'll get a ready-made ${STYLE_INFO[diary.style].name.toLowerCase()} script that works anywhere.`}
           </p>
           {error && (
             <p role="alert" className="text-sm text-take">
@@ -178,15 +178,15 @@ function Storyboard() {
                   <span className={`text-xs ${s.status === "approved" ? "font-bold text-ink" : "text-slate"}`}>
                     {s.status === "todo" ? "Not shot yet" : s.status === "shot" ? "Shot, not kept yet" : "✓ In the can"}
                   </span>
-                  <Link href={`/diaries/${diary.id}/shoot/${s.id}`} className={`${s.status === "todo" ? "btn-primary" : "btn-secondary"} text-sm`}>
+                  <Link href={`/trips/${diary.id}/shoot/${s.id}`} className={`${s.status === "todo" ? "btn-primary" : "btn-secondary"} text-sm`}>
                     {s.status === "todo" ? "Shoot this scene" : s.status === "shot" ? "Review the take" : "Retake"}
                   </Link>
                 </div>
               </li>
             ))}
           </ol>
-          <Link href={`/diaries/${diary.id}/view`} className="btn-primary w-full">
-            Open the diary
+          <Link href={`/trips/${diary.id}/view`} className="btn-primary w-full">
+            Open the storybook
           </Link>
         </>
       )}

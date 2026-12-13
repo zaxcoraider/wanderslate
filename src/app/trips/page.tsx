@@ -29,9 +29,9 @@ function DiaryList() {
   return (
     <div className="space-y-6 pt-6">
       <div className="flex items-end justify-between gap-4">
-        <h1 className="title text-2xl">My diaries</h1>
-        <Link href="/diaries/new" className="btn-primary">
-          Start a diary
+        <h1 className="title text-2xl">My trips</h1>
+        <Link href="/trips/new" className="btn-primary">
+          Start a trip
         </Link>
       </div>
 
@@ -40,17 +40,17 @@ function DiaryList() {
           {error}
         </p>
       )}
-      {!error && diaries === null && <p className="text-slate">Loading your diaries…</p>}
+      {!error && diaries === null && <p className="text-slate">Loading your trips…</p>}
       {diaries?.length === 0 && (
         <div className="rounded border-2 border-dashed border-board p-8 text-center">
-          <p>No diaries yet. Start one for your next trip, or your own city.</p>
+          <p>No trips yet. Start one for your next trip, or for a walk in your own city.</p>
         </div>
       )}
       {diaries && diaries.length > 0 && (
         <ul className="grid gap-4 sm:grid-cols-2">
           {diaries.map((d) => (
             <li key={d.id}>
-              <Link href={`/diaries/${d.id}`} className="block rounded border border-board bg-white p-4 no-underline hover:shadow-md">
+              <Link href={`/trips/${d.id}`} className="block rounded border border-board bg-white p-4 no-underline hover:shadow-md">
                 <p className="text-xs text-slate">
                   {STYLE_INFO[d.style].name} · {d.scene_count} scenes · {statusLabel(d.status)}
                 </p>

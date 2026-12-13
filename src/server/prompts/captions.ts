@@ -9,7 +9,7 @@ import type { StoryStyle } from "@/lib/schemas";
 export function captionsSchema(count: number) {
   return z.object({
     cover_quote: z.string().min(5).max(400).describe("One line for the cover, like a film poster tagline"),
-    end_line: z.string().min(5).max(400).describe("The last line of the diary, a quiet ending"),
+    end_line: z.string().min(5).max(400).describe("The last line of the storybook, a quiet ending"),
     captions: z.array(z.string().min(5).max(400)).length(count).describe(`Exactly ${count} captions, one per scene, in order`),
   });
 }

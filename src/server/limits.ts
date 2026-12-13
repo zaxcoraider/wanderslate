@@ -15,7 +15,7 @@ export async function aiEnabled(): Promise<boolean> {
 /** Checks the off switch and the user's daily limit for one kind of AI call. */
 export async function checkLimit(userId: string, kind: UsageKind): Promise<LimitCheck> {
   if (!(await aiEnabled())) {
-    return { ok: false, reason: "ai_paused", message: "AI is paused right now. You can still use ready-made scripts and your saved diaries." };
+    return { ok: false, reason: "ai_paused", message: "AI is paused right now. You can still use ready-made scripts and your saved trips." };
   }
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const { count, error } = await adminDb()

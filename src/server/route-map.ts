@@ -13,7 +13,7 @@ export async function routeMapResponse(diaryId: string, cache: string, shape: Ma
   const points = ((data ?? []) as { landmark_lat: number | null; landmark_lng: number | null }[])
     .filter((s) => s.landmark_lat != null && s.landmark_lng != null)
     .map((s) => [s.landmark_lng, s.landmark_lat] as LngLat);
-  if (points.length === 0) return fail(404, "no_points", "This diary has no map locations.");
+  if (points.length === 0) return fail(404, "no_points", "This trip has no map locations.");
   try {
     const png = await staticRouteMap(points, shape);
     return new Response(png, { headers: { "content-type": "image/png", "cache-control": cache } });

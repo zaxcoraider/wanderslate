@@ -101,7 +101,7 @@ function Shoot() {
     return (
       <div className="space-y-4 pt-10">
         <p>{phase.kind === "error" ? phase.message : "We couldn't find that scene."}</p>
-        <Link href={`/diaries/${id}`} className="btn-secondary">
+        <Link href={`/trips/${id}`} className="btn-secondary">
           Back to the storyboard
         </Link>
       </div>
@@ -110,7 +110,7 @@ function Shoot() {
   const busy = phase.kind === "working";
   return (
     <div className="space-y-5 pt-6">
-      <Link href={`/diaries/${id}`} className="text-sm underline underline-offset-4">
+      <Link href={`/trips/${id}`} className="text-sm underline underline-offset-4">
         ← Storyboard
       </Link>
 
@@ -144,7 +144,7 @@ function Shoot() {
 
       <div aria-live="polite" className="min-h-6 space-y-2 text-sm">
         {phase.kind === "working" && <p className="text-slate">{phase.label}</p>}
-        {phase.kind !== "working" && scene.status === "approved" && <p className="font-bold">✓ In the can. This take goes in your diary.</p>}
+        {phase.kind !== "working" && scene.status === "approved" && <p className="font-bold">✓ In the can. This take goes in your storybook.</p>}
         {phase.kind !== "working" && scene.status !== "approved" && note?.verdict === "approve" && <p>The director likes it. Keep this take, or shoot another.</p>}
         {phase.kind !== "working" && scene.status !== "approved" && note?.verdict === "retake" && (
           <p>
@@ -165,7 +165,7 @@ function Shoot() {
       )}
 
       {scene.status === "approved" && phase.kind !== "working" && (
-        <Link href={`/diaries/${id}`} className="btn-secondary w-full">
+        <Link href={`/trips/${id}`} className="btn-secondary w-full">
           Back to the storyboard
         </Link>
       )}

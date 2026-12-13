@@ -24,7 +24,7 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/diaries/[i
   const user = await getServerUser();
   if (!user) return fail(401, "signed_out", "Sign in to write a script.");
   const id = z.uuid().safeParse((await ctx.params).id);
-  if (!id.success) return fail(400, "bad_request", "That diary link isn't right.");
+  if (!id.success) return fail(400, "bad_request", "That trip link isn't right.");
 
   const db = adminDb();
   const { data: diary, error } = await db
@@ -33,12 +33,12 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/diaries/[i
     .eq("id", id.data)
     .eq("user_id", user.id)
     .maybeSingle();
-  if (error) return fail(500, "db_error", "We couldn't load that diary. Try again.");
-  if (!diary) return fail(404, "not_found", "We couldn't find that diary.");
+  if (error) return fail(500, "db_error", "We couldn't load that trip. Try again.");
+  if (!diary) return fail(404, "not_found", "We couldn't find that trip.");
   const d = diary as DiaryForStory;
 
   const { count } = await db.from("scenes").select("id", { count: "exact", head: true }).eq("diary_id", d.id).eq("user_id", user.id);
-  if ((count ?? 0) > 0) return fail(409, "already_written", "This diary already has a script.");
+  if ((count ?? 0) > 0) return fail(409, "already_written", "This trip already has a script.");
 
   const limit = await checkLimit(user.id, "story");
   const encoder = new TextEncoder();
@@ -65,7 +65,7 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/diaries/[i
         const rows = result.scenes.map((s) => ({ ...s, diary_id: d.id, user_id: user.id }));
         const ins = await db.from("scenes").insert(rows);
         if (ins.error) {
-          send({ type: "error", message: ins.error.code === "23505" ? "This diary already has a script. Refresh the page." : "We wrote the script but couldn't save it. Try again." });
+          send({ type: "error", message: ins.error.code === "23505" ? "This trip already has a script. Refresh the page." : "We wrote the script but couldn't save it. Try again." });
           return;
         }
         await db

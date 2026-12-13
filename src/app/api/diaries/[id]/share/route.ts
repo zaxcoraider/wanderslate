@@ -12,14 +12,14 @@ const bodySchema = z.object({ public: z.boolean() });
 // Diaries are private by default; turning sharing off kills the old link for good (rules.md 2.6).
 export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id]/share">) {
   const user = await getServerUser();
-  if (!user) return fail(401, "signed_out", "Sign in to share your diary.");
+  if (!user) return fail(401, "signed_out", "Sign in to share your storybook.");
   const id = z.uuid().safeParse((await ctx.params).id);
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!id.success || !body.success) return fail(400, "bad_request", "That request isn't right.");
 
   const db = adminDb();
   const { count } = await db.from("pages").select("id", { count: "exact", head: true }).eq("diary_id", id.data).eq("user_id", user.id);
-  if (body.data.public && !count) return fail(409, "not_assembled", "Assemble the diary before you share it.");
+  if (body.data.public && !count) return fail(409, "not_assembled", "Make the storybook before you share it.");
 
   const token = body.data.public ? randomBytes(16).toString("base64url") : null;
   const { data, error } = await db
@@ -30,6 +30,6 @@ export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id
     .select("id")
     .maybeSingle();
   if (error) return fail(500, "db_error", "We couldn't change sharing. Try again.");
-  if (!data) return fail(404, "not_found", "We couldn't find that diary.");
+  if (!data) return fail(404, "not_found", "We couldn't find that trip.");
   return ok({ share: token ? { token } : null });
 }

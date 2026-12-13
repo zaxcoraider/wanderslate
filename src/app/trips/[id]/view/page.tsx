@@ -31,7 +31,7 @@ function Viewer() {
   }, [id]);
 
   async function assemble() {
-    setBusy("Assembling your diary…");
+    setBusy("Making your storybook…");
     setNotice(null);
     const res = await post(`/api/diaries/${id}/assemble`, {});
     if (!res.ok) setNotice(res.message);
@@ -52,7 +52,7 @@ function Viewer() {
   async function copyLink(token: string) {
     const url = `${window.location.origin}/d/${token}`;
     try {
-      if (navigator.share) await navigator.share({ title: state.kind === "ready" ? state.book?.title : "My diary", url });
+      if (navigator.share) await navigator.share({ title: state.kind === "ready" ? state.book?.title : "My storybook", url });
       else {
         await navigator.clipboard.writeText(url);
         setCopied(true);
@@ -62,12 +62,12 @@ function Viewer() {
     }
   }
 
-  if (state.kind === "loading") return <p className="pt-10 text-slate">Opening your diary…</p>;
+  if (state.kind === "loading") return <p className="pt-10 text-slate">Opening your storybook…</p>;
   if (state.kind === "error")
     return (
       <div className="space-y-4 pt-10">
         <p role="alert">{state.message}</p>
-        <Link href={`/diaries/${id}`} className="btn-secondary">
+        <Link href={`/trips/${id}`} className="btn-secondary">
           Back to the storyboard
         </Link>
       </div>
@@ -83,17 +83,17 @@ function Viewer() {
   if (!state.book) {
     return (
       <div className="space-y-5 pt-6">
-        <Link href={`/diaries/${id}`} className="text-sm underline underline-offset-4">
+        <Link href={`/trips/${id}`} className="text-sm underline underline-offset-4">
           ← Storyboard
         </Link>
-        <h1 className="title text-2xl">Assemble your diary</h1>
+        <h1 className="title text-2xl">Make your storybook</h1>
         <p className="max-w-prose">
           Wanderslate turns your script and your kept takes into a storybook: a cover, chapters, your real photos with captions, the route map and an
-          ending. Scenes you haven&apos;t shot get an empty frame, and you can assemble again any time.
+          ending. Scenes you haven&apos;t shot get an empty frame, and you can make it again any time.
         </p>
         {status}
         <button type="button" className="btn-primary w-full sm:w-auto" onClick={assemble} disabled={!!busy}>
-          Assemble diary
+          Make the storybook
         </button>
       </div>
     );
@@ -103,7 +103,7 @@ function Viewer() {
   return (
     <div className="space-y-4 pt-4 print:p-0">
       <div className="flex items-center justify-between gap-3 print:hidden">
-        <Link href={`/diaries/${id}`} className="text-sm underline underline-offset-4">
+        <Link href={`/trips/${id}`} className="text-sm underline underline-offset-4">
           ← Storyboard
         </Link>
         <h1 className="title truncate text-lg">{book.title}</h1>
@@ -116,7 +116,7 @@ function Viewer() {
             <div className="grid gap-3 sm:grid-cols-3">
               {share ? (
                 <button type="button" className="btn-primary" onClick={() => copyLink(share.token)} disabled={!!busy}>
-                  {copied ? "Link copied" : "Share diary"}
+                  {copied ? "Link copied" : "Share storybook"}
                 </button>
               ) : (
                 <button type="button" className="btn-primary" onClick={() => setSharing(true)} disabled={!!busy}>
@@ -127,12 +127,12 @@ function Viewer() {
                 Export PDF
               </button>
               <button type="button" className="btn-secondary" onClick={assemble} disabled={!!busy}>
-                Assemble again
+                Make it again
               </button>
             </div>
             {share && (
               <p className="text-xs text-slate">
-                Anyone with the link can view this diary.{" "}
+                Anyone with the link can view this storybook.{" "}
                 <button type="button" className="underline underline-offset-4" onClick={() => setSharing(false)} disabled={!!busy}>
                   Turn off the link
                 </button>
@@ -148,7 +148,7 @@ function Viewer() {
 
 async function fetchBook(id: string): Promise<State> {
   const res = await fetch(`/api/diaries/${id}/book`).then((r) => r.json()).catch(() => null);
-  if (!res?.ok) return { kind: "error", message: res?.message ?? "We couldn't load your diary. Check your connection and try again." };
+  if (!res?.ok) return { kind: "error", message: res?.message ?? "We couldn't load your storybook. Check your connection and try again." };
   return { kind: "ready", book: res.book, share: res.share };
 }
 

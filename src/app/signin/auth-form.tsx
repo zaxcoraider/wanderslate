@@ -90,5 +90,5 @@ export function AuthForm() {
 
 /** Only allow redirects to our own paths, never to another site. */
 function safeNext(value: string | null): string {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/diaries";
+  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/trips";
 }
