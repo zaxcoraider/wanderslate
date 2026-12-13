@@ -27,7 +27,7 @@ const STOPS = [
   ['Purana Qila', 28.6096, 77.2437, 'The reveal', 'The answer was in the old fort.', 'Of course.'],
 ]
 const results = []
-for (const style of ['heist', 'romance', 'mystery']) {
+for (const style of ['adventure', 'heist', 'romance', 'mystery', 'comedy', 'scifi']) {
   const diary = (await db.from('diaries').insert({ title: `Delhi ${style}`, place_name: 'New Delhi', style, scene_count: 4 }).select('id').single()).data
   const scenes = (await db.from('scenes').insert(STOPS.map(([n, lat, lng, t, beat, line], i) => ({ diary_id: diary.id, order_index: i, landmark_name: n, landmark_lat: lat, landmark_lng: lng, scene_title: t, story_beat: beat, dialogue: line }))).select('id, order_index')).data
   scenes.sort((a, b) => a.order_index - b.order_index)

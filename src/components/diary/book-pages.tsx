@@ -1,14 +1,20 @@
+import type { CSSProperties, ReactNode } from "react";
 import type { BookPage, PhotoView } from "@/lib/book";
+import { frameArt } from "@/lib/frames";
 import { fitMap, MAP_SIZES } from "@/lib/map-fit";
 import type { StoryStyle } from "@/lib/schemas";
 
-// The film storybook: a poster, a locations map, title cards, one film frame per scene, and end credits.
-// Styles change colours, fonts and words (diary.css); photos are always shown big, straight and unfiltered.
+// The framed storybook: every page sits inside the style's watercolor frame (diary.css).
+// Cover = the trip name big in the middle; then the locations, title cards, one page per scene, and credits.
+// Photos are always big, straight and unfiltered.
 
 const WORDS: Record<StoryStyle, { genre: string; part: string; end: string }> = {
+  adventure: { genre: "An adventure", part: "Part", end: "Quest complete" },
   heist: { genre: "A heist film", part: "Part", end: "Case closed" },
   romance: { genre: "A love story", part: "Chapter", end: "Fin" },
-  mystery: { genre: "A noir mystery", part: "Part", end: "The end" },
+  mystery: { genre: "A mystery", part: "Part", end: "The end" },
+  comedy: { genre: "A comedy", part: "Part", end: "That's a wrap" },
+  scifi: { genre: "A sci-fi story", part: "Part", end: "End of transmission" },
 };
 const ROMAN = ["I", "II", "III", "IV", "V"];
 
@@ -17,109 +23,128 @@ function Img({ photo, alt }: { photo: PhotoView; alt: string }) {
   return <img src={photo.url} alt={alt} loading="eager" decoding="async" />;
 }
 
+function Page({ style, kind, label, children }: { style: StoryStyle; kind: "cover" | "page"; label: string; children: ReactNode }) {
+  const art = frameArt(style, kind);
+  return (
+    <section className={`book-page theme-${style} ${art ? "" : "bk-noart"}`} style={art ? ({ "--bk-art": `url(${art})` } as CSSProperties) : undefined} aria-label={label}>
+      {children}
+    </section>
+  );
+}
+
+/** "Paris, Île-de-France, France" → "Paris" */
+const shortPlace = (place: string) => place.split(",")[0]!.trim();
+
 export function BookPageView({ page, style, mapSrc, locations }: { page: BookPage; style: StoryStyle; mapSrc: string | null; locations: string[] }) {
   const w = WORDS[style];
   switch (page.kind) {
-    case "cover":
+    case "cover": {
+      const name = shortPlace(page.place);
+      const size = name.length <= 6 ? "17cqw" : name.length <= 10 ? "13cqw" : name.length <= 16 ? "9.5cqw" : "7.5cqw";
       return (
-        <section className={`book-page theme-${style}`} aria-label="Cover">
-          <div className="bk-cover">{page.photo ? <Img photo={page.photo} alt={`Poster: ${page.title}`} /> : <div className="bk-empty" />}</div>
-          <div className="bk-poster">
-            <p className="bk-kicker" style={{ color: "#fff", opacity: 0.85 }}>
-              Wanderslate presents
+        <Page style={style} kind="cover" label="Cover">
+          <div className="bk-cover-inner">
+            <p className="bk-kicker">{w.genre}</p>
+            <h2 className="bk-place" style={{ fontSize: size }}>
+              {name}
+            </h2>
+            <div className="bk-rule" aria-hidden />
+            <p className="bk-title" style={{ fontSize: page.title.length > 26 ? "5.2cqw" : "6.4cqw" }}>
+              {page.title}
             </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: "3cqw" }}>
-              <h2 className="bk-title" style={{ fontSize: page.title.length > 24 ? "11cqw" : "14cqw" }}>
-                {page.title}
-              </h2>
-              <p style={{ fontSize: "4.4cqw", maxWidth: "92%" }}>{page.quote}</p>
-              <p className="bk-small" style={{ letterSpacing: "0.08em" }}>
-                {w.genre} · Shot on location in {page.place}
-              </p>
-            </div>
+            {page.photo && (
+              <div className="bk-polaroid">
+                <Img photo={page.photo} alt={`Cover photo: ${page.title}`} />
+              </div>
+            )}
+            <p className="bk-small" style={{ maxWidth: "95%" }}>
+              {page.quote}
+            </p>
           </div>
-        </section>
+        </Page>
       );
+    }
 
     case "map": {
       const [mw, mh] = MAP_SIZES.page;
       const fit = fitMap(page.points, mw, mh);
       const v = `3-${fit.zoom}-${fit.center[0].toFixed(5)}-${fit.center[1].toFixed(5)}`;
       return (
-        <section className={`book-page theme-${style}`} aria-label="Locations" style={{ padding: "8cqw 7cqw", gap: "4cqw" }}>
-          <p className="bk-kicker">The locations</p>
-          <h2 className="bk-title" style={{ fontSize: "9cqw" }}>
-            Where it was shot
-          </h2>
-          <div className="bk-map" style={{ aspectRatio: `${mw} / ${mh}` }}>
-            {mapSrc ? (
-              // eslint-disable-next-line @next/next/no-img-element -- server-drawn map PNG from our own API
-              <img src={`${mapSrc}?shape=page&v=${v}`} alt={`Map of the ${page.points.length} locations in walking order`} loading="eager" />
-            ) : (
-              <div className="bk-empty">Map</div>
-            )}
-            {fit.pins.map((p, i) => (
-              <span key={i} className="bk-pin" style={{ left: `${p.left.toFixed(3)}%`, top: `${p.top.toFixed(3)}%` }} aria-hidden>
-                {i + 1}
-              </span>
-            ))}
+        <Page style={style} kind="page" label="Locations">
+          <div className="bk-inner">
+            <p className="bk-kicker">The locations</p>
+            <h2 className="bk-title" style={{ fontSize: "8cqw" }}>
+              Where it was shot
+            </h2>
+            <div className="bk-map" style={{ aspectRatio: `${mw} / ${mh}` }}>
+              {mapSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element -- server-drawn map PNG from our own API
+                <img src={`${mapSrc}?shape=page&v=${v}`} alt={`Map of the ${page.points.length} locations in walking order`} loading="eager" />
+              ) : (
+                <div className="bk-empty">Map</div>
+              )}
+              {fit.pins.map((p, i) => (
+                <span key={i} className="bk-pin" style={{ left: `${p.left.toFixed(3)}%`, top: `${p.top.toFixed(3)}%` }} aria-hidden>
+                  {i + 1}
+                </span>
+              ))}
+            </div>
+            <ol className="bk-stops" style={page.names.length > 5 ? { gridTemplateColumns: "1fr 1fr", fontSize: "3.3cqw", columnGap: "3cqw" } : undefined}>
+              {page.names.map((n, i) => (
+                <li key={i}>{n}</li>
+              ))}
+            </ol>
           </div>
-          <ol className="bk-stops" style={page.names.length > 5 ? { gridTemplateColumns: "1fr 1fr", fontSize: "3.6cqw", columnGap: "4cqw" } : undefined}>
-            {page.names.map((n, i) => (
-              <li key={i}>{n}</li>
-            ))}
-          </ol>
-        </section>
+        </Page>
       );
     }
 
     case "chapter":
       return (
-        <section className={`book-page theme-${style}`} aria-label={`${w.part} ${page.act}`}>
-          <div className="bk-card">
-            <p className="bk-kicker">
+        <Page style={style} kind="page" label={`${w.part} ${page.act}`}>
+          <div className="bk-inner bk-center">
+            <p className="bk-kicker" style={{ fontSize: "4.4cqw" }}>
               {w.part} {ROMAN[page.act - 1]}
             </p>
             <div className="bk-rule" aria-hidden />
-            <h2 className="bk-title" style={{ fontSize: "15cqw" }}>
+            <h2 className="bk-title" style={{ fontSize: "12cqw" }}>
               {page.heading}
             </h2>
           </div>
-        </section>
+        </Page>
       );
 
-    case "scene": {
-      // Portrait photos get a taller frame; wide photos leave more room for the narration.
-      const tall = page.photo ? page.photo.height >= page.photo.width : true;
+    case "scene":
       return (
-        <section className={`book-page theme-${style}`} aria-label={`Scene ${page.scene}`}>
-          <div className="bk-frame" style={{ height: tall ? "106cqw" : "92cqw" }}>
-            <p className="bk-marker">
-              Scene {page.scene} · {page.landmark}
-            </p>
-            {page.photo ? <Img photo={page.photo} alt={`${page.title} at ${page.landmark}`} /> : <div className="bk-empty">This scene wasn&apos;t shot.</div>}
-            {page.dialogue && <p className="bk-subtitle">{page.dialogue}</p>}
+        <Page style={style} kind="page" label={`Scene ${page.scene}`}>
+          <div className="bk-inner">
+            <header>
+              <p className="bk-kicker">
+                Scene {page.scene} · {page.landmark}
+              </p>
+              <h2 className="bk-title" style={{ fontSize: "7cqw" }}>
+                {page.title}
+              </h2>
+            </header>
+            <div className="bk-photo">
+              {page.photo ? <Img photo={page.photo} alt={`${page.title} at ${page.landmark}`} /> : <div className="bk-empty">This scene wasn&apos;t shot.</div>}
+              {page.dialogue && <p className="bk-subtitle">{page.dialogue}</p>}
+            </div>
+            <p className="bk-caption">{page.caption}</p>
           </div>
-          <div className="bk-narration">
-            <h2 className="bk-title" style={{ fontSize: "7.5cqw" }}>
-              {page.title}
-            </h2>
-            <p>{page.caption}</p>
-          </div>
-        </section>
+        </Page>
       );
-    }
 
     case "end":
       return (
-        <section className={`book-page theme-${style}`} aria-label="End credits">
-          <div className="bk-card bk-credits">
-            <h2 className="bk-title" style={{ fontSize: "14cqw" }}>
+        <Page style={style} kind="page" label="End credits">
+          <div className="bk-inner bk-center bk-credits" style={{ gap: "3.4cqw" }}>
+            <h2 className="bk-title" style={{ fontSize: "11cqw" }}>
               {w.end}
             </h2>
-            <p style={{ maxWidth: "86%" }}>{page.line}</p>
+            <p style={{ maxWidth: "92%" }}>{page.line}</p>
             <div className="bk-rule" aria-hidden />
-            <dl style={{ display: "grid", gap: "3.5cqw" }}>
+            <dl style={{ display: "grid", gap: "2.8cqw" }}>
               <div>
                 <dt>Starring</dt>
                 <dd>You</dd>
@@ -127,7 +152,7 @@ export function BookPageView({ page, style, mapSrc, locations }: { page: BookPag
               {locations.length > 0 && (
                 <div>
                   <dt>Locations</dt>
-                  <dd style={{ fontSize: locations.length > 5 ? "3.4cqw" : "3.8cqw" }}>{locations.join(" · ")}</dd>
+                  <dd style={{ fontSize: locations.length > 5 ? "3.1cqw" : "3.5cqw" }}>{locations.join(" · ")}</dd>
                 </div>
               )}
               <div>
@@ -136,11 +161,11 @@ export function BookPageView({ page, style, mapSrc, locations }: { page: BookPag
               </div>
               <div>
                 <dt>Shot on location in</dt>
-                <dd>{page.place}</dd>
+                <dd>{shortPlace(page.place)}</dd>
               </div>
             </dl>
           </div>
-        </section>
+        </Page>
       );
   }
 }

@@ -1,12 +1,15 @@
 import { z } from "zod";
 
-export const STORY_STYLES = ["heist", "romance", "mystery"] as const;
+export const STORY_STYLES = ["adventure", "heist", "romance", "mystery", "comedy", "scifi"] as const;
 export type StoryStyle = (typeof STORY_STYLES)[number];
 
 export const STYLE_INFO: Record<StoryStyle, { name: string; tagline: string }> = {
   heist: { name: "Heist", tagline: "A case file. You're casing the city." },
   romance: { name: "Romance", tagline: "Pressed flowers and letters home." },
   mystery: { name: "Mystery", tagline: "Noir panels. Someone is watching." },
+  adventure: { name: "Adventure", tagline: "A map, a quest, and a treasure at the end." },
+  comedy: { name: "Comedy", tagline: "Everything goes wrong, beautifully." },
+  scifi: { name: "Sci-fi", tagline: "A time traveller discovers the city." },
 };
 
 export const SCENE_MIN = 4;

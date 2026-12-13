@@ -14,7 +14,7 @@ export default function NewDiaryPage() {
 function NewDiaryForm() {
   const router = useRouter();
   const [place, setPlace] = useState<PickedPlace | null>(null);
-  const [style, setStyle] = useState<StoryStyle>("heist");
+  const [style, setStyle] = useState<StoryStyle>("adventure");
   const [scenes, setScenes] = useState(6);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

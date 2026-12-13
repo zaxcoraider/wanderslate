@@ -46,7 +46,7 @@ export default function Home() {
         </h2>
         <ol className="grid gap-4 sm:grid-cols-3">
           {[
-            ["Script", "Choose a heist, a romance or a mystery. The story walks you through real landmarks in route order."],
+            ["Script", "Choose adventure, heist, romance, mystery, comedy or sci-fi. The story walks you through real landmarks in route order."],
             ["Shoot", "At each spot, the shot card tells you the pose, the angle and the line. A director checks every take."],
             ["Storybook", "Your real photos become a styled storybook. Share it with a link or save it as a PDF."],
           ].map(([title, body], i) => (

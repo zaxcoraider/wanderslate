@@ -37,4 +37,7 @@ export const ACT_HEADINGS: Record<StoryStyle, string[]> = {
   heist: ["The setup", "The job", "The getaway"],
   romance: ["Arrival", "Falling", "Goodnight"],
   mystery: ["The tip-off", "The trail", "The reveal"],
+  adventure: ["The map", "The quest", "The treasure"],
+  comedy: ["The big plan", "Everything goes wrong", "The happy ending"],
+  scifi: ["Arrival", "The glitch", "Return"],
 };

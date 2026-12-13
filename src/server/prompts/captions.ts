@@ -19,6 +19,9 @@ const VOICE: Record<StoryStyle, string> = {
   heist: "A case-file log written after the job: dry, confident, a little smug. Short sentences.",
   romance: "A letter or diary entry written that evening: warm, tender, specific small details.",
   mystery: "Noir narration from the detective's notebook: moody, clipped, curious.",
+  adventure: "An explorer's field journal: bold, curious, full of wonder and small discoveries.",
+  comedy: "A funny travel blog written that night: light, self-teasing, kind, with a small punchline.",
+  scifi: "A time traveller's mission log: wide-eyed notes about the strange, wonderful past.",
 };
 
 export type SceneForCaption = { landmark_name: string; scene_title: string; story_beat: string | null; dialogue: string | null };

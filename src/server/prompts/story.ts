@@ -15,6 +15,16 @@ Mood: warm, tender, a little wistful. Props are small and sentimental (a flower,
   mystery: `MYSTERY (noir). The traveller is a detective who received an anonymous tip about the city.
 Arc: the tip-off → the first clue → being watched → a witness → the chase → the dead end → the reveal → case closed.
 Mood: moody, curious, dramatic shadows. Props are clue-like (a coin, a note, a phone with a strange message).`,
+  adventure: `ADVENTURE. The traveller is an explorer on a quest across the city, following an old map to a hidden "treasure".
+Arc: the old map → setting out → the first landmark clue → a wrong turn → a guide or sign → the climb or crossing → the treasure (a view, a taste, a moment) → home with the story.
+Mood: bold, curious, sunny, full of wonder. Props are explorer gear (a folded map, a compass app, a water bottle, a notebook).`,
+  comedy: `COMEDY. The traveller is a lovable, clumsy hero whose perfect day keeps going slightly wrong, in harmless, funny ways.
+Arc: the big plan → the first mix-up → a silly chase or wrong turn → an unexpected friend → the comeback → the happy ending.
+Mood: playful, light, warm; laugh WITH the traveller, never at anyone. Props are everyday and funny (an ice cream, an upside-down map, a hat, a snack).
+Keep humour kind: no jokes about people, cultures, religions or bodies.`,
+  scifi: `SCI-FI. The traveller is a time traveller (or a curious visitor from the future) seeing the city for the first time, collecting "data" about the past.
+Arc: arrival through the portal → first contact with the city → strange old technology → a signal → a glitch in time → the discovery → the return home.
+Mood: wide-eyed, futuristic, gently funny. Props are everyday objects treated as alien tech (sunglasses as a visor, a phone as a scanner, a bottle as a sample).`,
 };
 
 const SAFETY = `Rules for every scene:
