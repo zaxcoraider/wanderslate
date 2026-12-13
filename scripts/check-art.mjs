@@ -26,6 +26,16 @@ const CITIES = {
     ],
   },
 }
+CITIES.mumbai = {
+  place: 'Mumbai, Maharashtra, India',
+  title: 'The Colaba job',
+  stops: [
+    ['Gateway of India', 18.922, 72.8347, 'The setup', 'The crew meets where the boats come in.', 'Nobody looks twice at a tourist.'],
+    ['Chhatrapati Shivaji Maharaj Vastu Sangrahalaya', 18.9269, 72.8326, 'Casing the vault', 'Count the guards, count the doors.', 'Three exits. One chance.'],
+    ['Flora Fountain', 18.9322, 72.8317, 'The handoff', 'A folded map changes hands by the fountain.', 'You were never here.'],
+    ['Marine Drive', 18.9432, 72.8236, 'The getaway', 'The city lights cover the escape.', 'Drive.'],
+  ],
+}
 const C = CITIES[city]
 const photos = readdirSync(photoDir).filter((f) => /^p\d+\.jpg$/.test(f)).map((f) => readFileSync(join(photoDir, f)))
 const db = createClientFromEnv()

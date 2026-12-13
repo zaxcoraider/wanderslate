@@ -55,7 +55,7 @@ export const ART_MODEL_ID = "google/gemini-nano-banana-3";
 /** Bump to make fresh art when the art prompts change. */
 export const ART_PROMPT_VERSION = "art-v1";
 /** One picture must finish well inside Amplify's 60 s request limit. */
-export const ART_TIMEOUT_MS = 40_000;
+export const ART_TIMEOUT_MS = 48_000;
 /** A picture that fails its check this many times falls back to the drawn border for good. */
 export const ART_MAX_ATTEMPTS = 2;
 /** Hard stop for all users together, per rolling 30 days (USD, from dgrid's billed cost). */

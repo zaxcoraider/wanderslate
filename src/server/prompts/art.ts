@@ -37,7 +37,7 @@ const LOOK: Record<StoryStyle, { objects: string; colours: string; finish: strin
   },
 };
 
-const NEVER = "No text, no letters, no numbers, no words, no signs with writing, no logos, no watermark, no people, no faces, no hands.";
+const NEVER = "No text, no letters, no numbers, no words, no signs with writing, no logos, no watermark, no people, no faces, no hands (statues that are part of a landmark are fine).";
 
 /** "Paris, Île-de-France, France" → "Paris, France" (what the art is about). */
 export function cityOf(place: string) {
@@ -66,7 +66,7 @@ export function stickerPrompt(style: StoryStyle, landmark: string, place: string
 /** Nova checks each picture before anyone sees it. */
 export const artCheckSchema = z.object({
   has_text: z.boolean().describe("Any readable letters, words or numbers anywhere"),
-  has_people: z.boolean().describe("Any person, face, hand or body"),
+  figures: z.enum(["none", "statue_or_sculpture", "real_person"]).describe("Human figures: none at all; only statues, sculptures or carvings (stone, metal, part of a monument); or any real living person, face or hand"),
   has_logo: z.boolean().describe("Any brand logo or watermark"),
   middle_empty: z.boolean().describe("For a cover or page: the central area is plain empty paper. For a sticker: true"),
   subject_ok: z.boolean().describe("It shows what was asked (a decorative border, or the named landmark)"),
@@ -81,4 +81,4 @@ export function artCheckPrompt(kind: "cover" | "page" | "sticker", subject: stri
   return `This image should be ${what}. Look carefully and answer each check honestly. Small decorative squiggles are not text.`;
 }
 
-export const artPasses = (c: ArtCheck) => !c.has_text && !c.has_people && !c.has_logo && c.middle_empty && c.subject_ok;
+export const artPasses = (c: ArtCheck) => !c.has_text && c.figures !== "real_person" && !c.has_logo && c.middle_empty && c.subject_ok;
