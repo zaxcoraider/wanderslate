@@ -32,3 +32,20 @@ DeploymentID nwpllrwi5l created in Environment preview!
 ✓ Backend READY on branch source-upload: no new migrations, 1 already applied; /health answers 200
 ✓ https://preview-5pcj--wanderslate.amplify.app answers 200
 The change reaches all visitors in about 5 to 10 seconds.
+$ aws amplifygen3 deploy --env preview  # map URL tied to drawing, Sun Dec 13 13:09:10 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.2s
+
+DeploymentID lwwj024gck created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/lwwj024gck
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 21s (0 applied, 1 skipped)
+  ✓ Built in 15s
+  ✓ Deployed in 8.3s
+  ✓ Deployment succeeded! (46s)
+✓ Backend READY on branch source-upload: no new migrations, 1 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.

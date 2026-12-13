@@ -7,13 +7,15 @@ import { fitMap, MAP_H, MAP_W } from "@/lib/map-fit";
 export function RouteMap({ diaryId, points }: { diaryId: string; points: [number, number][] }) {
   const [failed, setFailed] = useState(false);
   if (failed || points.length === 0) return null;
-  const { pins } = fitMap(points);
+  const { pins, zoom, center } = fitMap(points);
+  // The URL changes with the drawing, so a browser never pairs these pins with an older cached image.
+  const v = `3-${zoom}-${center[0].toFixed(5)}-${center[1].toFixed(5)}`;
   return (
     <figure className="overflow-hidden rounded border border-board bg-white">
       <div className="relative" style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- server-drawn map PNG from our own API */}
         <img
-          src={`/api/diaries/${diaryId}/map?v=2`}
+          src={`/api/diaries/${diaryId}/map?v=${v}`}
           alt={`Map of the ${points.length} stops in walking order`}
           className="absolute inset-0 size-full"
           onError={() => setFailed(true)}
