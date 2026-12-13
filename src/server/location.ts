@@ -1,6 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
+import { fitMap, MAP_H, MAP_W, zoomFor2x } from "@/lib/map-fit";
 import { CANDIDATE_LIMIT, CANDIDATE_RADIUS_M, LANDMARK_CATEGORIES, LOCATION_REGION, LOCATION_TIMEOUT_MS } from "./config";
 
 // Amazon Location Service (Places v2 + Routes v2) through its REST API with a restricted
@@ -137,25 +138,23 @@ export async function walkingOrder(places: Place[]): Promise<{ places: Place[]; 
   return { places: [first!, ...ordered], distanceM: data.Distance, durationS: data.Duration };
 }
 
-/** A static map image (PNG) of the stops, numbered in walking order, with a line between them. */
-export async function staticRouteMap(points: LngLat[], width = 640, height = 280): Promise<ArrayBuffer> {
+/**
+ * A static map image (PNG, 2x) centred and zoomed by fitMap, with the walking line drawn on it.
+ * The numbered pins are drawn by the browser on top (same fitMap maths), so they stay large and readable.
+ */
+export async function staticRouteMap(points: LngLat[]): Promise<ArrayBuffer> {
+  const fit = fitMap(points);
   const coords = points.map(([lng, lat]) => `${lng.toFixed(5)},${lat.toFixed(5)}`);
-  const overlay = [
-    points.length > 1 ? `line:${coords.join(",")};color=#1D2B3A;width=3` : null,
-    ...coords.map((c, i) => `point:${c};label=${i + 1};size=large;color=#F5B700;text-color=#1D2B3A`),
-  ]
-    .filter(Boolean)
-    .join("|");
   const params = new URLSearchParams({
     key: key(),
     style: "Standard",
-    width: String(width),
-    height: String(height),
-    padding: "48",
-    "points-of-interests": "Disabled",
-    "bounded-positions": coords.join(","),
-    "compact-overlay": overlay,
+    width: String(MAP_W),
+    height: String(MAP_H),
+    pois: "Disabled",
+    center: `${fit.center[0].toFixed(6)},${fit.center[1].toFixed(6)}`,
+    zoom: String(zoomFor2x(fit.zoom)),
   });
+  if (points.length > 1) params.set("compact-overlay", `line:${coords.join(",")};color=#1D2B3A;width=3`);
   const res = await fetch(`https://maps.geo.${LOCATION_REGION}.amazonaws.com/v2/static/map@2x?${params}`, {
     signal: AbortSignal.timeout(LOCATION_TIMEOUT_MS),
     cache: "no-store",

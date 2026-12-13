@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { RequireAuth } from "@/components/require-auth";
+import { RouteMap } from "@/components/route-map";
 import { ShotCard } from "@/components/shot-card";
 import { backend, friendlyError } from "@/lib/backend";
 import { STYLE_INFO } from "@/lib/schemas";
@@ -31,7 +32,7 @@ function Storyboard() {
       const db = backend();
       const [d, s] = await Promise.all([
         db.from("diaries").select("id, title, place_name, style, scene_count, status, cover_quote, place_lat, created_at").eq("id", id).maybeSingle(),
-        db.from("scenes").select("id, order_index, landmark_name, scene_title, story_beat, pose, angle, expression, prop, dialogue, status").eq("diary_id", id).order("order_index"),
+        db.from("scenes").select("id, order_index, landmark_name, landmark_lat, landmark_lng, scene_title, story_beat, pose, angle, expression, prop, dialogue, status").eq("diary_id", id).order("order_index"),
       ]);
       if (!alive) return;
       if (d.error || s.error) {
@@ -152,18 +153,10 @@ function Storyboard() {
         </section>
       ) : (
         <>
-          {diary.place_lat != null && scenes.some((s) => s.landmark_name && !s.landmark_name.startsWith("Spot ")) && (
-            <figure className="overflow-hidden rounded border border-board bg-white">
-              {/* eslint-disable-next-line @next/next/no-img-element -- server-drawn map PNG from our own API */}
-              <img
-                src={`/api/diaries/${diary.id}/map`}
-                alt={`Map of the ${scenes.length} stops in walking order`}
-                className="aspect-[640/280] w-full object-cover"
-                onError={(e) => (e.currentTarget.parentElement!.style.display = "none")}
-              />
-              <figcaption className="px-3 py-2 text-xs text-slate">Numbers show the walking order.</figcaption>
-            </figure>
-          )}
+          <RouteMap
+            diaryId={diary.id}
+            points={scenes.filter((s) => s.landmark_lat != null && s.landmark_lng != null).map((s) => [s.landmark_lng!, s.landmark_lat!])}
+          />
           <ol className="space-y-5">
             {scenes.map((s, i) => (
               <li key={s.id} className="drop-in" style={{ animationDelay: `${i * 90}ms` }}>

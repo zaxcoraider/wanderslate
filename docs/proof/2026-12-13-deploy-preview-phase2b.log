@@ -1,0 +1,34 @@
+$ aws amplifygen3 deploy --env preview  # map pins + header fix, Sun Dec 13 13:00:22 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.2s
+
+DeploymentID ni4yypvqya created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/ni4yypvqya
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 23s (0 applied, 1 skipped)
+  ✓ Built in 17s
+  ✓ Deployed in 8.2s
+  ✓ Deployment succeeded! (51s)
+✓ Backend READY on branch source-upload: no new migrations, 1 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
+$ aws amplifygen3 deploy --env preview  # map cache version, Sun Dec 13 13:01:30 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.2s
+
+DeploymentID nwpllrwi5l created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/nwpllrwi5l
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 1m 11s (0 applied, 1 skipped)
+  ✓ Built in 12s
+  ✓ Deployed in 8.2s
+  ✓ Deployment succeeded! (1m 33s)
+✓ Backend READY on branch source-upload: no new migrations, 1 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.

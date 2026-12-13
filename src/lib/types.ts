@@ -16,6 +16,8 @@ export type SceneRow = {
   id: string;
   order_index: number;
   landmark_name: string;
+  landmark_lat: number | null;
+  landmark_lng: number | null;
   scene_title: string;
   story_beat: string | null;
   pose: string | null;

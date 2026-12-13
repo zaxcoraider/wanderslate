@@ -16,11 +16,11 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-5 py-4">
-      <Link href="/" className="title text-xl tracking-wide no-underline" aria-label="Wanderslate home">
+    <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-5 py-4">
+      <Link href="/" className="title shrink-0 text-lg tracking-wide no-underline sm:text-xl" aria-label="Wanderslate home">
         Wanderslate
       </Link>
-      <nav className="flex items-center gap-4 text-sm">
+      <nav className="flex items-center gap-3 text-xs sm:gap-4 sm:text-sm">
         {session.status === "checking" && <span className="text-slate">…</span>}
         {session.status === "signed-out" && (
           <Link href="/signin" className="underline underline-offset-4">
