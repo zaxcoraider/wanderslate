@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-5 pb-16">
+        <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-5 pb-16 print:p-0">
           {children}
         </main>
       </body>

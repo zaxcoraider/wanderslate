@@ -1,0 +1,171 @@
+import "server-only";
+
+import { createHash } from "node:crypto";
+import { generateText, Output } from "ai";
+import { ACT_HEADINGS, actStarts, type Book, type BookPage, type PhotoRef, type SceneLayout, type StoredPage } from "@/lib/book";
+import type { StoryStyle } from "@/lib/schemas";
+import { estimateCost, MODEL_ID, storyModel } from "./ai";
+import { AI_TIMEOUT_MS, CAPTION_PROMPT_VERSION } from "./config";
+import { adminDb } from "./db";
+import { captionsPrompt, captionsSchema, tidyCaption, type Captions, type SceneForCaption } from "./prompts/captions";
+import { headObject, presignView, smallKey } from "./storage";
+
+type DiaryRow = { id: string; title: string; style: StoryStyle; place_name: string; cover_quote: string | null };
+type SceneRow = SceneForCaption & { id: string; order_index: number; landmark_lat: number | null; landmark_lng: number | null; status: string };
+type PhotoRow = { scene_id: string; s3_key: string; width: number | null; height: number | null; created_at: string };
+
+export type AssembleResult = { pages: number; source: "ai" | "cache" | "template"; costEstimate: number };
+
+// ── Captions (AI, cached, with a fallback) ──────────────────────────────
+async function writeCaptions(d: DiaryRow, scenes: SceneRow[], canUseAi: boolean): Promise<{ captions: Captions; source: AssembleResult["source"]; cost: number }> {
+  const fallback: Captions = {
+    cover_quote: d.cover_quote ?? `A ${d.style} in ${d.place_name}.`,
+    end_line: "That's a wrap.",
+    captions: scenes.map((s) => s.story_beat ?? `${s.scene_title} at ${s.landmark_name}.`),
+  };
+  const hash = createHash("sha256")
+    .update(JSON.stringify([CAPTION_PROMPT_VERSION, MODEL_ID, d.style, d.title, d.cover_quote, d.place_name, scenes.map((s) => [s.landmark_name, s.scene_title, s.story_beat, s.dialogue])]))
+    .digest("hex");
+  const { data: cached } = await adminDb().from("ai_cache").select("response_json").eq("hash", hash).maybeSingle();
+  if (cached) return { captions: (cached as { response_json: Captions }).response_json, source: "cache", cost: 0 };
+  if (!canUseAi) return { captions: fallback, source: "template", cost: 0 };
+
+  const p = captionsPrompt(d.style, d.title, d.cover_quote, d.place_name, scenes);
+  let cost = 0;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await generateText({
+        model: storyModel,
+        instructions: p.instructions,
+        prompt: p.prompt,
+        output: Output.object({ schema: captionsSchema(scenes.length) }),
+        temperature: attempt === 1 ? 0.7 : 0.3,
+        maxOutputTokens: 120 * scenes.length + 200,
+        timeout: { totalMs: AI_TIMEOUT_MS },
+      });
+      cost += estimateCost(res.usage);
+      const captions: Captions = {
+        cover_quote: tidyCaption(res.output.cover_quote),
+        end_line: tidyCaption(res.output.end_line),
+        captions: res.output.captions.map(tidyCaption),
+      };
+      await adminDb().from("ai_cache").upsert({ hash, kind: "captions", response_json: captions, model_id: MODEL_ID }, { onConflict: "hash" });
+      return { captions, source: "ai", cost };
+    } catch (err) {
+      console.error(`book: captions attempt ${attempt} failed`, err instanceof Error ? err.message : err);
+    }
+  }
+  return { captions: fallback, source: "template", cost };
+}
+
+async function photoRef(p: PhotoRow | undefined): Promise<PhotoRef | null> {
+  if (!p) return null;
+  // Photos from before Phase 3 have no small copy; the viewer then uses the full photo.
+  const small = await headObject(smallKey(p.s3_key)).then(
+    () => true,
+    () => false,
+  );
+  return { key: p.s3_key, small, width: p.width ?? 4, height: p.height ?? 5 };
+}
+
+/** Builds and saves the storybook pages for one of the user's diaries. Never fails on AI problems. */
+export async function assembleBook(userId: string, diaryId: string, canUseAi: boolean): Promise<AssembleResult | { error: string }> {
+  const db = adminDb();
+  const { data: diary } = await db.from("diaries").select("id, title, style, place_name, cover_quote").eq("id", diaryId).eq("user_id", userId).maybeSingle();
+  if (!diary) return { error: "not_found" };
+  const d = diary as DiaryRow;
+
+  const { data: sceneData } = await db
+    .from("scenes")
+    .select("id, order_index, landmark_name, landmark_lat, landmark_lng, scene_title, story_beat, dialogue, status")
+    .eq("diary_id", d.id)
+    .eq("user_id", userId)
+    .order("order_index");
+  const scenes = (sceneData ?? []) as SceneRow[];
+  if (scenes.length === 0) return { error: "no_scenes" };
+
+  const { data: photoData } = await db
+    .from("photos")
+    .select("scene_id, s3_key, width, height, created_at")
+    .in(
+      "scene_id",
+      scenes.map((s) => s.id),
+    )
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+  const latest = new Map<string, PhotoRow>();
+  for (const p of (photoData ?? []) as PhotoRow[]) if (!latest.has(p.scene_id)) latest.set(p.scene_id, p);
+  if (latest.size === 0) return { error: "no_photos" };
+
+  const [{ captions, source, cost }, refs] = await Promise.all([writeCaptions(d, scenes, canUseAi), Promise.all(scenes.map((s) => photoRef(latest.get(s.id))))]);
+
+  // Cover: the first kept take, else the first photo at all.
+  const coverIndex = Math.max(
+    scenes.findIndex((s, i) => s.status === "approved" && refs[i]),
+    0,
+  );
+  const cover = refs[coverIndex] ?? refs.find(Boolean) ?? null;
+
+  const pages: StoredPage[] = [{ kind: "cover", title: d.title, quote: captions.cover_quote, place: d.place_name, photo: cover }];
+  const located = scenes.filter((s) => s.landmark_lat != null && s.landmark_lng != null);
+  if (located.length >= 2) {
+    pages.push({ kind: "map", points: located.map((s) => [s.landmark_lng!, s.landmark_lat!]), names: located.map((s) => s.landmark_name) });
+  }
+  const acts = actStarts(scenes.length);
+  const rotation: SceneLayout[] = ["framed", "bubble", "full"];
+  scenes.forEach((s, i) => {
+    const act = acts.indexOf(i);
+    if (act >= 0 && acts.length > 1) pages.push({ kind: "chapter", act: act + 1, heading: ACT_HEADINGS[d.style][act]! });
+    let layout = rotation[i % rotation.length]!;
+    if (layout === "bubble" && !s.dialogue) layout = "framed";
+    pages.push({
+      kind: "scene",
+      layout,
+      scene: i + 1,
+      landmark: s.landmark_name,
+      title: s.scene_title,
+      caption: captions.captions[i] ?? s.story_beat ?? "",
+      dialogue: s.dialogue,
+      photo: refs[i] ?? null,
+    });
+  });
+  pages.push({ kind: "end", line: captions.end_line, place: d.place_name, scenes: scenes.length });
+
+  // Replace the old pages in one go (delete, then insert all).
+  const { error: delError } = await db.from("pages").delete().eq("diary_id", d.id).eq("user_id", userId);
+  if (delError) return { error: "db_error" };
+  const { error: insError } = await db.from("pages").insert(
+    pages.map((p, i) => ({ diary_id: d.id, user_id: userId, order_index: i, kind: p.kind, layout: p.kind === "scene" ? p.layout : p.kind, content_json: p })),
+  );
+  if (insError) return { error: "db_error" };
+  await db
+    .from("diaries")
+    .update({ status: "assembled", cover_photo_key: cover?.key ?? null, updated_at: new Date().toISOString() })
+    .eq("id", d.id)
+    .eq("user_id", userId);
+
+  return { pages: pages.length, source, costEstimate: cost };
+}
+
+async function viewPhoto(p: PhotoRef | null) {
+  if (!p) return null;
+  return { url: await presignView(p.small ? smallKey(p.key) : p.key), width: p.width, height: p.height };
+}
+
+/** Loads a saved storybook with short-lived photo links. The caller has already checked access. */
+export async function loadBook(diaryId: string, mapSrc: string | null): Promise<Book | null> {
+  const db = adminDb();
+  const [{ data: diary }, { data: rows }] = await Promise.all([
+    db.from("diaries").select("title, style, place_name").eq("id", diaryId).maybeSingle(),
+    db.from("pages").select("content_json").eq("diary_id", diaryId).order("order_index"),
+  ]);
+  if (!diary || !rows || rows.length === 0) return null;
+  const pages: BookPage[] = await Promise.all(
+    (rows as { content_json: StoredPage }[]).map(async ({ content_json: p }): Promise<BookPage> => {
+      if (p.kind === "cover" || p.kind === "scene") return { ...p, photo: await viewPhoto(p.photo) };
+      return p;
+    }),
+  );
+  const dd = diary as { title: string; style: StoryStyle; place_name: string };
+  return { title: dd.title, style: dd.style, place: dd.place_name, pages, mapSrc };
+}

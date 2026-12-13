@@ -16,7 +16,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-5 py-4">
+    <header className="mx-auto flex w-full max-w-3xl print:hidden items-center justify-between gap-4 px-5 py-4">
       <Link href="/" className="title shrink-0 text-lg tracking-wide no-underline sm:text-xl" aria-label="Wanderslate home">
         Wanderslate
       </Link>

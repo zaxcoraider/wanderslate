@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Flipbook } from "@/components/diary/flipbook";
+import { loadBook } from "@/server/book";
+import { sharedDiaryId } from "@/server/share";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "A shared diary", robots: { index: false, follow: false } };
+
+// GET /d/:token → a read-only shared diary. Anyone with the link, only while sharing is on.
+export default async function SharedDiaryPage({ params }: PageProps<"/d/[token]">) {
+  const { token } = await params;
+  const diaryId = await sharedDiaryId(token);
+  const book = diaryId ? await loadBook(diaryId, `/api/share/${token}/map`) : null;
+
+  if (!book) {
+    return (
+      <div className="space-y-4 pt-10">
+        <h1 className="title text-2xl">This diary isn&apos;t shared</h1>
+        <p>The link may have been turned off by its owner. Ask them for a new one.</p>
+        <Link href="/demo" className="btn-secondary">
+          Flip through the demo diary
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 pt-4 print:p-0">
+      <h1 className="title text-lg print:hidden">{book.title}</h1>
+      <Flipbook
+        book={book}
+        toolbar={
+          <p className="text-sm">
+            Made with Wanderslate.{" "}
+            <Link href="/" className="underline underline-offset-4">
+              Make your own trip diary
+            </Link>
+          </p>
+        }
+      />
+    </div>
+  );
+}

@@ -1,0 +1,40 @@
+import type { StoryStyle } from "./schemas";
+
+// The assembled storybook, as the viewer, the share page, the PDF and the demo all read it.
+// Stored as one row per page in `pages` (content_json); photo keys become short-lived URLs when served.
+
+export type PhotoRef = { key: string; small: boolean; width: number; height: number };
+export type PhotoView = { url: string; width: number; height: number };
+
+export type SceneLayout = "full" | "framed" | "bubble";
+
+export type PageContent<P> =
+  | { kind: "cover"; title: string; quote: string; place: string; photo: P | null }
+  | { kind: "map"; points: [number, number][]; names: string[] }
+  | { kind: "chapter"; act: number; heading: string }
+  | { kind: "scene"; layout: SceneLayout; scene: number; landmark: string; title: string; caption: string; dialogue: string | null; photo: P | null }
+  | { kind: "end"; line: string; place: string; scenes: number };
+
+export type StoredPage = PageContent<PhotoRef>;
+export type BookPage = PageContent<PhotoView>;
+
+export type Book = {
+  title: string;
+  style: StoryStyle;
+  place: string;
+  pages: BookPage[];
+  /** Where the route map image comes from (owner, share link or demo), or null for no map image. */
+  mapSrc: string | null;
+};
+
+/** Acts for chapter pages: a three-act film over N scenes. */
+export function actStarts(count: number): number[] {
+  if (count < 4) return [0];
+  return [0, Math.round(count / 3), Math.round((2 * count) / 3)];
+}
+
+export const ACT_HEADINGS: Record<StoryStyle, string[]> = {
+  heist: ["The setup", "The job", "The getaway"],
+  romance: ["Arrival", "Falling", "Goodnight"],
+  mystery: ["The tip-off", "The trail", "The reveal"],
+};

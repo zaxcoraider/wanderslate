@@ -1,0 +1,29 @@
+import "server-only";
+
+import { adminDb } from "./db";
+import { fail } from "./http";
+import type { MapShape } from "@/lib/map-fit";
+import { locationConfigured, staticRouteMap, type LngLat } from "./location";
+
+/** PNG response of a diary's stops in walking order. Callers check access first (owner or share link). */
+export async function routeMapResponse(diaryId: string, cache: string, shape: MapShape = "strip"): Promise<Response> {
+  if (!locationConfigured()) return fail(503, "maps_off", "Maps aren't switched on yet.");
+  const { data, error } = await adminDb().from("scenes").select("landmark_lat, landmark_lng").eq("diary_id", diaryId).order("order_index");
+  if (error) return fail(500, "db_error", "We couldn't load the map.");
+  const points = ((data ?? []) as { landmark_lat: number | null; landmark_lng: number | null }[])
+    .filter((s) => s.landmark_lat != null && s.landmark_lng != null)
+    .map((s) => [s.landmark_lng, s.landmark_lat] as LngLat);
+  if (points.length === 0) return fail(404, "no_points", "This diary has no map locations.");
+  try {
+    const png = await staticRouteMap(points, shape);
+    return new Response(png, { headers: { "content-type": "image/png", "cache-control": cache } });
+  } catch (err) {
+    console.error("map failed", err);
+    return fail(502, "maps_error", "The map didn't load.");
+  }
+}
+
+/** Reads ?shape=page|strip from a map request (strip by default). */
+export function mapShape(request: Request): MapShape {
+  return new URL(request.url).searchParams.get("shape") === "page" ? "page" : "strip";
+}

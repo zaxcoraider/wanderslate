@@ -5,6 +5,9 @@
 
 export const MAP_W = 640;
 export const MAP_H = 280;
+/** Map sizes (logical px): the storyboard strip, and the taller map page in the storybook. */
+export const MAP_SIZES = { strip: [MAP_W, MAP_H], page: [560, 460] } as const;
+export type MapShape = keyof typeof MAP_SIZES;
 const PAD = 44;
 const TILE = 256;
 

@@ -2,21 +2,158 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { Flipbook } from "@/components/diary/flipbook";
 import { RequireAuth } from "@/components/require-auth";
+import type { Book } from "@/lib/book";
 
 export default function DiaryViewerPage() {
+  return <RequireAuth>{() => <Viewer />}</RequireAuth>;
+}
+
+type State = { kind: "loading" } | { kind: "ready"; book: Book | null; share: { token: string } | null } | { kind: "error"; message: string };
+
+function Viewer() {
   const { id } = useParams<{ id: string }>();
-  return (
-    <RequireAuth>
-      {() => (
-        <div className="space-y-4 pt-10">
-          <h1 className="title text-2xl">The storybook</h1>
-          <p>Your finished diary will open here as a flipbook: a cover, chapter pages, and your photos styled to the story.</p>
-          <Link href={`/diaries/${id}`} className="btn-secondary">
-            Back to the storyboard
-          </Link>
-        </div>
-      )}
-    </RequireAuth>
+  const [state, setState] = useState<State>({ kind: "loading" });
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const load = useCallback(async () => setState(await fetchBook(id)), [id]);
+
+  useEffect(() => {
+    let live = true;
+    void fetchBook(id).then((next) => live && setState(next));
+    return () => {
+      live = false;
+    };
+  }, [id]);
+
+  async function assemble() {
+    setBusy("Assembling your diary…");
+    setNotice(null);
+    const res = await post(`/api/diaries/${id}/assemble`, {});
+    if (!res.ok) setNotice(res.message);
+    else if (res.notice) setNotice(res.notice);
+    await load();
+    setBusy(null);
+  }
+
+  async function setSharing(on: boolean) {
+    setBusy(on ? "Making a share link…" : "Turning off the link…");
+    const res = await post(`/api/diaries/${id}/share`, { public: on });
+    if (!res.ok) setNotice(res.message);
+    else setState((s) => (s.kind === "ready" ? { ...s, share: res.share } : s));
+    setCopied(false);
+    setBusy(null);
+  }
+
+  async function copyLink(token: string) {
+    const url = `${window.location.origin}/d/${token}`;
+    try {
+      if (navigator.share) await navigator.share({ title: state.kind === "ready" ? state.book?.title : "My diary", url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+      }
+    } catch {
+      // The person closed the share sheet; nothing to do.
+    }
+  }
+
+  if (state.kind === "loading") return <p className="pt-10 text-slate">Opening your diary…</p>;
+  if (state.kind === "error")
+    return (
+      <div className="space-y-4 pt-10">
+        <p role="alert">{state.message}</p>
+        <Link href={`/diaries/${id}`} className="btn-secondary">
+          Back to the storyboard
+        </Link>
+      </div>
+    );
+
+  const status = (
+    <div aria-live="polite" className="min-h-6 text-sm print:hidden">
+      {busy && <p className="text-slate">{busy}</p>}
+      {!busy && notice && <p className="border-l-4 border-tape pl-3">{notice}</p>}
+    </div>
   );
+
+  if (!state.book) {
+    return (
+      <div className="space-y-5 pt-6">
+        <Link href={`/diaries/${id}`} className="text-sm underline underline-offset-4">
+          ← Storyboard
+        </Link>
+        <h1 className="title text-2xl">Assemble your diary</h1>
+        <p className="max-w-prose">
+          Wanderslate turns your script and your kept takes into a storybook: a cover, chapters, your real photos with captions, the route map and an
+          ending. Scenes you haven&apos;t shot get an empty frame, and you can assemble again any time.
+        </p>
+        {status}
+        <button type="button" className="btn-primary w-full sm:w-auto" onClick={assemble} disabled={!!busy}>
+          Assemble diary
+        </button>
+      </div>
+    );
+  }
+
+  const { book, share } = state;
+  return (
+    <div className="space-y-4 pt-4 print:p-0">
+      <div className="flex items-center justify-between gap-3 print:hidden">
+        <Link href={`/diaries/${id}`} className="text-sm underline underline-offset-4">
+          ← Storyboard
+        </Link>
+        <h1 className="title truncate text-lg">{book.title}</h1>
+      </div>
+      {status}
+      <Flipbook
+        book={book}
+        toolbar={
+          <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-3">
+              {share ? (
+                <button type="button" className="btn-primary" onClick={() => copyLink(share.token)} disabled={!!busy}>
+                  {copied ? "Link copied" : "Share diary"}
+                </button>
+              ) : (
+                <button type="button" className="btn-primary" onClick={() => setSharing(true)} disabled={!!busy}>
+                  Make a share link
+                </button>
+              )}
+              <button type="button" className="btn-secondary" onClick={() => window.print()} disabled={!!busy}>
+                Export PDF
+              </button>
+              <button type="button" className="btn-secondary" onClick={assemble} disabled={!!busy}>
+                Assemble again
+              </button>
+            </div>
+            {share && (
+              <p className="text-xs text-slate">
+                Anyone with the link can view this diary.{" "}
+                <button type="button" className="underline underline-offset-4" onClick={() => setSharing(false)} disabled={!!busy}>
+                  Turn off the link
+                </button>
+              </p>
+            )}
+            <p className="text-xs text-slate">Export PDF opens your browser&apos;s print window. Choose &ldquo;Save as PDF&rdquo;, paper size A5.</p>
+          </div>
+        }
+      />
+    </div>
+  );
+}
+
+async function fetchBook(id: string): Promise<State> {
+  const res = await fetch(`/api/diaries/${id}/book`).then((r) => r.json()).catch(() => null);
+  if (!res?.ok) return { kind: "error", message: res?.message ?? "We couldn't load your diary. Check your connection and try again." };
+  return { kind: "ready", book: res.book, share: res.share };
+}
+
+async function post(url: string, body: unknown) {
+  const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  const json = await res?.json().catch(() => null);
+  return json ?? { ok: false, message: "Something went wrong. Check your connection and try again." };
 }

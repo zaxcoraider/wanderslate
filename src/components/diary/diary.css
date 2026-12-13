@@ -1,0 +1,309 @@
+/* Storybook pages (design.md section 5). Each page is an A5 sheet; sizes use container units (cqw),
+   so the same page looks the same on a phone, a desktop and printed on paper.
+   Themes may use their own colors. Photos are never filtered. */
+
+.book-page {
+  container-type: inline-size;
+  aspect-ratio: 148 / 210;
+  position: relative;
+  overflow: hidden;
+  background: var(--bk-paper);
+  color: var(--bk-ink);
+  font-family: var(--bk-body);
+  font-size: 4.2cqw;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  padding: 7cqw;
+  gap: 4cqw;
+}
+.bk-title {
+  font-family: var(--bk-title);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.bk-meta {
+  font-size: 3.2cqw;
+  opacity: 0.85;
+}
+.bk-photo-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.bk-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #d9d9d9;
+}
+.bk-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 0.6cqw dashed currentColor;
+  opacity: 0.7;
+  padding: 6cqw;
+}
+.bk-caption {
+  flex: 0 0 auto;
+}
+.bk-bubble {
+  position: absolute;
+  top: 4cqw;
+  left: 4cqw;
+  max-width: 68%;
+  background: #fff;
+  color: #111;
+  border: 0.5cqw solid #111;
+  border-radius: 6cqw;
+  padding: 2.5cqw 4cqw;
+  font-size: 3.8cqw;
+  line-height: 1.3;
+  z-index: 2;
+}
+.bk-bubble::after {
+  content: "";
+  position: absolute;
+  left: 10cqw;
+  bottom: -3.4cqw;
+  width: 4cqw;
+  height: 4cqw;
+  background: #fff;
+  border-right: 0.5cqw solid #111;
+  border-bottom: 0.5cqw solid #111;
+  transform: rotate(45deg) skew(12deg, 12deg);
+}
+.bk-map {
+  position: relative;
+  width: 100%;
+}
+.bk-map img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bk-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 6cqw;
+  height: 6cqw;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.4cqw;
+  font-weight: 700;
+  background: var(--bk-accent);
+  color: var(--bk-on-accent);
+  border: 0.5cqw solid var(--bk-ink-strong);
+}
+.bk-stops {
+  counter-reset: stop;
+  font-size: 4.4cqw;
+  display: grid;
+  gap: 2.4cqw;
+  margin-top: 2cqw;
+}
+.bk-stops li {
+  counter-increment: stop;
+  display: flex;
+  gap: 2cqw;
+}
+.bk-stops li::before {
+  content: counter(stop);
+  font-weight: 700;
+  min-width: 4cqw;
+  color: var(--bk-accent-text);
+}
+
+/* ── Heist: a case-file dossier ───────────────────────────────────────── */
+.theme-heist {
+  --bk-paper: #e9d6a8;
+  --bk-ink: #2b2b2b;
+  --bk-ink-strong: #1a1a1a;
+  --bk-accent: #a4231c;
+  --bk-accent-text: #8e1e18;
+  --bk-on-accent: #fff;
+  --bk-title: var(--font-special-elite), "Courier New", monospace;
+  --bk-body: var(--font-archivo-narrow), "Arial Narrow", sans-serif;
+  background-image: linear-gradient(transparent 96%, rgb(0 0 0 / 0.05) 96%);
+  background-size: 100% 6cqw;
+}
+.theme-heist .bk-photo-wrap {
+  background: #fff;
+  padding: 2.2cqw;
+  box-shadow: 0 0.8cqw 2cqw rgb(0 0 0 / 0.25);
+  transform: rotate(-1.2deg);
+}
+.theme-heist .bk-photo-wrap::before {
+  /* paper clip */
+  content: "";
+  position: absolute;
+  top: -3.5cqw;
+  right: 12cqw;
+  width: 4.5cqw;
+  height: 12cqw;
+  border: 0.8cqw solid #7b7f86;
+  border-radius: 3cqw;
+  z-index: 3;
+}
+.theme-heist .bk-label {
+  font-family: var(--bk-title);
+  color: var(--bk-accent-text);
+  font-size: 3.4cqw;
+}
+.theme-heist .bk-stamp {
+  font-family: var(--bk-title);
+  color: var(--bk-accent-text);
+  border: 0.7cqw solid currentColor;
+  padding: 1cqw 3cqw;
+  transform: rotate(-8deg);
+  display: inline-block;
+  font-size: 5cqw;
+  opacity: 0.9;
+}
+.theme-heist .bk-redact {
+  display: inline-block;
+  background: var(--bk-ink-strong);
+  height: 3.2cqw;
+  vertical-align: middle;
+}
+
+/* ── Romance: a pressed-flower letter book ────────────────────────────── */
+.theme-romance {
+  --bk-paper: #fbf4ec;
+  --bk-ink: #26335e;
+  --bk-ink-strong: #1c2648;
+  --bk-accent: #9a4f57;
+  --bk-accent-text: #8a454c;
+  --bk-on-accent: #fff;
+  --bk-title: var(--font-cormorant), Georgia, serif;
+  --bk-body: var(--font-cormorant), Georgia, serif;
+  --bk-hand: var(--font-caveat), "Bradley Hand", cursive;
+  font-size: 4.6cqw;
+}
+.theme-romance .bk-photo-wrap {
+  background: #fff;
+  padding: 2.5cqw 2.5cqw 8cqw;
+  box-shadow: 0 0.6cqw 1.8cqw rgb(38 51 94 / 0.22);
+  transform: rotate(1.5deg);
+}
+.theme-romance .bk-photo-wrap::before,
+.theme-romance .bk-photo-wrap::after {
+  /* washi tape */
+  content: "";
+  position: absolute;
+  width: 18cqw;
+  height: 5cqw;
+  background: rgb(201 139 139 / 0.55);
+  z-index: 3;
+}
+.theme-romance .bk-photo-wrap::before {
+  top: -2cqw;
+  left: -4cqw;
+  transform: rotate(-30deg);
+}
+.theme-romance .bk-photo-wrap::after {
+  top: -2cqw;
+  right: -4cqw;
+  transform: rotate(30deg);
+}
+.theme-romance .bk-caption,
+.theme-romance .bk-hand {
+  font-family: var(--bk-hand);
+  font-size: 6cqw;
+  line-height: 1.2;
+}
+.theme-romance .bk-label {
+  font-style: italic;
+  color: var(--bk-accent-text);
+}
+.theme-romance .bk-seal {
+  width: 16cqw;
+  height: 16cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #b5636b, #7e3940);
+  color: #fbf4ec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--bk-title);
+  font-size: 7cqw;
+  font-weight: 700;
+  box-shadow: 0 0.5cqw 1cqw rgb(0 0 0 / 0.25);
+}
+
+/* ── Mystery: a noir comic ─────────────────────────────────────────────── */
+.theme-mystery {
+  --bk-paper: #13203a;
+  --bk-ink: #f4efe1;
+  --bk-ink-strong: #000;
+  --bk-accent: #ffc145;
+  --bk-accent-text: #ffc145;
+  --bk-on-accent: #111;
+  --bk-title: var(--font-bangers), Impact, sans-serif;
+  --bk-body: var(--font-comic-neue), "Comic Sans MS", sans-serif;
+  background-image: radial-gradient(rgb(255 255 255 / 0.07) 22%, transparent 24%);
+  background-size: 2.6cqw 2.6cqw;
+  letter-spacing: 0.01em;
+}
+.theme-mystery .bk-title {
+  letter-spacing: 0.03em;
+  color: var(--bk-accent);
+}
+.theme-mystery .bk-photo-wrap {
+  border: 1.2cqw solid #000;
+  outline: 0.5cqw solid #f4efe1;
+  background: #000;
+}
+.theme-mystery .bk-caption {
+  background: var(--bk-accent);
+  color: #111;
+  border: 0.6cqw solid #000;
+  padding: 2cqw 3cqw;
+  font-weight: 700;
+}
+.theme-mystery .bk-label {
+  color: var(--bk-accent);
+  font-family: var(--bk-title);
+  letter-spacing: 0.05em;
+  font-size: 4cqw;
+}
+
+/* ── Flipbook motion: only when people are fine with motion ───────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .book-turn {
+    transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 280ms;
+  }
+}
+
+/* ── Print / PDF: every page on its own A5 sheet ──────────────────────── */
+@media print {
+  @page {
+    size: A5 portrait;
+    margin: 0;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .book-print-all .book-slot {
+    display: block !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .book-page {
+    width: 148mm;
+    height: 210mm;
+    aspect-ratio: auto;
+    break-after: page;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

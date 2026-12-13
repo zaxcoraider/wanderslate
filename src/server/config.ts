@@ -5,7 +5,7 @@ import "server-only";
 export const DAILY_LIMITS = {
   story: 5,
   note: 30,
-  assemble: 3,
+  assemble: 10,
   art: 0,
 } as const;
 
@@ -45,3 +45,5 @@ export const LANDMARK_CATEGORIES = [
 export const NOTE_PROMPT_VERSION = "note-v2";
 /** Vision gets the small review copy (rules.md 4.2), never the full photo. */
 export const REVIEW_MAX_BYTES = 2 * 1024 * 1024;
+/** Diary captions: bump to rewrite cached captions when the prompt changes. */
+export const CAPTION_PROMPT_VERSION = "captions-v1";

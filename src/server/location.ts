@@ -1,7 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
-import { fitMap, MAP_H, MAP_W, zoomFor2x } from "@/lib/map-fit";
+import { fitMap, MAP_SIZES, zoomFor2x, type MapShape } from "@/lib/map-fit";
 import { CANDIDATE_LIMIT, CANDIDATE_RADIUS_M, LANDMARK_CATEGORIES, LOCATION_REGION, LOCATION_TIMEOUT_MS } from "./config";
 
 // Amazon Location Service (Places v2 + Routes v2) through its REST API with a restricted
@@ -142,14 +142,15 @@ export async function walkingOrder(places: Place[]): Promise<{ places: Place[]; 
  * A static map image (PNG, 2x) centred and zoomed by fitMap, with the walking line drawn on it.
  * The numbered pins are drawn by the browser on top (same fitMap maths), so they stay large and readable.
  */
-export async function staticRouteMap(points: LngLat[]): Promise<ArrayBuffer> {
-  const fit = fitMap(points);
+export async function staticRouteMap(points: LngLat[], shape: MapShape = "strip"): Promise<ArrayBuffer> {
+  const [w, h] = MAP_SIZES[shape];
+  const fit = fitMap(points, w, h);
   const coords = points.map(([lng, lat]) => `${lng.toFixed(5)},${lat.toFixed(5)}`);
   const params = new URLSearchParams({
     key: key(),
     style: "Standard",
-    width: String(MAP_W),
-    height: String(MAP_H),
+    width: String(w),
+    height: String(h),
     pois: "Disabled",
     center: `${fit.center[0].toFixed(6)},${fit.center[1].toFixed(6)}`,
     zoom: String(zoomFor2x(fit.zoom)),
