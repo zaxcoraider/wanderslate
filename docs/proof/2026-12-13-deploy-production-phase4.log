@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # Phase 4 storybook diary, Sun Dec 13 16:41:27 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.3s
+
+DeploymentID f37h05g0nj created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/f37h05g0nj
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 8.8s (0 applied, 1 skipped)
+  ✓ Built in 17s
+  ✓ Deployed in 8.2s
+  ✓ Deployment succeeded! (36s)
+✓ Backend READY on branch production: no new migrations, 1 already applied; /health answers 200
+✓ https://wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
