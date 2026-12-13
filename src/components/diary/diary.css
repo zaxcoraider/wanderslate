@@ -1,42 +1,66 @@
-/* Storybook pages (design.md section 5). Each page is an A5 sheet; sizes use container units (cqw),
-   so the same page looks the same on a phone, a desktop and printed on paper.
-   Themes may use their own colors. Photos are never filtered. */
+/* Film storybook (design.md section 5): every page is a frame from the traveller's film.
+   Photos are big, straight and never filtered; only the frame around them changes per style.
+   Each page is an A5 sheet sized in container units (cqw), so phone, desktop and print match. */
 
 .book-page {
   container-type: inline-size;
   aspect-ratio: 148 / 210;
   position: relative;
   overflow: hidden;
-  background: var(--bk-paper);
+  background: var(--bk-bg);
   color: var(--bk-ink);
   font-family: var(--bk-body);
   font-size: 4.2cqw;
   line-height: 1.45;
   display: flex;
   flex-direction: column;
-  padding: 7cqw;
-  gap: 4cqw;
 }
 .bk-title {
   font-family: var(--bk-title);
-  line-height: 1.05;
+  font-weight: var(--bk-title-weight, 700);
+  line-height: 1.02;
   overflow-wrap: anywhere;
+  letter-spacing: var(--bk-title-track, 0);
 }
-.bk-meta {
-  font-size: 3.2cqw;
-  opacity: 0.85;
+.bk-kicker {
+  font-family: var(--bk-label);
+  font-size: 3.6cqw;
+  color: var(--bk-accent-text);
+  letter-spacing: 0.04em;
 }
-.bk-photo-wrap {
+.bk-small {
+  font-size: 3cqw;
+  opacity: 0.8;
+}
+
+/* The film frame: a full-width photo with cinema bars top and bottom. */
+.bk-frame {
   position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
+  background: #000;
+  flex: 0 0 auto;
 }
-.bk-photo {
+.bk-frame::before,
+.bk-frame::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6cqw;
+  background: #000;
+  z-index: 2;
+}
+.bk-frame::before {
+  top: 0;
+}
+.bk-frame::after {
+  bottom: 0;
+}
+.bk-frame img,
+.bk-cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  background: #d9d9d9;
 }
 .bk-empty {
   width: 100%;
@@ -45,39 +69,101 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  border: 0.6cqw dashed currentColor;
-  opacity: 0.7;
-  padding: 6cqw;
+  color: #9aa3ab;
+  font-size: 3.6cqw;
+  background: repeating-linear-gradient(-45deg, #111 0 3cqw, #161616 3cqw 6cqw);
 }
-.bk-caption {
-  flex: 0 0 auto;
-}
-.bk-bubble {
+.bk-marker {
   position: absolute;
-  top: 4cqw;
+  top: 1.4cqw;
   left: 4cqw;
-  max-width: 68%;
-  background: #fff;
-  color: #111;
-  border: 0.5cqw solid #111;
-  border-radius: 6cqw;
-  padding: 2.5cqw 4cqw;
-  font-size: 3.8cqw;
-  line-height: 1.3;
-  z-index: 2;
+  z-index: 3;
+  color: #fff;
+  font-family: var(--bk-label);
+  font-size: 2.8cqw;
+  letter-spacing: 0.06em;
+  opacity: 0.9;
 }
-.bk-bubble::after {
+.bk-subtitle {
+  position: absolute;
+  left: 6cqw;
+  right: 6cqw;
+  bottom: 9cqw;
+  z-index: 3;
+  text-align: center;
+  color: #fff;
+  font-family: var(--bk-sub);
+  font-size: 4.4cqw;
+  line-height: 1.3;
+  text-shadow: 0 0 0.6cqw #000, 0 0.3cqw 1.2cqw rgb(0 0 0 / 0.9);
+}
+.bk-narration {
+  flex: 1 1 auto;
+  padding: 4cqw 7cqw 6cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2cqw;
+}
+.bk-narration p {
+  font-size: 4.3cqw;
+}
+
+/* Cover: a movie poster. */
+.bk-cover {
+  position: absolute;
+  inset: 0;
+}
+.bk-cover::after {
   content: "";
   position: absolute;
-  left: 10cqw;
-  bottom: -3.4cqw;
-  width: 4cqw;
-  height: 4cqw;
-  background: #fff;
-  border-right: 0.5cqw solid #111;
-  border-bottom: 0.5cqw solid #111;
-  transform: rotate(45deg) skew(12deg, 12deg);
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.55) 0%, transparent 28%, transparent 48%, rgb(0 0 0 / 0.88) 100%);
 }
+.bk-poster {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8cqw 7cqw;
+  color: #fff;
+}
+
+/* Title cards (chapters) and credits. */
+.bk-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10cqw 9cqw;
+  gap: 3cqw;
+  background: var(--bk-card-bg);
+  color: var(--bk-card-ink);
+}
+.bk-rule {
+  width: 18cqw;
+  height: 0.6cqw;
+  background: var(--bk-accent);
+}
+.bk-credits {
+  text-align: center;
+  align-items: center;
+  gap: 5cqw;
+}
+.bk-credits dt {
+  font-family: var(--bk-label);
+  font-size: 2.9cqw;
+  letter-spacing: 0.12em;
+  color: var(--bk-accent-text);
+}
+.bk-credits dd {
+  font-size: 4.4cqw;
+  margin-top: 0.8cqw;
+}
+
+/* Map page */
 .bk-map {
   position: relative;
   width: 100%;
@@ -101,179 +187,95 @@
   font-weight: 700;
   background: var(--bk-accent);
   color: var(--bk-on-accent);
-  border: 0.5cqw solid var(--bk-ink-strong);
+  border: 0.5cqw solid #111;
 }
 .bk-stops {
   counter-reset: stop;
-  font-size: 4.4cqw;
+  font-size: 4.2cqw;
   display: grid;
-  gap: 2.4cqw;
-  margin-top: 2cqw;
+  gap: 2cqw;
 }
 .bk-stops li {
   counter-increment: stop;
   display: flex;
-  gap: 2cqw;
+  gap: 2.5cqw;
 }
 .bk-stops li::before {
   content: counter(stop);
+  font-family: var(--bk-label);
   font-weight: 700;
   min-width: 4cqw;
   color: var(--bk-accent-text);
 }
 
-/* ── Heist: a case-file dossier ───────────────────────────────────────── */
+/* ── Styles: colour, type and title cards only ─────────────────────────── */
 .theme-heist {
-  --bk-paper: #e9d6a8;
-  --bk-ink: #2b2b2b;
-  --bk-ink-strong: #1a1a1a;
-  --bk-accent: #a4231c;
-  --bk-accent-text: #8e1e18;
-  --bk-on-accent: #fff;
-  --bk-title: var(--font-special-elite), "Courier New", monospace;
-  --bk-body: var(--font-archivo-narrow), "Arial Narrow", sans-serif;
-  background-image: linear-gradient(transparent 96%, rgb(0 0 0 / 0.05) 96%);
-  background-size: 100% 6cqw;
+  --bk-bg: #10161d;
+  --bk-ink: #e6ebf0;
+  --bk-accent: #7fb3d5;
+  --bk-accent-text: #9cc6e2;
+  --bk-on-accent: #0b1117;
+  --bk-card-bg: #0b1117;
+  --bk-card-ink: #e6ebf0;
+  --bk-title: var(--font-archivo-narrow), "Arial Narrow", sans-serif;
+  --bk-label: var(--font-special-elite), "Courier New", monospace;
+  --bk-body: var(--font-special-elite), "Courier New", monospace;
+  --bk-sub: var(--font-archivo-narrow), "Arial Narrow", sans-serif;
+  --bk-title-track: -0.01em;
 }
-.theme-heist .bk-photo-wrap {
-  background: #fff;
-  padding: 2.2cqw;
-  box-shadow: 0 0.8cqw 2cqw rgb(0 0 0 / 0.25);
-  transform: rotate(-1.2deg);
+.theme-heist .bk-narration p {
+  font-size: 4.1cqw;
 }
-.theme-heist .bk-photo-wrap::before {
-  /* paper clip */
-  content: "";
-  position: absolute;
-  top: -3.5cqw;
-  right: 12cqw;
-  width: 4.5cqw;
-  height: 12cqw;
-  border: 0.8cqw solid #7b7f86;
-  border-radius: 3cqw;
-  z-index: 3;
-}
-.theme-heist .bk-label {
-  font-family: var(--bk-title);
-  color: var(--bk-accent-text);
-  font-size: 3.4cqw;
-}
-.theme-heist .bk-stamp {
-  font-family: var(--bk-title);
-  color: var(--bk-accent-text);
-  border: 0.7cqw solid currentColor;
-  padding: 1cqw 3cqw;
-  transform: rotate(-8deg);
-  display: inline-block;
-  font-size: 5cqw;
-  opacity: 0.9;
-}
-.theme-heist .bk-redact {
-  display: inline-block;
-  background: var(--bk-ink-strong);
-  height: 3.2cqw;
-  vertical-align: middle;
-}
-
-/* ── Romance: a pressed-flower letter book ────────────────────────────── */
 .theme-romance {
-  --bk-paper: #fbf4ec;
-  --bk-ink: #26335e;
-  --bk-ink-strong: #1c2648;
-  --bk-accent: #9a4f57;
-  --bk-accent-text: #8a454c;
-  --bk-on-accent: #fff;
+  --bk-bg: #f6eee3;
+  --bk-ink: #3a2a2a;
+  --bk-accent: #c49a52;
+  --bk-accent-text: #85591d;
+  --bk-on-accent: #2b1d10;
+  --bk-card-bg: #f6eee3;
+  --bk-card-ink: #3a2a2a;
   --bk-title: var(--font-cormorant), Georgia, serif;
+  --bk-label: var(--font-cormorant), Georgia, serif;
   --bk-body: var(--font-cormorant), Georgia, serif;
-  --bk-hand: var(--font-caveat), "Bradley Hand", cursive;
-  font-size: 4.6cqw;
+  --bk-sub: var(--font-cormorant), Georgia, serif;
+  font-size: 4.7cqw;
 }
-.theme-romance .bk-photo-wrap {
-  background: #fff;
-  padding: 2.5cqw 2.5cqw 8cqw;
-  box-shadow: 0 0.6cqw 1.8cqw rgb(38 51 94 / 0.22);
-  transform: rotate(1.5deg);
-}
-.theme-romance .bk-photo-wrap::before,
-.theme-romance .bk-photo-wrap::after {
-  /* washi tape */
-  content: "";
-  position: absolute;
-  width: 18cqw;
-  height: 5cqw;
-  background: rgb(201 139 139 / 0.55);
-  z-index: 3;
-}
-.theme-romance .bk-photo-wrap::before {
-  top: -2cqw;
-  left: -4cqw;
-  transform: rotate(-30deg);
-}
-.theme-romance .bk-photo-wrap::after {
-  top: -2cqw;
-  right: -4cqw;
-  transform: rotate(30deg);
-}
-.theme-romance .bk-caption,
-.theme-romance .bk-hand {
-  font-family: var(--bk-hand);
-  font-size: 6cqw;
-  line-height: 1.2;
-}
-.theme-romance .bk-label {
+.theme-romance .bk-subtitle {
   font-style: italic;
-  color: var(--bk-accent-text);
+  font-size: 5cqw;
 }
-.theme-romance .bk-seal {
-  width: 16cqw;
-  height: 16cqw;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #b5636b, #7e3940);
-  color: #fbf4ec;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--bk-title);
-  font-size: 7cqw;
-  font-weight: 700;
-  box-shadow: 0 0.5cqw 1cqw rgb(0 0 0 / 0.25);
+.theme-romance .bk-narration p {
+  font-size: 4.8cqw;
 }
-
-/* ── Mystery: a noir comic ─────────────────────────────────────────────── */
+.theme-romance .bk-kicker {
+  font-style: italic;
+  font-size: 3.6cqw;
+  letter-spacing: 0;
+}
 .theme-mystery {
-  --bk-paper: #13203a;
-  --bk-ink: #f4efe1;
-  --bk-ink-strong: #000;
+  --bk-bg: #0b0b0b;
+  --bk-ink: #f2efe6;
   --bk-accent: #ffc145;
   --bk-accent-text: #ffc145;
   --bk-on-accent: #111;
+  --bk-card-bg: #ffc145;
+  --bk-card-ink: #111;
   --bk-title: var(--font-bangers), Impact, sans-serif;
+  --bk-label: var(--font-bangers), Impact, sans-serif;
   --bk-body: var(--font-comic-neue), "Comic Sans MS", sans-serif;
-  background-image: radial-gradient(rgb(255 255 255 / 0.07) 22%, transparent 24%);
-  background-size: 2.6cqw 2.6cqw;
-  letter-spacing: 0.01em;
+  --bk-sub: var(--font-comic-neue), "Comic Sans MS", sans-serif;
+  --bk-title-weight: 400;
+  --bk-title-track: 0.03em;
 }
-.theme-mystery .bk-title {
-  letter-spacing: 0.03em;
-  color: var(--bk-accent);
-}
-.theme-mystery .bk-photo-wrap {
-  border: 1.2cqw solid #000;
-  outline: 0.5cqw solid #f4efe1;
-  background: #000;
-}
-.theme-mystery .bk-caption {
-  background: var(--bk-accent);
+.theme-mystery .bk-card .bk-kicker {
   color: #111;
-  border: 0.6cqw solid #000;
-  padding: 2cqw 3cqw;
-  font-weight: 700;
+  font-size: 5cqw;
 }
-.theme-mystery .bk-label {
-  color: var(--bk-accent);
-  font-family: var(--bk-title);
-  letter-spacing: 0.05em;
-  font-size: 4cqw;
+.theme-mystery .bk-card .bk-rule {
+  background: #111;
+}
+.theme-mystery .bk-subtitle {
+  font-weight: 700;
 }
 
 /* ── Flipbook motion: only when people are fine with motion ───────────── */

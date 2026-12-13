@@ -15,6 +15,7 @@ export function Flipbook({ book, toolbar }: { book: Book; toolbar?: ReactNode })
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
   const total = book.pages.length;
+  const locations = book.pages.flatMap((p) => (p.kind === "scene" ? [p.landmark] : []));
 
   const go = useCallback((to: number) => setIndex(Math.max(0, Math.min(total - 1, to))), [total]);
 
@@ -59,7 +60,7 @@ export function Flipbook({ book, toolbar }: { book: Book; toolbar?: ReactNode })
               style={i === index && drag ? { transform: `translateX(${drag}px) rotate(${drag / 60}deg)` } : undefined}
               aria-hidden={i !== index}
             >
-              <BookPageView page={page} style={book.style} mapSrc={book.mapSrc} eager />
+              <BookPageView page={page} style={book.style} mapSrc={book.mapSrc} locations={locations} />
             </div>
           ))}
         </div>
