@@ -157,6 +157,7 @@ function Storyboard() {
             diaryId={diary.id}
             points={scenes.filter((s) => s.landmark_lat != null && s.landmark_lng != null).map((s) => [s.landmark_lng!, s.landmark_lat!])}
           />
+          <ShootProgress scenes={scenes} />
           <ol className="space-y-5">
             {scenes.map((s, i) => (
               <li key={s.id} className="drop-in" style={{ animationDelay: `${i * 90}ms` }}>
@@ -174,9 +175,11 @@ function Storyboard() {
                   }}
                 />
                 <div className="mt-2 flex items-center justify-between">
-                  <span className="text-xs text-slate">{s.status === "todo" ? "Not shot yet" : s.status === "shot" ? "Shot" : "Approved"}</span>
-                  <Link href={`/diaries/${diary.id}/shoot/${s.id}`} className="btn-secondary text-sm">
-                    {s.status === "todo" ? "Shoot this scene" : "Retake"}
+                  <span className={`text-xs ${s.status === "approved" ? "font-bold text-ink" : "text-slate"}`}>
+                    {s.status === "todo" ? "Not shot yet" : s.status === "shot" ? "Shot, not kept yet" : "✓ In the can"}
+                  </span>
+                  <Link href={`/diaries/${diary.id}/shoot/${s.id}`} className={`${s.status === "todo" ? "btn-primary" : "btn-secondary"} text-sm`}>
+                    {s.status === "todo" ? "Shoot this scene" : s.status === "shot" ? "Review the take" : "Retake"}
                   </Link>
                 </div>
               </li>
@@ -261,6 +264,30 @@ function LiveBoard({ live, total }: { live: LiveScript; total: number }) {
         ))}
         {Array.from({ length: Math.max(0, total - live.scenes.length) }, (_, i) => (
           <li key={`empty-${i}`} className="h-40 rounded border-2 border-dashed border-board/60" aria-hidden />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Scenes kept / shot / total, as a strip of film frames. */
+function ShootProgress({ scenes }: { scenes: { id: string; status: string }[] }) {
+  const kept = scenes.filter((s) => s.status === "approved").length;
+  const shot = scenes.filter((s) => s.status !== "todo").length;
+  return (
+    <section aria-label="Shoot progress" className="space-y-2">
+      <p className="text-sm">
+        <span className="font-bold">
+          {kept} of {scenes.length} scenes in the can
+        </span>
+        {shot > kept && <span className="text-slate"> · {shot - kept} shot, waiting for you to keep a take</span>}
+      </p>
+      <ol className="flex gap-1" aria-hidden>
+        {scenes.map((s) => (
+          <li
+            key={s.id}
+            className={`h-3 flex-1 rounded-sm border border-ink ${s.status === "approved" ? "bg-ink" : s.status === "shot" ? "bg-tape" : "bg-white"}`}
+          />
         ))}
       </ol>
     </section>

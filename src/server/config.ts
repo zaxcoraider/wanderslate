@@ -40,3 +40,8 @@ export const LANDMARK_CATEGORIES = [
   "history_museum",
   "park-recreation_area",
 ] as const;
+
+/** Director's notes: bump to re-check photos when the rubric changes. */
+export const NOTE_PROMPT_VERSION = "note-v1";
+/** Vision gets the small review copy (rules.md 4.2), never the full photo. */
+export const REVIEW_MAX_BYTES = 2 * 1024 * 1024;

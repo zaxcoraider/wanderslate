@@ -3,7 +3,8 @@ import { PHOTO_MAX_BYTES } from "@/lib/schemas";
 import { getServerUser } from "@/server/auth";
 import { adminDb } from "@/server/db";
 import { fail, ok } from "@/server/http";
-import { deleteObject, hasExif, headObject, keyBelongsTo, presignView, storageConfigured } from "@/server/storage";
+import { REVIEW_MAX_BYTES } from "@/server/config";
+import { deleteObject, hasExif, headObject, keyBelongsTo, presignView, smallKey, storageConfigured } from "@/server/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -29,19 +30,12 @@ export async function POST(request: Request) {
   const { data: scene } = await db.from("scenes").select("id").eq("id", scene_id).eq("user_id", user.id).maybeSingle();
   if (!scene) return fail(404, "not_found", "We couldn't find that scene.");
 
-  let head;
-  try {
-    head = await headObject(key);
-  } catch {
-    return fail(400, "missing_upload", "The upload didn't finish. Try again.");
-  }
-  if (head.ContentType !== "image/jpeg" || (head.ContentLength ?? 0) > PHOTO_MAX_BYTES) {
-    await deleteObject(key);
-    return fail(400, "bad_file", "That file isn't a photo. Upload a JPG or PNG under 10 MB.");
-  }
-  if (await hasExif(key)) {
-    await deleteObject(key);
-    return fail(400, "exif", "That photo still had location data, so we didn't keep it. Try again from the app.");
+  // Both the full photo and its small review copy must be JPEGs within size, with no EXIF.
+  const small = smallKey(key);
+  const problem = (await checkJpeg(key, PHOTO_MAX_BYTES)) ?? (await checkJpeg(small, REVIEW_MAX_BYTES));
+  if (problem) {
+    await Promise.all([deleteObject(key), deleteObject(small)]).catch(() => undefined);
+    return problem;
   }
 
   const { data: photo, error } = await db
@@ -53,4 +47,20 @@ export async function POST(request: Request) {
   await db.from("scenes").update({ status: "shot" }).eq("id", scene_id).eq("user_id", user.id);
 
   return ok({ photo_id: (photo as { id: string }).id, view_url: await presignView(key) });
+}
+
+async function checkJpeg(key: string, maxBytes: number) {
+  let head;
+  try {
+    head = await headObject(key);
+  } catch {
+    return fail(400, "missing_upload", "The upload didn't finish. Try again.");
+  }
+  if (head.ContentType !== "image/jpeg" || (head.ContentLength ?? 0) > maxBytes) {
+    return fail(400, "bad_file", "That file isn't a photo. Upload a JPG or PNG under 10 MB.");
+  }
+  if (await hasExif(key)) {
+    return fail(400, "exif", "That photo still had location data, so we didn't keep it. Try again from the app.");
+  }
+  return null;
 }

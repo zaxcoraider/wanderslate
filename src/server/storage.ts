@@ -28,6 +28,17 @@ export function keyBelongsTo(key: string, userId: string, sceneId: string) {
   return key.startsWith(`photos/${userId}/${sceneId}/`) && /^[\w/-]+\.jpg$/.test(key);
 }
 
+/** The small review copy (≤1024px) sits next to the full photo. It feeds the director and thumbnails. */
+export function smallKey(key: string) {
+  return key.replace(/\.jpg$/, "-sm.jpg");
+}
+
+/** Reads a whole (small) object into memory. Callers check its size first. */
+export async function readObject(key: string): Promise<Uint8Array> {
+  const res = await client().send(new GetObjectCommand({ Bucket: bucket(), Key: key }));
+  return res.Body!.transformToByteArray();
+}
+
 export async function presignUpload(key: string, contentType: string) {
   return getSignedUrl(client(), new PutObjectCommand({ Bucket: bucket(), Key: key, ContentType: contentType }), { expiresIn: 300 });
 }

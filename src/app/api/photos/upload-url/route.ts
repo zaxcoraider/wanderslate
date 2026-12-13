@@ -2,7 +2,7 @@ import { uploadRequestSchema } from "@/lib/schemas";
 import { getServerUser } from "@/server/auth";
 import { adminDb } from "@/server/db";
 import { fail, ok } from "@/server/http";
-import { photoKey, presignUpload, storageConfigured } from "@/server/storage";
+import { photoKey, presignUpload, smallKey, storageConfigured } from "@/server/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +26,6 @@ export async function POST(request: Request) {
 
   // The browser re-encodes every photo as JPEG (which also drops EXIF) before upload.
   const key = photoKey(user.id, parsed.data.scene_id);
-  const url = await presignUpload(key, "image/jpeg");
-  return ok({ key, url });
+  const [url, small_url] = await Promise.all([presignUpload(key, "image/jpeg"), presignUpload(smallKey(key), "image/jpeg")]);
+  return ok({ key, url, small_url });
 }

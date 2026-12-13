@@ -1,4 +1,4 @@
-// End-to-end photo upload check through the app's own API routes.
+// End-to-end photo upload + director's note + keep-take check through the app's own API routes.
 // Creates one throwaway user (delete it afterwards). Local stack or preview only.
 // Run: APP_URL=http://localhost:3000 AMPLIFY_BACKEND_URL=... AMPLIFY_BACKEND_PUBLISHABLE_KEY=... \
 //      CHECK_LOGIN_PASSWORD="$(openssl rand -base64 18)" node scripts/check-upload.mjs clean.jpg exif.jpg
@@ -23,14 +23,17 @@ if (si.error) throw new Error(si.error.message)
 const cookie = await sessionCookie()
 
 const diary = (await db.from('diaries').insert({ title: 'upload check', place_name: 'Test', style: 'mystery' }).select('id').single()).data
-const scene = (await db.from('scenes').insert({ diary_id: diary.id, order_index: 0, landmark_name: 'Spot 1', scene_title: 'Test' }).select('id').single()).data
+const scene = (await db.from('scenes').insert({ diary_id: diary.id, order_index: 0, landmark_name: 'India Gate', scene_title: 'The tip-off', pose: 'Stand facing the camera', angle: 'The arch behind you' }).select('id').single()).data
 
 async function upload(path) {
   const body = readFileSync(path)
   const link = await post('/api/photos/upload-url', { scene_id: scene.id, content_type: 'image/jpeg', size: body.length })
   if (!link.ok) return link
-  const put = await fetch(link.url, { method: 'PUT', body, headers: { 'content-type': 'image/jpeg' } })
-  if (!put.ok) return { ok: false, code: `s3_${put.status}` }
+  // The test photos are small, so the same bytes serve as the review copy.
+  for (const u of [link.url, link.small_url]) {
+    const put = await fetch(u, { method: 'PUT', body, headers: { 'content-type': 'image/jpeg' } })
+    if (!put.ok) return { ok: false, code: `s3_${put.status}` }
+  }
   return post('/api/photos/confirm', { scene_id: scene.id, key: link.key, width: 800, height: 600 })
 }
 async function post(path, body) {
@@ -44,8 +47,15 @@ try {
   const view = clean.view_url ? (await fetch(clean.view_url)).status : 0
   const exif = await upload(exifPath)
   const status = (await db.from('scenes').select('status').eq('id', scene.id).single()).data.status
+  const note = clean.ok ? await post(`/api/photos/${clean.photo_id}/note`, {}) : {}
+  const again = clean.ok ? await post(`/api/photos/${clean.photo_id}/note`, {}) : {}
+  const saved = (await db.from('director_notes').select('verdict').eq('photo_id', clean.photo_id ?? '00000000-0000-0000-0000-000000000000')).data ?? []
+  const keep = clean.ok ? await post(`/api/scenes/${scene.id}/approve`, { photo_id: clean.photo_id }) : {}
+  const finalStatus = (await db.from('scenes').select('status').eq('id', scene.id).single()).data.status
   const ok = signedOut.code === 'signed_out' && clean.ok && view === 200 && exif.code === 'exif' && status === 'shot'
-  console.log({ signedOut: signedOut.code, clean: clean.ok, view, exif: exif.code, sceneStatus: status }, ok ? 'OK' : 'FAIL')
+    && note.ok && ['approve', 'retake'].includes(note.verdict) && again.source === 'saved' && saved.length === 1
+    && keep.ok && finalStatus === 'approved'
+  console.log({ signedOut: signedOut.code, clean: clean.ok, view, exif: exif.code, sceneStatus: status, note: note.verdict, noteText: note.note, second: again.source, notesSaved: saved.length, kept: finalStatus }, ok ? 'OK' : 'FAIL')
   if (!clean.ok) console.log('clean upload error:', clean)
   process.exitCode = ok ? 0 : 1
 } finally {

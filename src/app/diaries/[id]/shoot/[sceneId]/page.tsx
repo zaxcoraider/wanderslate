@@ -13,12 +13,17 @@ export default function ShootPage() {
   return <RequireAuth>{() => <Shoot />}</RequireAuth>;
 }
 
-type Phase = { kind: "idle" } | { kind: "working"; label: string } | { kind: "done" } | { kind: "error"; message: string };
+type Phase = { kind: "idle" } | { kind: "working"; label: string } | { kind: "error"; message: string };
+
+/** The director's answer for the current take. verdict null = no verdict (paused, limit, fallback). */
+type Note = { verdict: "approve" | "retake" | null; note: string };
+type Take = { photoId: string; url: string; number: number };
 
 function Shoot() {
   const { id, sceneId } = useParams<{ id: string; sceneId: string }>();
   const [scene, setScene] = useState<SceneRow | null | undefined>(undefined);
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [take, setTake] = useState<Take | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -34,7 +39,10 @@ function Shoot() {
       if (error) return setPhase({ kind: "error", message: friendlyError(error) });
       setScene((data as SceneRow | null) ?? null);
       const res = await fetch(`/api/photos?scene_id=${sceneId}`).then((r) => r.json()).catch(() => null);
-      if (res?.ok && res.photo) setPhotoUrl(res.photo.url);
+      if (res?.ok && res.photo) {
+        setTake({ photoId: res.photo.id, url: res.photo.url, number: res.takes });
+        if (res.note) setNote(res.note);
+      }
     })();
   }, [id, sceneId]);
 
@@ -48,14 +56,43 @@ function Shoot() {
 
       setPhase({ kind: "working", label: "Uploading…" });
       const link = await postJson("/api/photos/upload-url", { scene_id: sceneId, content_type: "image/jpeg", size: prepared.blob.size });
-      const put = await fetch(link.url, { method: "PUT", body: prepared.blob, headers: { "content-type": "image/jpeg" } });
-      if (!put.ok) throw new PhotoError("The upload didn't finish. Check your connection and try again.");
+      const puts = await Promise.all([
+        fetch(link.url, { method: "PUT", body: prepared.blob, headers: { "content-type": "image/jpeg" } }),
+        fetch(link.small_url, { method: "PUT", body: prepared.small, headers: { "content-type": "image/jpeg" } }),
+      ]);
+      if (puts.some((r) => !r.ok)) throw new PhotoError("The upload didn't finish. Check your connection and try again.");
 
       const saved = await postJson("/api/photos/confirm", { scene_id: sceneId, key: link.key, width: prepared.width, height: prepared.height });
-      setPhotoUrl(saved.view_url);
-      setPhase({ kind: "done" });
+      setTake((t) => ({ photoId: saved.photo_id, url: saved.view_url, number: (t?.number ?? 0) + 1 }));
+      setNote(null);
+      setScene((sc) => (sc ? { ...sc, status: "shot" } : sc));
+
+      setPhase({ kind: "working", label: "The director is looking at your take…" });
+      const res = await postJson(`/api/photos/${saved.photo_id}/note`, {}).catch(() => null);
+      setNote(res ? { verdict: res.verdict, note: res.note } : { verdict: null, note: "The director stepped out for a moment. Compare your shot with the card, and keep it if you like it." });
+      setPhase({ kind: "idle" });
     } catch (err) {
       setPhase({ kind: "error", message: err instanceof PhotoError ? err.message : "Something went wrong. Check your connection and try again." });
+    }
+  }
+
+  async function askDirector() {
+    if (!take) return;
+    setPhase({ kind: "working", label: "The director is looking at your take…" });
+    const res = await postJson(`/api/photos/${take.photoId}/note`, {}).catch(() => null);
+    setNote(res ? { verdict: res.verdict, note: res.note } : { verdict: null, note: "The director stepped out for a moment. Try again in a minute." });
+    setPhase({ kind: "idle" });
+  }
+
+  async function keepTake() {
+    if (!take) return;
+    try {
+      setPhase({ kind: "working", label: "Saving your take…" });
+      await postJson(`/api/scenes/${sceneId}/approve`, { photo_id: take.photoId });
+      setScene((sc) => (sc ? { ...sc, status: "approved" } : sc));
+      setPhase({ kind: "idle" });
+    } catch (err) {
+      setPhase({ kind: "error", message: err instanceof PhotoError ? err.message : "We couldn't save that. Check your connection and try again." });
     }
   }
 
@@ -78,9 +115,9 @@ function Shoot() {
       </Link>
 
       <figure className="overflow-hidden rounded border-2 border-dashed border-board bg-white">
-        {photoUrl ? (
+        {take ? (
           // eslint-disable-next-line @next/next/no-img-element -- short-lived signed S3 URL, not a static asset
-          <img src={photoUrl} alt={`${scene.scene_title} at ${scene.landmark_name}`} className="aspect-[4/5] w-full object-cover" />
+          <img src={take.url} alt={`${scene.scene_title} at ${scene.landmark_name}`} className="aspect-[4/5] w-full object-cover" />
         ) : (
           <div className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 p-6 text-center text-slate">
             <StickFigure />
@@ -100,12 +137,20 @@ function Shoot() {
           expression: scene.expression,
           prop: scene.prop,
           dialogue: scene.dialogue,
+          take: take?.number ?? 1,
+          note: note?.note,
         }}
       />
 
-      <div aria-live="polite" className="min-h-6 text-sm">
+      <div aria-live="polite" className="min-h-6 space-y-2 text-sm">
         {phase.kind === "working" && <p className="text-slate">{phase.label}</p>}
-        {phase.kind === "done" && <p>Saved. The director&apos;s notes arrive in a later update.</p>}
+        {phase.kind !== "working" && scene.status === "approved" && <p className="font-bold">✓ In the can. This take goes in your diary.</p>}
+        {phase.kind !== "working" && scene.status !== "approved" && note?.verdict === "approve" && <p>The director likes it. Keep this take, or shoot another.</p>}
+        {phase.kind !== "working" && scene.status !== "approved" && note?.verdict === "retake" && (
+          <p>
+            <span className="font-bold text-take">Director says: retake.</span> You can still keep this one if you like it.
+          </p>
+        )}
         {phase.kind === "error" && (
           <p role="alert" className="border-l-4 border-take pl-3 text-take">
             {phase.message}
@@ -113,11 +158,33 @@ function Shoot() {
         )}
       </div>
 
+      {take && !note && scene.status !== "approved" && phase.kind !== "working" && (
+        <button type="button" className="btn-secondary w-full" onClick={askDirector}>
+          Ask the director about this take
+        </button>
+      )}
+
+      {scene.status === "approved" && phase.kind !== "working" && (
+        <Link href={`/diaries/${id}`} className="btn-secondary w-full">
+          Back to the storyboard
+        </Link>
+      )}
+
       <div className="sticky bottom-0 -mx-5 flex flex-col gap-3 border-t border-board/60 bg-paper/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:flex-row">
         <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFile} />
         <input ref={galleryInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onFile} />
-        <button type="button" className="btn-primary flex-1" disabled={busy} onClick={() => cameraInput.current?.click()}>
-          {photoUrl ? "Retake" : "Take photo"}
+        {take && scene.status !== "approved" && (
+          <button type="button" className={`${note?.verdict === "retake" ? "btn-secondary" : "btn-primary"} flex-1`} disabled={busy} onClick={keepTake}>
+            Use this take
+          </button>
+        )}
+        <button
+          type="button"
+          className={`${take && note?.verdict !== "retake" ? "btn-secondary" : "btn-primary"} flex-1`}
+          disabled={busy}
+          onClick={() => cameraInput.current?.click()}
+        >
+          {take ? `Retake (take ${take.number + 1})` : "Take photo"}
         </button>
         <button type="button" className="btn-secondary flex-1" disabled={busy} onClick={() => galleryInput.current?.click()}>
           Upload from gallery
