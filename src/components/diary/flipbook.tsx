@@ -60,7 +60,7 @@ export function Flipbook({ book, toolbar }: { book: Book; toolbar?: ReactNode })
               style={i === index && drag ? { transform: `translateX(${drag}px) rotate(${drag / 60}deg)` } : undefined}
               aria-hidden={i !== index}
             >
-              <BookPageView page={page} style={book.style} mapSrc={book.mapSrc} locations={locations} />
+              <BookPageView page={page} style={book.style} mapSrc={book.mapSrc} locations={locations} art={book.art} />
             </div>
           ))}
         </div>

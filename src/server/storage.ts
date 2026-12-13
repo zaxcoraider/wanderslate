@@ -47,6 +47,11 @@ export async function presignView(key: string) {
   return getSignedUrl(client(), new GetObjectCommand({ Bucket: bucket(), Key: key }), { expiresIn: 3600 });
 }
 
+/** Server-made files only (AI page art). */
+export async function putObject(key: string, body: Uint8Array, contentType: string) {
+  await client().send(new PutObjectCommand({ Bucket: bucket(), Key: key, Body: body, ContentType: contentType, CacheControl: "public, max-age=31536000, immutable" }));
+}
+
 export async function headObject(key: string) {
   return client().send(new HeadObjectCommand({ Bucket: bucket(), Key: key }));
 }

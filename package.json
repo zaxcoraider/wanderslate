@@ -18,7 +18,9 @@
     "@aws-sdk/credential-providers": "^3.1189.0",
     "@aws-sdk/s3-request-presigner": "^3.1189.0",
     "ai": "^7.1.5",
+    "jpeg-js": "^0.4.4",
     "next": "16.5.1",
+    "pngjs": "^7.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
@@ -27,6 +29,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/pngjs": "^6.0.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",

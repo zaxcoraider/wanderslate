@@ -5,6 +5,7 @@ import { generateText, Output } from "ai";
 import { ACT_HEADINGS, actStarts, type Book, type BookPage, type PhotoRef, type SceneLayout, type StoredPage } from "@/lib/book";
 import type { StoryStyle } from "@/lib/schemas";
 import { estimateCost, MODEL_ID, storyModel } from "./ai";
+import { bookArt, stickerKey } from "./art";
 import { AI_TIMEOUT_MS, CAPTION_PROMPT_VERSION } from "./config";
 import { adminDb } from "./db";
 import { captionsPrompt, captionsSchema, tidyCaption, type Captions, type SceneForCaption } from "./prompts/captions";
@@ -152,20 +153,29 @@ async function viewPhoto(p: PhotoRef | null) {
   return { url: await presignView(p.small ? smallKey(p.key) : p.key), width: p.width, height: p.height };
 }
 
-/** Loads a saved storybook with short-lived photo links. The caller has already checked access. */
+/** Loads a saved storybook with short-lived photo and art links. The caller has already checked access. */
 export async function loadBook(diaryId: string, mapSrc: string | null): Promise<Book | null> {
   const db = adminDb();
-  const [{ data: diary }, { data: rows }] = await Promise.all([
+  const [{ data: diary }, { data: rows }, { data: sceneRows }, art] = await Promise.all([
     db.from("diaries").select("title, style, place_name").eq("id", diaryId).maybeSingle(),
     db.from("pages").select("content_json").eq("diary_id", diaryId).order("order_index"),
+    db.from("scenes").select("order_index, landmark_lat, landmark_lng").eq("diary_id", diaryId).order("order_index"),
+    bookArt(diaryId).catch(() => ({ cover: null, page: null, stickers: {} as Record<string, string> })),
   ]);
   if (!diary || !rows || rows.length === 0) return null;
+  const geo = new Map(
+    ((sceneRows ?? []) as { order_index: number; landmark_lat: number | null; landmark_lng: number | null }[]).map((s) => [
+      s.order_index + 1,
+      s.landmark_lat != null && s.landmark_lng != null ? ([s.landmark_lat, s.landmark_lng] as [number, number]) : null,
+    ]),
+  );
   const pages: BookPage[] = await Promise.all(
     (rows as { content_json: StoredPage }[]).map(async ({ content_json: p }): Promise<BookPage> => {
-      if (p.kind === "cover" || p.kind === "scene") return { ...p, photo: await viewPhoto(p.photo) };
+      if (p.kind === "cover") return { ...p, photo: await viewPhoto(p.photo) };
+      if (p.kind === "scene") return { ...p, photo: await viewPhoto(p.photo), sticker: art.stickers[stickerKey(p.landmark)] ?? null, geo: geo.get(p.scene) ?? null };
       return p;
     }),
   );
   const dd = diary as { title: string; style: StoryStyle; place_name: string };
-  return { title: dd.title, style: dd.style, place: dd.place_name, pages, mapSrc };
+  return { title: dd.title, style: dd.style, place: dd.place_name, pages, mapSrc, art: { cover: art.cover, page: art.page } };
 }

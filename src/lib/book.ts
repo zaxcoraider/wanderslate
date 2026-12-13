@@ -12,7 +12,19 @@ export type PageContent<P> =
   | { kind: "cover"; title: string; quote: string; place: string; photo: P | null }
   | { kind: "map"; points: [number, number][]; names: string[] }
   | { kind: "chapter"; act: number; heading: string }
-  | { kind: "scene"; layout: SceneLayout; scene: number; landmark: string; title: string; caption: string; dialogue: string | null; photo: P | null }
+  | {
+      kind: "scene";
+      layout: SceneLayout;
+      scene: number;
+      landmark: string;
+      title: string;
+      caption: string;
+      dialogue: string | null;
+      photo: P | null;
+      /** Filled in when served: the landmark's AI sticker and its location for map links. */
+      sticker?: string | null;
+      geo?: [number, number] | null;
+    }
   | { kind: "end"; line: string; place: string; scenes: number };
 
 export type StoredPage = PageContent<PhotoRef>;
@@ -25,6 +37,8 @@ export type Book = {
   pages: BookPage[];
   /** Where the route map image comes from (owner, share link or demo), or null for no map image. */
   mapSrc: string | null;
+  /** AI frame art for this city and style; null until it is made (the pages then draw a simple border). */
+  art: { cover: string | null; page: string | null };
 };
 
 /** Acts for chapter pages: a three-act film over N scenes. */

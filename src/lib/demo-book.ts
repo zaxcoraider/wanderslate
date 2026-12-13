@@ -13,6 +13,9 @@ const STOPS: { name: string; at: [number, number] }[] = [
   { name: "Marine Drive", at: [72.8236, 18.9432] },
 ];
 
+/** Demo art lives in public/demo (made once, never regenerated at runtime: rules.md 4.4). */
+const DEMO_ART: Book["art"] = { cover: null, page: null };
+
 export function demoBook(): Book {
   const scenes = templateScenes("heist", STOPS.length, STOPS.map((s) => s.name));
   const pages: BookPage[] = [
@@ -36,5 +39,5 @@ export function demoBook(): Book {
     });
   });
   pages.push({ kind: "end", line: "The city never noticed. That was the point.", place: "Mumbai", scenes: scenes.length });
-  return { title: "The Colaba job", style: "heist", place: "Mumbai", pages, mapSrc: "/demo/map.png" };
+  return { title: "The Colaba job", style: "heist", place: "Mumbai", pages, mapSrc: "/demo/map.png", art: DEMO_ART };
 }

@@ -6,7 +6,8 @@ export const DAILY_LIMITS = {
   story: 5,
   note: 30,
   assemble: 10,
-  art: 0,
+  /** Each new picture counts once; reused art is free and not counted. About 2 new trips' worth. */
+  art: 16,
 } as const;
 
 export type UsageKind = keyof typeof DAILY_LIMITS;
@@ -47,3 +48,15 @@ export const NOTE_PROMPT_VERSION = "note-v2";
 export const REVIEW_MAX_BYTES = 2 * 1024 * 1024;
 /** Diary captions: bump to rewrite cached captions when the prompt changes. */
 export const CAPTION_PROMPT_VERSION = "captions-v1";
+
+/** AI page art through the dgrid.ai gateway (Google Nano Banana 3). Text prompts only: photos never leave AWS. */
+export const ART_API_URL = "https://api.dgrid.ai/v1/chat/completions";
+export const ART_MODEL_ID = "google/gemini-nano-banana-3";
+/** Bump to make fresh art when the art prompts change. */
+export const ART_PROMPT_VERSION = "art-v1";
+/** One picture must finish well inside Amplify's 60 s request limit. */
+export const ART_TIMEOUT_MS = 40_000;
+/** A picture that fails its check this many times falls back to the drawn border for good. */
+export const ART_MAX_ATTEMPTS = 2;
+/** Hard stop for all users together, per rolling 30 days (USD, from dgrid's billed cost). */
+export const ART_MONTHLY_CAP_USD = 15;

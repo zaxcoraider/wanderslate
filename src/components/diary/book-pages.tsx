@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { BookPage, PhotoView } from "@/lib/book";
-import { frameArt } from "@/lib/frames";
+import type { Book, BookPage, PhotoView } from "@/lib/book";
 import { fitMap, MAP_SIZES } from "@/lib/map-fit";
 import type { StoryStyle } from "@/lib/schemas";
 
@@ -23,29 +22,38 @@ function Img({ photo, alt }: { photo: PhotoView; alt: string }) {
   return <img src={photo.url} alt={alt} loading="eager" decoding="async" />;
 }
 
-function Page({ style, kind, label, children }: { style: StoryStyle; kind: "cover" | "page"; label: string; children: ReactNode }) {
-  const art = frameArt(style, kind);
+function Page({ style, art, label, children }: { style: StoryStyle; art: string | null; label: string; children: ReactNode }) {
   return (
-    <section className={`book-page theme-${style} ${art ? "" : "bk-noart"}`} style={art ? ({ "--bk-art": `url(${art})` } as CSSProperties) : undefined} aria-label={label}>
+    <section className={`book-page theme-${style} ${art ? "bk-art" : "bk-noart"}`} style={art ? ({ "--bk-art": `url("${art}")` } as CSSProperties) : undefined} aria-label={label}>
       {children}
     </section>
   );
 }
 
+/** Map links: open the place (or the whole walk) in the phone's map app. */
+const googlePlace = ([lat, lng]: [number, number]) => `https://www.google.com/maps/search/?api=1&query=${lat}%2C${lng}`;
+const applePlace = ([lat, lng]: [number, number], name: string) => `https://maps.apple.com/?q=${encodeURIComponent(name)}&ll=${lat},${lng}`;
+function googleRoute(points: [number, number][]) {
+  const p = points.map(([lng, lat]) => `${lat},${lng}`);
+  const mid = p.slice(1, -1).join("|");
+  return `https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=${p[0]}&destination=${p[p.length - 1]}${mid ? `&waypoints=${encodeURIComponent(mid)}` : ""}`;
+}
+
 /** "Paris, Île-de-France, France" → "Paris" */
 const shortPlace = (place: string) => place.split(",")[0]!.trim();
 
-export function BookPageView({ page, style, mapSrc, locations }: { page: BookPage; style: StoryStyle; mapSrc: string | null; locations: string[] }) {
+export function BookPageView({ page, style, mapSrc, locations, art }: { page: BookPage; style: StoryStyle; mapSrc: string | null; locations: string[]; art: Book["art"] }) {
   const w = WORDS[style];
+  const inside = art.page;
   switch (page.kind) {
     case "cover": {
       const name = shortPlace(page.place);
       const size = name.length <= 6 ? "17cqw" : name.length <= 10 ? "13cqw" : name.length <= 16 ? "9.5cqw" : "7.5cqw";
       return (
-        <Page style={style} kind="cover" label="Cover">
-          <div className="bk-cover-inner">
+        <Page style={style} art={art.cover} label="Cover">
+          <div className={`bk-cover-inner ${art.cover ? "bk-cover-art" : ""}`}>
             <p className="bk-kicker">{w.genre}</p>
-            <h2 className="bk-place" style={{ fontSize: size }}>
+            <h2 className="bk-place" style={{ fontSize: size, "--bk-place-size": size } as CSSProperties}>
               {name}
             </h2>
             <div className="bk-rule" aria-hidden />
@@ -70,7 +78,7 @@ export function BookPageView({ page, style, mapSrc, locations }: { page: BookPag
       const fit = fitMap(page.points, mw, mh);
       const v = `3-${fit.zoom}-${fit.center[0].toFixed(5)}-${fit.center[1].toFixed(5)}`;
       return (
-        <Page style={style} kind="page" label="Locations">
+        <Page style={style} art={inside} label="Locations">
           <div className="bk-inner">
             <p className="bk-kicker">The locations</p>
             <h2 className="bk-title" style={{ fontSize: "8cqw" }}>
@@ -89,6 +97,13 @@ export function BookPageView({ page, style, mapSrc, locations }: { page: BookPag
                 </span>
               ))}
             </div>
+            {page.points.length >= 2 && (
+              <p className="bk-maplinks">
+                <a href={googleRoute(page.points)} target="_blank" rel="noopener noreferrer">
+                  Walk the whole route in Google Maps
+                </a>
+              </p>
+            )}
             <ol className="bk-stops" style={page.names.length > 5 ? { gridTemplateColumns: "1fr 1fr", fontSize: "3.3cqw", columnGap: "3cqw" } : undefined}>
               {page.names.map((n, i) => (
                 <li key={i}>{n}</li>
@@ -101,7 +116,7 @@ export function BookPageView({ page, style, mapSrc, locations }: { page: BookPag
 
     case "chapter":
       return (
-        <Page style={style} kind="page" label={`${w.part} ${page.act}`}>
+        <Page style={style} art={inside} label={`${w.part} ${page.act}`}>
           <div className="bk-inner bk-center">
             <p className="bk-kicker" style={{ fontSize: "4.4cqw" }}>
               {w.part} {ROMAN[page.act - 1]}
@@ -116,28 +131,45 @@ export function BookPageView({ page, style, mapSrc, locations }: { page: BookPag
 
     case "scene":
       return (
-        <Page style={style} kind="page" label={`Scene ${page.scene}`}>
+        <Page style={style} art={inside} label={`Scene ${page.scene}`}>
           <div className="bk-inner">
-            <header>
-              <p className="bk-kicker">
-                Scene {page.scene} · {page.landmark}
-              </p>
-              <h2 className="bk-title" style={{ fontSize: "7cqw" }}>
-                {page.title}
-              </h2>
+            <header className="bk-scene-head">
+              <div>
+                <p className="bk-kicker">
+                  Scene {page.scene} · {page.landmark}
+                </p>
+                <h2 className="bk-title" style={{ fontSize: "7cqw" }}>
+                  {page.title}
+                </h2>
+              </div>
+              {page.sticker && (
+                // eslint-disable-next-line @next/next/no-img-element -- AI sticker from our own S3 (places only, checked by Nova)
+                <img className="bk-sticker" src={page.sticker} alt={`Sticker of ${page.landmark}`} loading="eager" />
+              )}
             </header>
             <div className="bk-photo">
               {page.photo ? <Img photo={page.photo} alt={`${page.title} at ${page.landmark}`} /> : <div className="bk-empty">This scene wasn&apos;t shot.</div>}
               {page.dialogue && <p className="bk-subtitle">{page.dialogue}</p>}
             </div>
             <p className="bk-caption">{page.caption}</p>
+            {page.geo && (
+              <p className="bk-maplinks">
+                <a href={googlePlace(page.geo)} target="_blank" rel="noopener noreferrer">
+                  Open in Google Maps
+                </a>
+                <span aria-hidden> · </span>
+                <a href={applePlace(page.geo, page.landmark)} target="_blank" rel="noopener noreferrer">
+                  Apple Maps
+                </a>
+              </p>
+            )}
           </div>
         </Page>
       );
 
     case "end":
       return (
-        <Page style={style} kind="page" label="End credits">
+        <Page style={style} art={inside} label="End credits">
           <div className="bk-inner bk-center bk-credits" style={{ gap: "3.4cqw" }}>
             <h2 className="bk-title" style={{ fontSize: "11cqw" }}>
               {w.end}

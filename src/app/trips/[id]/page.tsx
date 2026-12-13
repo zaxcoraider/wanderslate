@@ -9,6 +9,7 @@ import { ShotCard } from "@/components/shot-card";
 import { backend, friendlyError } from "@/lib/backend";
 import { STYLE_INFO } from "@/lib/schemas";
 import { templateScenes } from "@/lib/template-script";
+import { useTripArt } from "@/lib/use-trip-art";
 import type { DiaryRow, SceneRow } from "@/lib/types";
 
 export default function StoryboardPage() {
@@ -25,6 +26,7 @@ function Storyboard() {
   const [version, setVersion] = useState(0); // bump to reload
   const [live, setLive] = useState<LiveScript | null>(null);
   const started = useRef(false);
+  const art = useTripArt(id, state === "ready" && scenes.length > 0 && !writing);
 
   useEffect(() => {
     let alive = true;
@@ -158,6 +160,7 @@ function Storyboard() {
             points={scenes.filter((s) => s.landmark_lat != null && s.landmark_lng != null).map((s) => [s.landmark_lng!, s.landmark_lat!])}
           />
           <ShootProgress scenes={scenes} />
+          <ArtProgress art={art} />
           <ol className="space-y-5">
             {scenes.map((s, i) => (
               <li key={s.id} className="drop-in" style={{ animationDelay: `${i * 90}ms` }}>
@@ -291,5 +294,21 @@ function ShootProgress({ scenes }: { scenes: { id: string; status: string }[] })
         ))}
       </ol>
     </section>
+  );
+}
+
+function ArtProgress({ art }: { art: ReturnType<typeof useTripArt> }) {
+  if (!art || art.total === 0) return null;
+  const text = art.message
+    ? art.message
+    : art.ready >= art.total
+      ? "Your storybook art is ready: a cover, page frames and a sticker for every stop."
+      : art.done
+        ? `${art.ready} of ${art.total} art pieces are ready. The rest of the storybook uses a drawn border.`
+        : `Painting your storybook art… ${art.ready} of ${art.total} ready. Keep shooting, it carries on in the background.`;
+  return (
+    <p aria-live="polite" className="border-l-4 border-tape pl-3 text-sm">
+      {text}
+    </p>
   );
 }

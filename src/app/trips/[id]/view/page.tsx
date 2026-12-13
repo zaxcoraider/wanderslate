@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Flipbook } from "@/components/diary/flipbook";
 import { RequireAuth } from "@/components/require-auth";
 import type { Book } from "@/lib/book";
+import { useTripArt } from "@/lib/use-trip-art";
 
 export default function DiaryViewerPage() {
   return <RequireAuth>{() => <Viewer />}</RequireAuth>;
@@ -21,6 +22,8 @@ function Viewer() {
   const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => setState(await fetchBook(id)), [id]);
+  // Finish any art still being painted, and show each new picture as it lands.
+  useTripArt(id, state.kind === "ready" && !!state.book, load);
 
   useEffect(() => {
     let live = true;

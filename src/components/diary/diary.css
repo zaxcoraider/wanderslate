@@ -17,6 +17,11 @@
   font-size: 4.2cqw;
   line-height: 1.45;
 }
+/* AI frame art: fill the A5 sheet without stretching (the art is 2:3, a hair taller than A5). */
+.book-page.bk-art {
+  background-size: cover;
+  background-position: center;
+}
 /* Drawn frame when there is no art yet. */
 .book-page.bk-noart::before,
 .book-page.bk-noart::after {
@@ -133,6 +138,28 @@
   gap: 2.6cqw;
   z-index: 1;
 }
+/* With AI art, words sit on a soft paper panel: the drawings show all around it but never under the text. */
+.bk-cover-inner.bk-cover-art {
+  inset: 24cqw 17cqw 26cqw;
+  gap: 1.8cqw;
+  padding: 3cqw 2cqw;
+  border-radius: 50% / 22%;
+  background: radial-gradient(ellipse at center, var(--bk-paper) 62%, color-mix(in srgb, var(--bk-paper) 0%, transparent) 72%);
+}
+.bk-cover-art .bk-polaroid {
+  width: 28cqw;
+  padding: 1.1cqw 1.1cqw 3.2cqw;
+}
+.bk-cover-art .bk-place {
+  font-size: min(var(--bk-place-size), 13.5cqw) !important;
+}
+.book-page.bk-art .bk-inner {
+  inset: 9.5cqw 8.5cqw;
+  padding: 4.5cqw 4cqw;
+  border-radius: 2cqw;
+  background: color-mix(in srgb, var(--bk-paper) 90%, transparent);
+  box-shadow: 0 0 2.5cqw 1.5cqw color-mix(in srgb, var(--bk-paper) 85%, transparent);
+}
 .bk-place {
   font-family: var(--bk-title);
   font-weight: var(--bk-title-weight, 700);
@@ -153,6 +180,39 @@
   aspect-ratio: 1;
   object-fit: cover;
   display: block;
+}
+
+/* Scene header with the landmark sticker stuck on the paper. White sticker paper melts into the page. */
+.bk-scene-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2cqw;
+}
+/* Transparent cut-out with a white sticker edge and a soft shadow, as if stuck on the page. */
+.bk-sticker {
+  width: 27cqw;
+  height: 27cqw;
+  flex: none;
+  margin: -9cqw -6cqw -5cqw 0;
+  object-fit: contain;
+  transform: rotate(7deg);
+  filter: drop-shadow(0.35cqw 0 0 #fff) drop-shadow(-0.35cqw 0 0 #fff) drop-shadow(0 0.35cqw 0 #fff) drop-shadow(0 -0.35cqw 0 #fff)
+    drop-shadow(0 0.6cqw 0.8cqw rgb(0 0 0 / 0.25));
+}
+.bk-maplinks {
+  font-family: var(--bk-label);
+  font-size: 3.1cqw;
+  color: var(--bk-accent-text);
+}
+.bk-maplinks a {
+  text-decoration: underline;
+  text-underline-offset: 0.5cqw;
+}
+@media print {
+  .bk-maplinks {
+    display: none;
+  }
 }
 
 /* Map page */
@@ -298,7 +358,29 @@
   --bk-body: var(--font-archivo-narrow), "Arial Narrow", sans-serif;
   --bk-sub: var(--font-archivo-narrow), "Arial Narrow", sans-serif;
 }
-.theme-scifi .bk-place {
+.theme-scifi /* With AI art, words sit on a soft paper panel: the drawings show all around it but never under the text. */
+.bk-cover-inner.bk-cover-art {
+  inset: 24cqw 17cqw 26cqw;
+  gap: 1.8cqw;
+  padding: 3cqw 2cqw;
+  border-radius: 50% / 22%;
+  background: radial-gradient(ellipse at center, var(--bk-paper) 62%, color-mix(in srgb, var(--bk-paper) 0%, transparent) 72%);
+}
+.bk-cover-art .bk-polaroid {
+  width: 28cqw;
+  padding: 1.1cqw 1.1cqw 3.2cqw;
+}
+.bk-cover-art .bk-place {
+  font-size: min(var(--bk-place-size), 13.5cqw) !important;
+}
+.book-page.bk-art .bk-inner {
+  inset: 9.5cqw 8.5cqw;
+  padding: 4.5cqw 4cqw;
+  border-radius: 2cqw;
+  background: color-mix(in srgb, var(--bk-paper) 90%, transparent);
+  box-shadow: 0 0 2.5cqw 1.5cqw color-mix(in srgb, var(--bk-paper) 85%, transparent);
+}
+.bk-place {
   font-size: 0.82em;
 }
 
