@@ -17,6 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         url:
+          - https://wanderslate.amplify.app/api/health
           - https://preview-5pcj--wanderslate.amplify.app/api/health
     steps:
       - name: Ping ${{ matrix.url }}

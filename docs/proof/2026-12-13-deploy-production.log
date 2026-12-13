@@ -1,0 +1,25 @@
+$ aws amplifygen3 deploy -e production  # first production deploy, user approved, via aws-amplify skill, Sun Dec 13 12:30:47 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.2s
+
+DeploymentID fwu347xtll created in Environment production!
+  Visit:    URL Pending
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/fwu347xtll
+The deployment URL will be shown once the deployment completes.
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 22s (1 applied)
+  ✓ Built in 22s
+  ✓ Deployed in 8.8s
+  ✓ Deployment succeeded! (56s)
+
+DeploymentID fwu347xtll created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/fwu347xtll
+A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+✓ Backend READY on branch production: 1 migration applied (20261213055759_create_core_tables); /health answers 200 after 1s
+✓ https://wanderslate.amplify.app answers 200 after 1s
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: Docker is not running or not installed. The deployed database commands run psql in a container. Start Docker, which runs psql. Install Docker (https://docs.docker.com/get-docker/), then start Docker Desktop, or the Docker daemon on Linux. Finch is running: to use it instead, re-run with AWS_AMPLIFY_CONTAINER_RUNTIME=finch, or set "containerRuntime": "finch" in amplify.local.json. Or pass --psql (or AWS_AMPLIFY_PSQL_BIN) with a psql 16+ on this machine.
+  Run it: aws amplifygen3 db lint --env production

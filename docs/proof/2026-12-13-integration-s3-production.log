@@ -1,0 +1,10 @@
+$ aws amplifygen3 integration connect --name photos -e production  # Sun Dec 13 12:30:35 IST 2026
+✓ Connected integration 'photos'
+✓ Connected to production
+
+Note: this integration's environment variables and session policy are not
+available to the app until the environment is deployed again.
+
+Next:
+  Deploy production to apply it:
+    aws amplifygen3 deploy --env production

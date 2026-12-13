@@ -8,6 +8,8 @@ Photos stay real. Wanderslate never edits faces, bodies or clothes. Only the pag
 
 Built for the **AWS Amplify your Ideas** competition (#personal-expression) with the **AWS Agent Toolkit Amplify skill** on **AWS Amplify Gen 3**.
 
+**Live app:** https://wanderslate.amplify.app
+
 > Status: early build (Phase 1 of 7). Sign-in, diaries, shot cards, ready-made scripts and photo upload work. AI scripts, director's notes and the storybook are next.
 
 ## Stack
