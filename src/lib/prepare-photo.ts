@@ -44,7 +44,34 @@ async function encode(bitmap: ImageBitmap, width: number, height: number, qualit
   ctx.drawImage(bitmap, 0, 0, width, height);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
   if (!blob) throw new PhotoError("Your browser couldn't read that photo. Try another one.");
-  return blob;
+  // Some browsers (newer iPhone Safari) write a small metadata block even into a canvas image.
+  // Cut every APP1 block (EXIF and XMP) so nothing but pixels leaves the phone.
+  return new Blob([stripMetadata(new Uint8Array(await blob.arrayBuffer()))], { type: "image/jpeg" });
+}
+
+/** Removes APP1 segments (EXIF, XMP) from a JPEG, keeping everything else byte for byte. */
+export function stripMetadata(jpeg: Uint8Array): Uint8Array<ArrayBuffer> {
+  if (jpeg[0] !== 0xff || jpeg[1] !== 0xd8) return new Uint8Array(jpeg);
+  const keep: Uint8Array[] = [jpeg.subarray(0, 2)];
+  let i = 2;
+  while (i + 4 <= jpeg.length && jpeg[i] === 0xff) {
+    const marker = jpeg[i + 1]!;
+    // Start of scan: the rest is image data.
+    if (marker === 0xda) break;
+    const length = (jpeg[i + 2]! << 8) | jpeg[i + 3]!;
+    const end = i + 2 + length;
+    if (length < 2 || end > jpeg.length) break;
+    if (marker !== 0xe1) keep.push(jpeg.subarray(i, end));
+    i = end;
+  }
+  keep.push(jpeg.subarray(i));
+  const out = new Uint8Array(keep.reduce((n, k) => n + k.length, 0));
+  let o = 0;
+  for (const k of keep) {
+    out.set(k, o);
+    o += k.length;
+  }
+  return out;
 }
 
 export class PhotoError extends Error {}
