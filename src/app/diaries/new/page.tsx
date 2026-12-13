@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { PlacePicker, type PickedPlace } from "@/components/place-picker";
 import { RequireAuth } from "@/components/require-auth";
 import { backend, friendlyError } from "@/lib/backend";
 import { newDiarySchema, SCENE_MAX, SCENE_MIN, STORY_STYLES, STYLE_INFO, type StoryStyle } from "@/lib/schemas";
@@ -12,6 +13,7 @@ export default function NewDiaryPage() {
 
 function NewDiaryForm() {
   const router = useRouter();
+  const [place, setPlace] = useState<PickedPlace | null>(null);
   const [style, setStyle] = useState<StoryStyle>("heist");
   const [scenes, setScenes] = useState(6);
   const [busy, setBusy] = useState(false);
@@ -19,8 +21,13 @@ function NewDiaryForm() {
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const place = String(new FormData(e.currentTarget).get("place") ?? "");
-    const parsed = newDiarySchema.safeParse({ place_name: place, style, scene_count: scenes });
+    const parsed = newDiarySchema.safeParse({
+      place_name: place?.name ?? "",
+      place_lat: place?.lat ?? null,
+      place_lng: place?.lng ?? null,
+      style,
+      scene_count: scenes,
+    });
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check the form and try again.");
     setBusy(true);
     setError(null);
@@ -39,11 +46,12 @@ function NewDiaryForm() {
     <form onSubmit={submit} className="space-y-8 pt-6">
       <h1 className="title text-2xl">Start a diary</h1>
 
-      <label className="block space-y-2">
-        <span className="title block text-lg">Where are you going?</span>
-        <input name="place" required minLength={2} maxLength={200} placeholder="Mumbai, Colaba" className="field text-md" autoComplete="off" />
-        <span className="block text-xs text-slate">A city or a neighbourhood. Place search with real landmarks comes next.</span>
-      </label>
+      <div className="space-y-2">
+        <label htmlFor="place" className="title block text-lg">
+          Where are you going?
+        </label>
+        <PlacePicker id="place" value={place} onChange={setPlace} />
+      </div>
 
       <fieldset className="space-y-3">
         <legend className="title text-lg">Pick a story style</legend>

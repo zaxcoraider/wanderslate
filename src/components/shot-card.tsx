@@ -6,6 +6,7 @@ export type ShotCardData = {
   beat?: string | null;
   pose?: string | null;
   angle?: string | null;
+  expression?: string | null;
   prop?: string | null;
   dialogue?: string | null;
   note?: string | null;
@@ -16,6 +17,7 @@ export function ShotCard({ card, className = "" }: { card: ShotCardData; classNa
   const rows: [string, string | null | undefined][] = [
     ["Pose", card.pose],
     ["Angle", card.angle],
+    ["Look", card.expression],
     ["Prop", card.prop],
   ];
   return (

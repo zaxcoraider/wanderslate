@@ -7,6 +7,8 @@ export type DiaryRow = {
   style: StoryStyle;
   scene_count: number;
   status: "draft" | "shooting" | "assembled";
+  cover_quote: string | null;
+  place_lat: number | null;
   created_at: string;
 };
 
@@ -18,6 +20,7 @@ export type SceneRow = {
   story_beat: string | null;
   pose: string | null;
   angle: string | null;
+  expression: string | null;
   prop: string | null;
   dialogue: string | null;
   status: "todo" | "shot" | "approved";

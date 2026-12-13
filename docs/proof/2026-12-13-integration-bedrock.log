@@ -1,0 +1,14 @@
+$ aws amplifygen3 integration connect bedrock --name ai --arn <nova-2-lite global inference profile> --env preview --env production  # Sun Dec 13 12:47:06 IST 2026
+✓ Created Bedrock integration 'ai'
+  Model:      global.amazon.nova-2-lite-v1:0
+✓ Connected to preview
+✓ Connected to production
+
+Note: this integration's environment variables and session policy are not
+available to the app until the environment is deployed again.
+
+Next:
+  Deploy preview to apply it:
+    aws amplifygen3 deploy --env preview
+  Deploy production to apply it:
+    aws amplifygen3 deploy --env production

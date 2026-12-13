@@ -16,6 +16,8 @@ export const newDiarySchema = z.object({
   place_name: z.string().trim().min(2, "Type a place, like a city or a neighbourhood.").max(200),
   style: z.enum(STORY_STYLES),
   scene_count: z.number().int().min(SCENE_MIN).max(SCENE_MAX),
+  place_lat: z.number().min(-90).max(90).nullable(),
+  place_lng: z.number().min(-180).max(180).nullable(),
 });
 export type NewDiary = z.infer<typeof newDiarySchema>;
 

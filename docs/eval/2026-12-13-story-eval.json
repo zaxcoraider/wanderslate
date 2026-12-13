@@ -1,0 +1,827 @@
+[
+  {
+    "placeName": "ColabaMumbai",
+    "style": "heist",
+    "ok": false,
+    "ms": 1439,
+    "firstScene": 1439,
+    "source": "template",
+    "cost": 0,
+    "title": "Heist in ColabaMumbai",
+    "logline": "The script writer was too slow, so here is a ready-made script with real places.",
+    "scenes": [
+      {
+        "at": "Claw Play Colaba",
+        "title": "Arrival",
+        "pose": "Walk toward the camera, eyes ahead.",
+        "angle": "Wide, from the front. The street behind you.",
+        "dialogue": "Nobody looks twice at a tourist."
+      },
+      {
+        "at": "Harbor Point",
+        "title": "Casing the place",
+        "pose": "Lean on a wall, look off to one side.",
+        "angle": "Over the shoulder, landmark in the frame.",
+        "dialogue": "Three doors. Two guards. One chance."
+      },
+      {
+        "at": "BMC Open Plot",
+        "title": "The contact",
+        "pose": "Half-turned, glancing back.",
+        "angle": "Low, from the left.",
+        "dialogue": "Tell him the boats leave at six."
+      },
+      {
+        "at": "Mumbai Urban Art Festival",
+        "title": "The wait",
+        "pose": "Sit, check your watch.",
+        "angle": "Mid shot, slightly above.",
+        "dialogue": "Two minutes. Stay calm."
+      },
+      {
+        "at": "Sasoon Dock Art Project",
+        "title": "The switch",
+        "pose": "Hands in motion, face calm.",
+        "angle": "Close, hands in focus.",
+        "dialogue": "Now."
+      },
+      {
+        "at": "RJ Solanki",
+        "title": "The toast",
+        "pose": "Raise a cup or a glass.",
+        "angle": "Mid shot, warm light.",
+        "dialogue": "To the city that never noticed."
+      }
+    ]
+  },
+  {
+    "placeName": "ColabaMumbai",
+    "style": "romance",
+    "ok": true,
+    "ms": 7253,
+    "firstScene": 7239,
+    "source": "ai",
+    "cost": 0.0027847999999999996,
+    "title": "Whispers by the Sea",
+    "logline": "A traveler arrives in Colaba, discovering love in the quiet corners of Mumbai through a series of small, sentimental moments that unfold under the city's golden hour glow.",
+    "scenes": [
+      {
+        "at": "Gateway of India",
+        "title": "Arrival at the Gateway",
+        "pose": "stand at the edge of the steps, facing the sea",
+        "angle": "low angle looking up at the arch, sea behind you",
+        "dialogue": "Home at last"
+      },
+      {
+        "at": "Claw Play Colaba",
+        "title": "First Discovery",
+        "pose": "kneel to pick up the notebook",
+        "angle": "overhead shot showing the arcade entrance",
+        "dialogue": "Someone's thoughts, waiting"
+      },
+      {
+        "at": "Mumbai Port Trust Garden",
+        "title": "Garden Letter",
+        "pose": "sit facing the garden, notebook open on your lap",
+        "angle": "wide shot showing the garden paths behind you",
+        "dialogue": "Every stone whispers"
+      },
+      {
+        "at": "Colaba Woods",
+        "title": "Quiet Moment",
+        "pose": "lean back against a tree trunk, eyes closed",
+        "angle": "profile shot through the leaves, woods behind",
+        "dialogue": "The city breathes with me"
+      },
+      {
+        "at": "Sasoon Dock Art Project",
+        "title": "Golden Hour Turn",
+        "pose": "stand still, facing the sunset over the water",
+        "angle": "long shot showing the dock structures and sunset",
+        "dialogue": "Love found in the light"
+      },
+      {
+        "at": "Brihanmumbai Mahanagar Palika Udyan",
+        "title": "Goodnight Reflection",
+        "pose": "sit with your eyes closed, leaning slightly forward",
+        "angle": "soft focus close up, park lights twinkling behind",
+        "dialogue": "Sleep well, city"
+      }
+    ]
+  },
+  {
+    "placeName": "ColabaMumbai",
+    "style": "mystery",
+    "ok": true,
+    "ms": 6548,
+    "firstScene": 6538,
+    "source": "ai",
+    "cost": 0.0028203,
+    "title": "Shadows of Colaba",
+    "logline": "A noir-tinted detective follows an anonymous tip through the atmospheric backdrops of Colaba, Mumbai, uncovering a web of secrets hidden in plain sight.",
+    "scenes": [
+      {
+        "at": "Gateway of India",
+        "title": "The Tip-Off",
+        "pose": "Stand near the monument's base, slightly turned to the sea, as if reading the note",
+        "angle": "Shot from a low angle looking up at the monument, with the sea behind you",
+        "dialogue": "This will lead me somewhere"
+      },
+      {
+        "at": "Sasoon Dock Art Project",
+        "title": "The First Clue",
+        "pose": "Lean slightly against a wall, looking at the note while glancing up at the art",
+        "angle": "Medium shot from the side, showing both the art and the dock area",
+        "dialogue": "An artist knows something"
+      },
+      {
+        "at": "Claw Play Colaba",
+        "title": "Being Watched",
+        "pose": "Walk slowly, frequently checking over your shoulder and glancing into doorways",
+        "angle": "Follow shot moving through the alley, keeping the old building facades in frame",
+        "dialogue": "Someone's following me"
+      },
+      {
+        "at": "Colaba Woods",
+        "title": "The Witness",
+        "pose": "Crouch slightly as you listen intently to someone just out of frame",
+        "angle": "Close up from the side, showing only you and the forest canopy above",
+        "dialogue": "Take this, it will help you"
+      },
+      {
+        "at": "Mumbai Urban Art Festival",
+        "title": "The Chase",
+        "pose": "Walk briskly, looking backwards over your shoulder as you move",
+        "angle": "Dynamic wide shot moving through the crowd, keeping the festival stalls visible",
+        "dialogue": "Almost got me"
+      },
+      {
+        "at": "Shaheed Smarak",
+        "title": "The Reveal",
+        "pose": "Stand still facing the memorial, closing your eyes briefly in realization",
+        "angle": "Wide serene shot showing the memorial and surrounding gardens",
+        "dialogue": "It's over now"
+      }
+    ]
+  },
+  {
+    "placeName": "Hampi",
+    "style": "heist",
+    "ok": true,
+    "ms": 7172,
+    "firstScene": 7157,
+    "source": "ai",
+    "cost": 0.0029816,
+    "title": "Hampi Heist: Sands of Time",
+    "logline": "A calm, stylish thief arrives in Hampi, casing the ancient ruins for the perfect heist, using everyday objects as spy gear in a city where history itself is the prize.",
+    "scenes": [
+      {
+        "at": "Group of Monuments at Hampi",
+        "title": "Arrival at the Ruins",
+        "pose": "stand with weight on one leg, other leg slightly bent, arms relaxed at sides",
+        "angle": "low angle looking up at the monuments, wide shot showing the full group",
+        "dialogue": "Time to see what treasures history hides"
+      },
+      {
+        "at": "Hampi",
+        "title": "Street View",
+        "pose": "walk at a steady pace, hands in pockets, head slightly down observing ground level",
+        "angle": "overhead shot following from behind, showing street activity and the Hampi sign",
+        "dialogue": "Every corner tells a story, every shadow hides a secret"
+      },
+      {
+        "at": "Queen's Palace",
+        "title": "Palace Approach",
+        "pose": "lean gently against an ancient wall, one hand touching stone, other in pocket",
+        "angle": "three-quarter view showing palace facade and your position against wall",
+        "dialogue": "Patience is the greatest tool of the trade"
+      },
+      {
+        "at": "Monolithic Bull",
+        "title": "Monolithic Bull Observation",
+        "pose": "stand slightly to the side, head tilted upward gazing at bull, hands clasped behind back",
+        "angle": "wide shot capturing full bull sculpture and your observing stance",
+        "dialogue": "Even giants have blind spots"
+      },
+      {
+        "at": "Noblemens Palaces",
+        "title": "Noble Palaces Reconnaissance",
+        "pose": "walk slowly along pathway, occasionally stopping to examine ground or walls",
+        "angle": "following shot from behind showing palace complex and your path",
+        "dialogue": "The way out is as important as the way in"
+      },
+      {
+        "at": "Narasimha Statue",
+        "title": "Narasimha Reflection",
+        "pose": "stand still facing statue, head slightly bowed, hands at sides",
+        "angle": "medium shot showing statue and your contemplative pose",
+        "dialogue": "History waits for no thief, but I will be ready"
+      }
+    ]
+  },
+  {
+    "placeName": "Hampi",
+    "style": "romance",
+    "ok": true,
+    "ms": 7121,
+    "firstScene": 7110,
+    "source": "ai",
+    "cost": 0.0029334,
+    "title": "Whispers of Hampi",
+    "logline": "A wanderer arrives in Hampi, discovering forgotten letters among ancient ruins, and falls deeply in love with the timeless beauty of the place and its lingering stories.",
+    "scenes": [
+      {
+        "at": "Group of Monuments at Hampi",
+        "title": "Arrival at the Monuments",
+        "pose": "stand quietly at the edge of the pathway, looking towards the monuments",
+        "angle": "wide shot from behind, monuments visible in the distance",
+        "dialogue": "This place feels like a dream."
+      },
+      {
+        "at": "Hampi",
+        "title": "First Discovery",
+        "pose": "kneel down to pick up the letter, carefully unfolding it",
+        "angle": "medium shot from the side, Hampi ruins in the background",
+        "dialogue": "Who wrote this?"
+      },
+      {
+        "at": "Monolithic Bull",
+        "title": "Reflection by the Bull",
+        "pose": "sit on a low stone, holding the letter gently",
+        "angle": "medium shot, bull statue visible behind you",
+        "dialogue": "I wish I could meet you."
+      },
+      {
+        "at": "Queen's Palace",
+        "title": "Whispers in the Palace",
+        "pose": "slowly walk through an open corridor, one hand brushing the wall",
+        "angle": "wide shot, palace structure framing the shot",
+        "dialogue": "Your story stays here."
+      },
+      {
+        "at": "Narasimha Statue",
+        "title": "Golden Hour at Narasimha",
+        "pose": "stand still, facing the statue, eyes closed for a moment",
+        "angle": "low angle shot, statue towering above, sunset light washing the scene",
+        "dialogue": "Thank you for this moment."
+      },
+      {
+        "at": "Kadalekalu Ganesha",
+        "title": "Goodnight Ganesha",
+        "pose": "bend down slowly and place the letter on the ground, then stand back up, looking up at the sky",
+        "angle": "medium shot, Ganesha visible, night sky starting to show",
+        "dialogue": "I’ll return to hear more."
+      }
+    ]
+  },
+  {
+    "placeName": "Hampi",
+    "style": "mystery",
+    "ok": true,
+    "ms": 4447,
+    "firstScene": 4434,
+    "source": "ai",
+    "cost": 0.0027701,
+    "title": "Shadows of Hampi",
+    "logline": "A detective arrives in Hampi after an anonymous tip, navigating a maze of ancient ruins and cryptic clues to uncover a hidden conspiracy.",
+    "scenes": [
+      {
+        "at": "Group of Monuments at Hampi",
+        "title": "The Tip-Off",
+        "pose": "stand still, holding the note up",
+        "angle": "low angle looking up at the monument, landmark in the background",
+        "dialogue": "This will lead somewhere important"
+      },
+      {
+        "at": "Hampi",
+        "title": "First Clue",
+        "pose": "bend slightly, picking up the coin from the ground",
+        "angle": "medium shot, landmark partially visible behind",
+        "dialogue": "Not just any coin..."
+      },
+      {
+        "at": "Queen's Palace",
+        "title": "Being Watched",
+        "pose": "slowly glance around while standing",
+        "angle": "wide shot showing the palace and surrounding area",
+        "dialogue": "Someone's watching"
+      },
+      {
+        "at": "Monolithic Bull",
+        "title": "The Witness",
+        "pose": "listen intently, nodding slightly",
+        "angle": "medium shot, bull statue in the background",
+        "dialogue": "You need to hear this"
+      },
+      {
+        "at": "Narasimha Statue",
+        "title": "The Chase",
+        "pose": "walk briskly forward, looking ahead",
+        "angle": "dynamic low-angle shot, statue visible to the side",
+        "dialogue": "Not far now"
+      },
+      {
+        "at": "Kadalekalu Ganesha",
+        "title": "The Reveal",
+        "pose": "stand firm, facing the person",
+        "angle": "close-up, Ganesha statue behind",
+        "dialogue": "Game over"
+      }
+    ]
+  },
+  {
+    "placeName": "Jaipur",
+    "style": "heist",
+    "ok": true,
+    "ms": 4478,
+    "firstScene": 4467,
+    "source": "ai",
+    "cost": 0.0026348999999999995,
+    "title": "Heist in the Pink City",
+    "logline": "A calm, stylish thief arrives in Jaipur, cashes the city's landmarks, meets a contact, waits, makes the move, and celebrates quietly with everyday spy gear.",
+    "scenes": [
+      {
+        "at": "Chandpol Darwaza",
+        "title": "Arrival",
+        "pose": "stand leaning slightly against a low wall",
+        "angle": "low angle looking up at the arched gate, landmark clearly behind",
+        "dialogue": "Time to play"
+      },
+      {
+        "at": "Fort Madhogarh",
+        "title": "Casing the Target",
+        "pose": "stand near a low wall, hands in pockets, gently rock side to side",
+        "angle": "medium shot from slightly behind, landmark visible over your shoulder",
+        "dialogue": "This could work"
+      },
+      {
+        "at": "Philatelic Bureau and Museum",
+        "title": "Meeting the Contact",
+        "pose": "stand facing the building, nod once, keep hands by your sides",
+        "angle": "three-quarter angle showing the entrance behind",
+        "dialogue": "We move at dusk"
+      },
+      {
+        "at": "Jaipur Murti Museum",
+        "title": "The Wait",
+        "pose": "lean against a low bench, gently tap your shoe",
+        "angle": "wide angle from across the path, landmark centered",
+        "dialogue": "Patience is key"
+      },
+      {
+        "at": "India Murthy Museum",
+        "title": "The Move",
+        "pose": "walk slowly forward, hands in pockets, head slightly down",
+        "angle": "tracking shot from behind, landmark ahead",
+        "dialogue": "It’s time"
+      },
+      {
+        "at": "JMC Park",
+        "title": "Quiet Celebration",
+        "pose": "sit on a low stone step, one ankle crossed over the other",
+        "angle": "medium shot from slightly behind, trees and path visible",
+        "dialogue": "Job done"
+      }
+    ]
+  },
+  {
+    "placeName": "Jaipur",
+    "style": "romance",
+    "ok": true,
+    "ms": 6757,
+    "firstScene": 6747,
+    "source": "ai",
+    "cost": 0.0028926,
+    "title": "Letters in Jaipur",
+    "logline": "A lone traveller arrives in Jaipur and discovers an old letter that leads them through the city's hidden corners, each step deepening a quiet romance with the place and its memories.",
+    "scenes": [
+      {
+        "at": "Chandpol Darwaza",
+        "title": "Arrival at Chandpol Darwaza",
+        "pose": "stand near the gate, facing the street with a relaxed stance",
+        "angle": "wide shot from behind, showing the archway and street through the gate",
+        "dialogue": "This place feels like a story waiting to unfold"
+      },
+      {
+        "at": "Fort Madhogarh",
+        "title": "Discovery at Fort Madhogarh",
+        "pose": "crouch near the base of an old wall, hand reaching out",
+        "angle": "low angle from ground level, fort walls framing the top",
+        "dialogue": "Who left this here and why?"
+      },
+      {
+        "at": "Philatelic Bureau and Museum",
+        "title": "The Letter at Philatelic Bureau",
+        "pose": "sit on a bench inside the museum, letter held gently in both hands",
+        "angle": "medium shot from slightly behind, museum cases visible",
+        "dialogue": "This voice... it speaks to me"
+      },
+      {
+        "at": "JMC Park",
+        "title": "Quiet Moment in JMC Park",
+        "pose": "lean against a tree trunk, eyes closed, one hand resting on bark",
+        "angle": "profile shot from the side, park path and trees behind",
+        "dialogue": "For a moment, everything is exactly where it should be"
+      },
+      {
+        "at": "Shahid Bhaght Singh Park",
+        "title": "Turn of Feeling at Shahid Bhagbt Singh Park",
+        "pose": "stand facing the wind, letter pages fluttering gently",
+        "angle": "wide shot from behind, park expanse visible, clouds moving in sky",
+        "dialogue": "I think I am falling in love"
+      },
+      {
+        "at": "Jaipur Murti Museum",
+        "title": "Golden Hour at Jaipur Murti Museum",
+        "pose": "walk slowly down museum steps, hands in pockets, looking ahead",
+        "angle": "long shot from distance, museum facade glowing in sunset",
+        "dialogue": "Goodnight, Jaipur. I will dream of you"
+      }
+    ]
+  },
+  {
+    "placeName": "Jaipur",
+    "style": "mystery",
+    "ok": true,
+    "ms": 4838,
+    "firstScene": 4827,
+    "source": "ai",
+    "cost": 0.0027566999999999995,
+    "title": "Shadows of the Pink City",
+    "logline": "A noir detective in Jaipur follows an anonymous tip through the city's historic monuments and hidden alleys, uncovering a trail of clues that lead to a shocking revelation.",
+    "scenes": [
+      {
+        "at": "Chandpol Darwaza",
+        "title": "The Tip-Off",
+        "pose": "stand still near the archway holding the note up",
+        "angle": "low angle looking up at the archway with the city wall visible behind",
+        "dialogue": "This will lead me somewhere"
+      },
+      {
+        "at": "Fort Madhogarh",
+        "title": "The First Clue",
+        "pose": "kneel beside an ancient stone pillar examining a small crack",
+        "angle": "wide shot showing the fort walls and watchtower behind you",
+        "dialogue": "Someone's been here before me"
+      },
+      {
+        "at": "Philatelic Bureau and Museum",
+        "title": "Being Watched",
+        "pose": "stand near the museum entrance glancing upward at the windows",
+        "angle": "medium shot with the museum facade clearly visible",
+        "dialogue": "They're not going to make it easy"
+      },
+      {
+        "at": "Jaipur Murti Museum",
+        "title": "The Witness",
+        "pose": "lean slightly forward listening intently to the man",
+        "angle": "two-shot framing both figures with the museum steps behind",
+        "dialogue": "I know who they're protecting"
+      },
+      {
+        "at": "Nata Maruti Museum",
+        "title": "The Chase",
+        "pose": "walk briskly down the street looking over your shoulder",
+        "angle": "over-the-shoulder shot showing the alleyway ahead and buildings on both sides",
+        "dialogue": "Don't think you've lost me"
+      },
+      {
+        "at": "Bharat Art & Sculptures",
+        "title": "The Reveal",
+        "pose": "stand firm facing the suspect with hands slightly raised",
+        "angle": "close-up from behind a large sculpture showing the garden and buildings",
+        "dialogue": "It was never about the treasure"
+      }
+    ]
+  },
+  {
+    "placeName": "Kyoto",
+    "style": "heist",
+    "ok": true,
+    "ms": 6349,
+    "firstScene": 6338,
+    "source": "ai",
+    "cost": 0.002781,
+    "title": "Heist in Kyoto",
+    "logline": "A stylish thief arrives in Kyoto, casing the city for one perfect job, using everyday objects as spy gear.",
+    "scenes": [
+      {
+        "at": "京都御苑",
+        "title": "Arrival",
+        "pose": "stand still with hands in pockets, gently tilt your head up",
+        "angle": "stand at the edge of the park, facing the open space with the trees visible behind you",
+        "dialogue": "Time to play"
+      },
+      {
+        "at": "堀川通",
+        "title": "Casing the Target",
+        "pose": "walk slowly, one hand lightly brushing a wall, the other holding something small",
+        "angle": "stand on the sidewalk, camera pointing down the wide lane with traditional buildings on one side",
+        "dialogue": "Every angle matters"
+      },
+      {
+        "at": "蛤御門",
+        "title": "Meeting a Contact",
+        "pose": "lean gently against a low wall, facing the contact with a slight nod",
+        "angle": "stand near the gate, framed by the traditional structure and a glimpse of the street",
+        "dialogue": "What do you have for me"
+      },
+      {
+        "at": "一条戻橋",
+        "title": "The Wait",
+        "pose": "sit on the low stone edge, legs dangling, one arm resting beside you",
+        "angle": "stand across the water, looking at the bridge with the river behind you",
+        "dialogue": "Patience is key"
+      },
+      {
+        "at": "有斐斎弘道館",
+        "title": "The Move",
+        "pose": "take a few strides forward, one hand slightly raised as if guiding the way",
+        "angle": "stand just inside the gate, looking out toward the street with the building facade behind you",
+        "dialogue": "It’s time"
+      },
+      {
+        "at": "明治天皇行幸所京都府庁 碑",
+        "title": "Quiet Celebration",
+        "pose": "stand still, one hand lightly touching the stone, looking ahead",
+        "angle": "stand a few steps back from the monument, framed by the stone and the open space",
+        "dialogue": "Perfect"
+      }
+    ]
+  },
+  {
+    "placeName": "Kyoto",
+    "style": "romance",
+    "ok": true,
+    "ms": 5732,
+    "firstScene": 5724,
+    "source": "ai",
+    "cost": 0.0028961,
+    "title": "Whispers of Kyoto",
+    "logline": "A wanderer arrives in Kyoto, discovering a forgotten letter that leads them through the city's most photogenic corners to a quiet moment of love and memory.",
+    "scenes": [
+      {
+        "at": "京都御苑",
+        "title": "First Steps in the Garden",
+        "pose": "walk slowly along a stone path with gentle steps",
+        "angle": "low angle from behind, Kyoto Imperial Palace visible through trees",
+        "dialogue": "the leaves whisper a welcome"
+      },
+      {
+        "at": "堀川通",
+        "title": "A Glimpse of Something Old",
+        "pose": "bend slightly to pick up paper from beside a potted plant",
+        "angle": "wide shot showing Horikawadori street and traditional shop behind",
+        "dialogue": "who left this for me"
+      },
+      {
+        "at": "蛤御門",
+        "title": "The Letter's First Direction",
+        "pose": "stand still holding paper up to read it",
+        "angle": "medium shot facing Gammon gate with paper in hand",
+        "dialogue": "it points the way"
+      },
+      {
+        "at": "一条戻橋",
+        "title": "Bridge of Memories",
+        "pose": "pause mid-bridge facing the water, one hand lightly touching the railing",
+        "angle": "side angle showing Ichijo Modoribashi and river, person centered",
+        "dialogue": "this place remembers"
+      },
+      {
+        "at": "有栖川宮旧邸",
+        "title": "The Garden's Secret",
+        "pose": "kneel to lift bottle from moss, careful not to disturb surroundings",
+        "angle": "low ground level showing Asukawamiyakyūtei garden paths behind",
+        "dialogue": "a message from long ago"
+      },
+      {
+        "at": "有斐斎弘道館",
+        "title": "Golden Hour Goodbye",
+        "pose": "sit on stone steps, photo held gently to chest",
+        "angle": "wide evening shot framing Asuhisai Himekahan through trees, warm light",
+        "dialogue": "I will return to you"
+      }
+    ]
+  },
+  {
+    "placeName": "Kyoto",
+    "style": "mystery",
+    "ok": true,
+    "ms": 6968,
+    "firstScene": 6956,
+    "source": "ai",
+    "cost": 0.0028006000000000003,
+    "title": "Shadows of the Anonymous Tip",
+    "logline": "A noir-tinted detective, haunted by shadows, follows a cryptic anonymous tip through Kyoto's historic heart, where each landmark holds a clue and every step feels watched.",
+    "scenes": [
+      {
+        "at": "京都御苑",
+        "title": "The Tip-Off",
+        "pose": "stand still, holding the note close to your chest",
+        "angle": "wide shot from behind, showing the park's trees and stone pathways",
+        "dialogue": "This has to lead somewhere"
+      },
+      {
+        "at": "有栖川宮旧邸",
+        "title": "The First Clue",
+        "pose": "lean slightly against a nearby tree, examining the note",
+        "angle": "mid shot, mansion's roofline and garden visible",
+        "dialogue": "So it begins here"
+      },
+      {
+        "at": "明治天皇行幸所京都府庁 碑",
+        "title": "Being Watched",
+        "pose": "stand near the monument, glancing sideways",
+        "angle": "low angle facing the street, monument clear in background",
+        "dialogue": "They're always one step behind"
+      },
+      {
+        "at": "因州鳥取藩京都藩邸跡",
+        "title": "The Witness",
+        "pose": "kneel slightly to receive the coin, hands extended",
+        "angle": "close up on hands exchanging the coin, ruins behind",
+        "dialogue": "This will show you the way"
+      },
+      {
+        "at": "古義堂 (伊藤仁斎宅)",
+        "title": "The Chase",
+        "pose": "quickly step into the alley entrance, back against the wall",
+        "angle": "narrow corridor shot, old merchant house visible",
+        "dialogue": "Not today"
+      },
+      {
+        "at": "中山邸跡",
+        "title": "The Reveal",
+        "pose": "stand face to face, hands almost touching",
+        "angle": "wide courtyard shot, traditional tiles and lattice visible",
+        "dialogue": "The test was never the case"
+      }
+    ]
+  },
+  {
+    "placeName": "Paris",
+    "style": "heist",
+    "ok": true,
+    "ms": 5427,
+    "firstScene": 5415,
+    "source": "ai",
+    "cost": 0.0028475,
+    "title": "Heist in the City of Light",
+    "logline": "A stylish thief arrives in Paris, cashes the city's iconic landmarks, meets a contact, waits for the perfect moment, makes the move, and escapes with a quiet celebration.",
+    "scenes": [
+      {
+        "at": "Le Pont Neuf",
+        "title": "Arrival",
+        "pose": "lean casually against the stone railing with one foot on the lower part",
+        "angle": "stand on the bridge facing the river with the Pont Neuf arches clearly behind you",
+        "dialogue": "Time to play the city like a piano"
+      },
+      {
+        "at": "Monnaie de Paris",
+        "title": "Casing the Target",
+        "pose": "stand near the museum entrance with hands in pockets, slowly looking around",
+        "angle": "stand beside the Monnaie de Paris building with its modern facade and statues clearly visible behind you",
+        "dialogue": "Every lock has its moment"
+      },
+      {
+        "at": "Picasso Studio",
+        "title": "Contact Meeting",
+        "pose": "stand near the street with one hand on a low wall, facing the contact",
+        "angle": "stand beside the Picasso Studio entrance with its distinctive blue plaque clearly visible",
+        "dialogue": "The art of the steal is in the quiet hands"
+      },
+      {
+        "at": "Église Saint-Germain l'Auxerrois",
+        "title": "Quiet Reflection",
+        "pose": "stand still near the church steps with hands in pockets, head slightly bowed",
+        "angle": "stand beside Église Saint-Germain l'Auxerrois with its facade clearly visible",
+        "dialogue": "Even thieves need their moments of peace"
+      },
+      {
+        "at": "Institut de France",
+        "title": "The Wait",
+        "pose": "sit on a low stone bench near the library, one leg crossed over the other",
+        "angle": "stand beside Institut de France with its grand columns clearly visible behind you",
+        "dialogue": "Patience is the greatest tool"
+      },
+      {
+        "at": "Wallace Fountain",
+        "title": "Getaway",
+        "pose": "stand near the fountain with one hand resting lightly on its edge",
+        "angle": "stand beside Wallace Fountain with its classic design clearly visible",
+        "dialogue": "Another note in the city's symphony"
+      }
+    ]
+  },
+  {
+    "placeName": "Paris",
+    "style": "romance",
+    "ok": true,
+    "ms": 5116,
+    "firstScene": 5107,
+    "source": "ai",
+    "cost": 0.0028193000000000003,
+    "title": "Whispers of the Seine",
+    "logline": "A lone traveler wanders the heart of Paris, discovering forgotten letters and quiet moments that weave a tender romance with the city and its ghosts.",
+    "scenes": [
+      {
+        "at": "Le Pont Neuf",
+        "title": "Arrival at the Bridge",
+        "pose": "stand gently leaning on the stone railing, looking down at the water",
+        "angle": "low angle from river side, bridge arch visible behind you",
+        "dialogue": "The water whispers old stories"
+      },
+      {
+        "at": "Église Saint-Germain l'Auxerrois",
+        "title": "First Discovery",
+        "pose": "crouch to pick up the envelope from a mossy corner",
+        "angle": "slightly elevated from street, church facade framing the scene",
+        "dialogue": "Who wrote this?"
+      },
+      {
+        "at": "Picasso Studio",
+        "title": "The Studio Light",
+        "pose": "slowly walk between tables, fingertips brushing old wood",
+        "angle": "through a narrow doorway, studio windows forming natural frame",
+        "dialogue": "You feel them here still"
+      },
+      {
+        "at": "Square du Vert-Galant",
+        "title": "Riverside Whisper",
+        "pose": "stand still facing the confluence, arms loosely at sides",
+        "angle": "wide shot from path, both river arms visible on either side",
+        "dialogue": "Let the current carry you"
+      },
+      {
+        "at": "Monnaie de Paris",
+        "title": "Golden Hour Mint",
+        "pose": "sit on a bench near the window, hands resting on knees",
+        "angle": "side lighting from arched window, mint building visible through arch",
+        "dialogue": "This place still breathes"
+      },
+      {
+        "at": "Wallace Fountain",
+        "title": "Final Goodnight",
+        "pose": "stand with closed eyes, head tilted back toward the sky",
+        "angle": "backlit silhouette against fountain, street lamps just beginning to glow",
+        "dialogue": "Sleep well, beautiful ghost"
+      }
+    ]
+  },
+  {
+    "placeName": "Paris",
+    "style": "mystery",
+    "ok": true,
+    "ms": 4508,
+    "firstScene": 4496,
+    "source": "ai",
+    "cost": 0.0026921000000000002,
+    "title": "Shadows of the Seine",
+    "logline": "A detective in Paris unravels a web of secrets after an anonymous tip leads him through iconic landmarks, each step bringing him closer to a hidden truth.",
+    "scenes": [
+      {
+        "at": "Le Pont Neuf",
+        "title": "The Tip-Off",
+        "pose": "stand near the edge of the bridge, looking down at the water",
+        "angle": "shoot from the side with the bridge's arches in the background",
+        "dialogue": "Something big is brewing here"
+      },
+      {
+        "at": "Monnaie de Paris",
+        "title": "The First Clue",
+        "pose": "lean slightly against a low wall near the entrance",
+        "angle": "position the camera to show the building's facade clearly",
+        "dialogue": "This leads somewhere important"
+      },
+      {
+        "at": "Église Saint-Germain l'Auxerrois",
+        "title": "Being Watched",
+        "pose": "walk slowly along the church wall, glancing around",
+        "angle": "film from a distance showing the church's spire",
+        "dialogue": "Someone's following my steps"
+      },
+      {
+        "at": "Picasso Studio",
+        "title": "The Witness",
+        "pose": "stand near a street lamp, listening intently",
+        "angle": "frame the studio windows in the background",
+        "dialogue": "You have to see this for yourself"
+      },
+      {
+        "at": "Statue Équestre d'Henri IV",
+        "title": "The Chase",
+        "pose": "run briskly along the pathway, looking back over shoulder",
+        "angle": "shoot from behind showing the statue and the bridge",
+        "dialogue": "They won't let this go"
+      },
+      {
+        "at": "Institut de France",
+        "title": "The Reveal",
+        "pose": "stand still facing the grand entrance, holding up the evidence",
+        "angle": "center the building symmetrically in the frame",
+        "dialogue": "Everything makes sense now"
+      }
+    ]
+  }
+]

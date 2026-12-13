@@ -1,0 +1,121 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+
+export type PickedPlace = { name: string; address: string; lat: number | null; lng: number | null };
+
+type Suggestion = { id: string; name: string; address: string; lat: number; lng: number };
+
+/** A text box with real place suggestions from Amazon Location. Free text still works if search is down. */
+export function PlacePicker({ id, value, onChange }: { id?: string; value: PickedPlace | null; onChange: (p: PickedPlace | null) => void }) {
+  const [text, setText] = useState(value?.address ?? "");
+  const [results, setResults] = useState<Suggestion[]>([]);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [hint, setHint] = useState<string | null>(null);
+  const listId = useId();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const lastQuery = useRef("");
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  function search(q: string) {
+    clearTimeout(timer.current);
+    if (q.trim().length < 2) {
+      setResults([]);
+      return;
+    }
+    timer.current = setTimeout(async () => {
+      lastQuery.current = q;
+      try {
+        const res = await fetch(`/api/places/search?q=${encodeURIComponent(q)}`);
+        const json = await res.json();
+        if (lastQuery.current !== q) return; // a newer search is on its way
+        if (!res.ok || !json.ok) {
+          setHint(json?.message ?? "Place search didn't answer. You can still type the place and continue.");
+          setResults([]);
+          return;
+        }
+        setHint(null);
+        setResults(json.places);
+        setOpen(true);
+        setActive(-1);
+      } catch {
+        setHint("You seem to be offline. You can still type the place and continue.");
+      }
+    }, 350);
+  }
+
+  function choose(s: Suggestion) {
+    setText(s.address);
+    setOpen(false);
+    setResults([]);
+    onChange({ name: s.name, address: s.address, lat: s.lat, lng: s.lng });
+  }
+
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        name="place"
+        role="combobox"
+        aria-expanded={open && results.length > 0}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
+        required
+        minLength={2}
+        maxLength={200}
+        placeholder="Colaba, Mumbai"
+        autoComplete="off"
+        className="field text-md"
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          onChange(e.target.value.trim().length >= 2 ? { name: e.target.value.trim(), address: e.target.value.trim(), lat: null, lng: null } : null);
+          search(e.target.value);
+        }}
+        onKeyDown={(e) => {
+          if (!open || results.length === 0) return;
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setActive((a) => Math.min(results.length - 1, a + 1));
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setActive((a) => Math.max(0, a - 1));
+          } else if (e.key === "Enter" && active >= 0) {
+            e.preventDefault();
+            choose(results[active]!);
+          } else if (e.key === "Escape") {
+            setOpen(false);
+          }
+        }}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onFocus={() => results.length > 0 && setOpen(true)}
+      />
+      {open && results.length > 0 && (
+        <ul id={listId} role="listbox" className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border-2 border-ink bg-white shadow-lg">
+          {results.map((s, i) => (
+            <li
+              key={s.id}
+              id={`${listId}-${i}`}
+              role="option"
+              aria-selected={i === active}
+              className={`min-h-11 cursor-pointer px-3 py-2 ${i === active ? "bg-tape" : "hover:bg-paper"}`}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                choose(s);
+              }}
+            >
+              <span className="block font-bold">{s.name}</span>
+              <span className="block text-xs text-slate">{s.address}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-1 text-xs text-slate" aria-live="polite">
+        {hint ?? (value?.lat != null ? "Real landmarks around this place will be used." : "Pick a suggestion so we can find real landmarks nearby.")}
+      </p>
+    </div>
+  );
+}

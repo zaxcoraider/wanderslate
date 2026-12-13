@@ -1,8 +1,9 @@
 import "server-only";
 
-// All tunable numbers live here (rules.md 5.3). Model IDs are added in Phase 2.
+// All tunable numbers and IDs live here (rules.md 5.3).
+
 export const DAILY_LIMITS = {
-  story: 3,
+  story: 5,
   note: 30,
   assemble: 3,
   art: 0,
@@ -10,4 +11,32 @@ export const DAILY_LIMITS = {
 
 export type UsageKind = keyof typeof DAILY_LIMITS;
 
+/** Model: BEDROCK_MODEL_ID comes from the Amplify bedrock integration (pinned with --arn). */
+export const AI_MODEL_ID = process.env.BEDROCK_MODEL_ID ?? process.env.AI_MODEL_ID ?? "global.amazon.nova-2-lite-v1:0";
+export const AI_REGION = process.env.BEDROCK_REGION ?? "ap-south-1";
+
+/** rules.md 5.4: every AI call has a 12 s timeout (time to first output) and a fallback. */
 export const AI_TIMEOUT_MS = 12_000;
+/** Hard cap for a whole streamed script, well inside Amplify's 60 s request limit. */
+export const AI_STORY_TOTAL_MS = 40_000;
+
+/** Rough Nova 2 Lite on-demand prices (USD per 1K tokens), for usage_events.cost_estimate only. */
+export const AI_PRICE_PER_1K = { input: 0.0003, output: 0.0025 } as const;
+
+/** Bump to invalidate cached scripts when prompts change. */
+export const PROMPT_VERSION = "story-v3";
+
+export const LOCATION_REGION = process.env.LOCATION_REGION ?? "ap-south-1";
+export const LOCATION_TIMEOUT_MS = 6_000;
+/** How many nearby places the AI chooses from, and how far to look (metres). */
+export const CANDIDATE_LIMIT = 20;
+export const CANDIDATE_RADIUS_M = 3_000;
+export const LANDMARK_CATEGORIES = [
+  "tourist_attraction",
+  "landmark-attraction",
+  "historical_monument",
+  "museum",
+  "art_museum",
+  "history_museum",
+  "park-recreation_area",
+] as const;

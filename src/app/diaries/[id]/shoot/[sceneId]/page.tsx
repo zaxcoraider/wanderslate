@@ -27,7 +27,7 @@ function Shoot() {
     void (async () => {
       const { data, error } = await backend()
         .from("scenes")
-        .select("id, order_index, landmark_name, scene_title, story_beat, pose, angle, prop, dialogue, status")
+        .select("id, order_index, landmark_name, scene_title, story_beat, pose, angle, expression, prop, dialogue, status")
         .eq("id", sceneId)
         .eq("diary_id", id)
         .maybeSingle();
@@ -97,6 +97,7 @@ function Shoot() {
           beat: scene.story_beat,
           pose: scene.pose,
           angle: scene.angle,
+          expression: scene.expression,
           prop: scene.prop,
           dialogue: scene.dialogue,
         }}

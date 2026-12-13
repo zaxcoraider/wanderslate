@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RequireAuth } from "@/components/require-auth";
 import { ShotCard } from "@/components/shot-card";
 import { backend, friendlyError } from "@/lib/backend";
@@ -22,14 +22,16 @@ function Storyboard() {
   const [error, setError] = useState<string | null>(null);
   const [writing, setWriting] = useState(false);
   const [version, setVersion] = useState(0); // bump to reload
+  const [live, setLive] = useState<LiveScript | null>(null);
+  const started = useRef(false);
 
   useEffect(() => {
     let alive = true;
     void (async () => {
       const db = backend();
       const [d, s] = await Promise.all([
-        db.from("diaries").select("id, title, place_name, style, scene_count, status, created_at").eq("id", id).maybeSingle(),
-        db.from("scenes").select("id, order_index, landmark_name, scene_title, story_beat, pose, angle, prop, dialogue, status").eq("diary_id", id).order("order_index"),
+        db.from("diaries").select("id, title, place_name, style, scene_count, status, cover_quote, place_lat, created_at").eq("id", id).maybeSingle(),
+        db.from("scenes").select("id, order_index, landmark_name, scene_title, story_beat, pose, angle, expression, prop, dialogue, status").eq("diary_id", id).order("order_index"),
       ]);
       if (!alive) return;
       if (d.error || s.error) {
@@ -45,6 +47,45 @@ function Storyboard() {
       alive = false;
     };
   }, [id, version]);
+
+  async function writeScript() {
+    if (!diary || started.current) return;
+    started.current = true;
+    setError(null);
+    setLive({ status: "Calling the writers' room…", scenes: [], notices: [] });
+    try {
+      const res = await fetch(`/api/diaries/${diary.id}/story`, { method: "POST" });
+      if (!res.ok || !res.body) {
+        const json = await res.json().catch(() => null);
+        throw new Error(json?.message ?? "The script didn't start. Try again.");
+      }
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "";
+      let done = false;
+      while (!done) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buffer += chunk.value;
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const e = JSON.parse(line) as StreamEvent;
+          if (e.type === "error") throw new Error(e.message);
+          if (e.type === "done") done = true;
+          setLive((l) => (l ? applyEvent(l, e) : l));
+        }
+      }
+      if (!done) throw new Error("The connection dropped before the script was saved. Refresh to check, or try again.");
+      setLive(null);
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setLive(null);
+      setError(err instanceof Error ? err.message : "The script didn't finish. Try again.");
+      started.current = false;
+      setVersion((v) => v + 1);
+    }
+  }
 
   async function useReadyMadeScript() {
     if (!diary) return;
@@ -81,15 +122,19 @@ function Storyboard() {
         <p className="text-xs text-slate">
           {STYLE_INFO[diary.style].name} · {diary.place_name}
         </p>
-        <h1 className="title text-2xl">{diary.title}</h1>
+        <h1 className="title text-2xl">{live?.title ?? diary.title}</h1>
+        {(live?.logline ?? diary.cover_quote) && <p className="mt-2 max-w-prose italic">{live?.logline ?? diary.cover_quote}</p>}
       </div>
 
-      {scenes.length === 0 ? (
+      {live ? (
+        <LiveBoard live={live} total={diary.scene_count} />
+      ) : scenes.length === 0 ? (
         <section className="space-y-4 rounded border-2 border-dashed border-board p-6">
           <h2 className="title text-lg">The script isn&apos;t written yet</h2>
           <p className="text-sm">
-            Soon the AI will write a story across real landmarks in {diary.place_name}. For now, you can start with a
-            ready-made {STYLE_INFO[diary.style].name.toLowerCase()} script that works anywhere.
+            {diary.place_lat != null
+              ? `The AI will scout real landmarks in ${diary.place_name}, plan a walking route, and write a ${STYLE_INFO[diary.style].name.toLowerCase()} story with a shot card for each stop. It takes about 20 seconds.`
+              : `This diary has no map location, so the AI can't scout landmarks. You'll get a ready-made ${STYLE_INFO[diary.style].name.toLowerCase()} script that works anywhere.`}
           </p>
           {error && (
             <p role="alert" className="text-sm text-take">
@@ -97,16 +142,28 @@ function Storyboard() {
             </p>
           )}
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="btn-secondary" disabled title="Coming soon">
+            <button type="button" className="btn-primary" onClick={writeScript} disabled={writing}>
               Write the script
             </button>
-            <button type="button" className="btn-primary" onClick={useReadyMadeScript} disabled={writing}>
+            <button type="button" className="btn-secondary" onClick={useReadyMadeScript} disabled={writing}>
               {writing ? "Setting the scenes…" : "Use a ready-made script"}
             </button>
           </div>
         </section>
       ) : (
         <>
+          {diary.place_lat != null && scenes.some((s) => s.landmark_name && !s.landmark_name.startsWith("Spot ")) && (
+            <figure className="overflow-hidden rounded border border-board bg-white">
+              {/* eslint-disable-next-line @next/next/no-img-element -- server-drawn map PNG from our own API */}
+              <img
+                src={`/api/diaries/${diary.id}/map`}
+                alt={`Map of the ${scenes.length} stops in walking order`}
+                className="aspect-[640/280] w-full object-cover"
+                onError={(e) => (e.currentTarget.parentElement!.style.display = "none")}
+              />
+              <figcaption className="px-3 py-2 text-xs text-slate">Numbers show the walking order.</figcaption>
+            </figure>
+          )}
           <ol className="space-y-5">
             {scenes.map((s, i) => (
               <li key={s.id} className="drop-in" style={{ animationDelay: `${i * 90}ms` }}>
@@ -118,6 +175,7 @@ function Storyboard() {
                     beat: s.story_beat,
                     pose: s.pose,
                     angle: s.angle,
+                    expression: s.expression,
                     prop: s.prop,
                     dialogue: s.dialogue,
                   }}
@@ -137,5 +195,81 @@ function Storyboard() {
         </>
       )}
     </div>
+  );
+}
+
+type LiveScene = {
+  order_index: number;
+  landmark_name: string;
+  scene_title: string;
+  story_beat: string;
+  pose: string;
+  angle: string;
+  expression: string | null;
+  prop: string;
+  dialogue: string;
+};
+type LiveScript = { status: string; title?: string; logline?: string; scenes: LiveScene[]; notices: string[]; walkMin?: number };
+type StreamEvent =
+  | { type: "status"; message: string }
+  | { type: "meta"; title: string; logline: string; source: string; walk?: { distanceM?: number; durationS?: number } }
+  | { type: "scene"; scene: LiveScene }
+  | { type: "notice"; message: string }
+  | { type: "done" }
+  | { type: "error"; message: string };
+
+function applyEvent(l: LiveScript, e: StreamEvent): LiveScript {
+  switch (e.type) {
+    case "status":
+      return { ...l, status: e.message };
+    case "meta":
+      return { ...l, title: e.title, logline: e.logline, walkMin: e.walk?.durationS ? Math.round(e.walk.durationS / 60) : undefined };
+    case "scene":
+      return { ...l, status: "Writing your script…", scenes: [...l.scenes, e.scene] };
+    case "notice":
+      return { ...l, notices: [...l.notices, e.message] };
+    case "done":
+      return { ...l, status: "Saving…" };
+    default:
+      return l;
+  }
+}
+
+function LiveBoard({ live, total }: { live: LiveScript; total: number }) {
+  return (
+    <section aria-live="polite" aria-busy="true" className="space-y-5">
+      <p className="flex items-center gap-3 text-sm">
+        <span className="inline-block size-3 animate-pulse rounded-full bg-tape motion-reduce:animate-none" aria-hidden />
+        {live.status} {live.scenes.length > 0 && `(${live.scenes.length} of ${total})`}
+        {live.walkMin ? ` · about ${live.walkMin} min on foot` : ""}
+      </p>
+      {live.notices.map((n) => (
+        <p key={n} className="border-l-4 border-board pl-3 text-sm">
+          {n}
+        </p>
+      ))}
+      <ol className="space-y-5">
+        {live.scenes.map((s) => (
+          <li key={s.order_index} className="drop-in">
+            <ShotCard
+              card={{
+                scene: s.order_index + 1,
+                location: s.landmark_name,
+                title: s.scene_title,
+                beat: s.story_beat,
+                pose: s.pose,
+                angle: s.angle,
+                expression: s.expression,
+                prop: s.prop,
+                dialogue: s.dialogue,
+              }}
+            />
+          </li>
+        ))}
+        {Array.from({ length: Math.max(0, total - live.scenes.length) }, (_, i) => (
+          <li key={`empty-${i}`} className="h-40 rounded border-2 border-dashed border-board/60" aria-hidden />
+        ))}
+      </ol>
+    </section>
   );
 }

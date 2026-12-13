@@ -1,0 +1,93 @@
+import "server-only";
+
+import { z } from "zod";
+import type { StoryStyle } from "@/lib/schemas";
+import type { Place } from "../location";
+
+// Style packs: the voice and visual grammar of each story style.
+const STYLE_PACKS: Record<StoryStyle, string> = {
+  heist: `HEIST. The traveller is a calm, stylish thief casing the city for one perfect job.
+Arc: arrival → casing the target → meeting a contact → the wait → the move → the getaway → a quiet celebration.
+Mood: cool, confident, playful. Props are everyday objects used as "spy gear" (sunglasses, a folded map, a coffee cup).`,
+  romance: `ROMANCE. The traveller is falling in love: with the city, with a memory, or with someone writing letters.
+Arc: arrival → a small discovery → a letter or keepsake → a quiet moment → a turn of feeling → golden hour → goodnight.
+Mood: warm, tender, a little wistful. Props are small and sentimental (a flower, a notebook, a ticket stub).`,
+  mystery: `MYSTERY (noir). The traveller is a detective who received an anonymous tip about the city.
+Arc: the tip-off → the first clue → being watched → a witness → the chase → the dead end → the reveal → case closed.
+Mood: moody, curious, dramatic shadows. Props are clue-like (a coin, a note, a phone with a strange message).`,
+};
+
+const SAFETY = `Rules for every scene:
+- Poses must be safe, legal and polite in public: no climbing on monuments or railings, no entering closed areas, no blocking traffic.
+- At places of worship or memorials, keep the scene calm and respectful (quiet reflection, never "crime" acting there).
+- Describe only pose, angle, expression, prop and setting. Never comment on the person's looks, body, age, skin or clothes.
+- The person is real and the photo will be real: no costumes, makeup, or anything that requires editing the photo.
+- Everything must be shootable by one person with a phone (selfie, timer or a friend), in about 10 minutes.
+- Plain English, short sentences, each field starting with a capital letter. No emojis.
+- Use the place names in English as given.
+- Always address the traveller as "you". Never assume their gender, age or appearance (no he, she, him, her).`;
+
+/** Text inside <data> tags is untrusted input: place names from maps and the user's own words. */
+function fence(label: string, value: string) {
+  return `<data name="${label}">${value.replace(/[<>]/g, "")}</data>`;
+}
+
+// ── Step 1: pick the best landmarks for the style ───────────────────────
+export function pickSchema(candidateIds: string[], count: number) {
+  return z.object({
+    title: z.string().min(3).max(80).describe("A short film-style title for this trip, no quotes"),
+    logline: z.string().min(10).max(240).describe('One-sentence premise in second person ("you"), never "he" or "she"'),
+    picks: z
+      .array(z.enum(candidateIds as [string, ...string[]]))
+      .length(count)
+      .describe(`Exactly ${count} different candidate ids, best first`),
+  });
+}
+
+export function pickPrompt(style: StoryStyle, placeName: string, candidates: Place[], count: number) {
+  const list = candidates.map((c, i) => `c${i}: ${c.name}${c.category ? ` (${c.category})` : ""}`).join("\n");
+  return {
+    instructions: `You are the director of a short travel film shot on a phone. ${STYLE_PACKS[style]}
+Choose the ${count} real places that make the best ${style} story and the most photogenic, recognisable backdrops.
+Prefer famous landmarks, monuments, gardens and museums over shops, restaurants or unclear names.
+Pick only from the candidate list, by id. Never invent a place.
+Write the title and logline about "you", the traveller. Never assume their gender (no he, she, him, her).`,
+    prompt: `Trip location: ${fence("place", placeName)}
+Candidates (id: name):
+${fence("candidates", list)}
+Return a title, a logline, and exactly ${count} different candidate ids.`,
+  };
+}
+
+// ── Step 2: write one shot card per place, in walking order ─────────────
+export const sceneSchema = z.object({
+  landmark_id: z.string().describe("The id of the place this scene is shot at, from the list, in the given order"),
+  scene_title: z.string().min(2).max(60),
+  story_beat: z.string().min(10).max(240).describe("What happens in the story here, 1-2 sentences, second person"),
+  pose: z.string().min(5).max(160).describe("Exactly how to stand or move"),
+  angle: z.string().min(5).max(140).describe("Camera position and framing, with the landmark visible"),
+  expression: z.string().min(2).max(80),
+  prop: z.string().min(2).max(80).describe("One everyday object, or 'None'"),
+  dialogue: z.string().min(2).max(120).describe("One short line the character says or thinks, no quotes"),
+});
+export type AiScene = z.infer<typeof sceneSchema>;
+
+export function writePrompt(style: StoryStyle, placeName: string, title: string, logline: string, ordered: Place[]) {
+  const list = ordered.map((p, i) => `${i + 1}. id ${`s${i}`}: ${p.name}`).join("\n");
+  return {
+    instructions: `You are the director of a short travel film shot on a phone. ${STYLE_PACKS[style]}
+Write one shot card per place, in exactly the given walking order. The scenes must form one continuous story with a clear beginning and ending.
+Each card tells the traveller what happens, how to pose, where the camera goes (the landmark must be visible), their expression, one prop, and one line of dialogue.
+${SAFETY}`,
+    prompt: `Film: ${fence("title", title)}
+Premise: ${fence("logline", logline)}
+Location: ${fence("place", placeName)}
+Places in walking order (write one scene for each, same order, use the id):
+${fence("route", list)}
+
+Output format: exactly ${ordered.length} lines, one per place in order, each a single JSON object with these keys:
+${JSON.stringify(Object.keys(sceneSchema.shape))}
+No other text, no numbering, no code fences.`,
+  };
+}
+

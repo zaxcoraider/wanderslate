@@ -40,14 +40,14 @@ const BEATS: Record<StoryStyle, Beat[]> = {
   ],
 };
 
-export function templateScenes(style: StoryStyle, count: number) {
+export function templateScenes(style: StoryStyle, count: number, landmarks?: string[]) {
   const beats = BEATS[style];
   // Keep the first and last beats (opening and ending), fill the middle in order.
   const middle = beats.slice(1, -1).slice(0, Math.max(0, count - 2));
   const chosen = [beats[0], ...middle, beats[beats.length - 1]].slice(0, count);
   return chosen.map((b, i) => ({
     order_index: i,
-    landmark_name: `Spot ${i + 1}`,
+    landmark_name: landmarks?.[i] ?? `Spot ${i + 1}`,
     scene_title: b.title,
     story_beat: b.beat,
     pose: b.pose,
