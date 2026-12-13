@@ -42,6 +42,6 @@ export const LANDMARK_CATEGORIES = [
 ] as const;
 
 /** Director's notes: bump to re-check photos when the rubric changes. */
-export const NOTE_PROMPT_VERSION = "note-v1";
+export const NOTE_PROMPT_VERSION = "note-v2";
 /** Vision gets the small review copy (rules.md 4.2), never the full photo. */
 export const REVIEW_MAX_BYTES = 2 * 1024 * 1024;

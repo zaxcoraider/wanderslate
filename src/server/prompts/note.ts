@@ -15,8 +15,8 @@ export const noteSchema = z.object({
   note: z
     .string()
     .min(5)
-    .max(160)
-    .describe("One sentence, a film director's voice, about framing, pose, angle, light or setting only. If something is wrong, say the single most useful fix."),
+    .max(400)
+    .describe("One short sentence (under 25 words), a film director's voice, about framing, pose, angle, light or setting only. If something is wrong, say the single most useful fix."),
 });
 export type NoteChecks = z.infer<typeof noteSchema>;
 
@@ -42,7 +42,7 @@ Your note talks ONLY about framing, pose, camera angle, light and setting.
 Never mention or judge the person's looks, face, body, weight, skin, hair, age, clothes or attractiveness.
 Never say "he", "she", "him" or "her"; speak to the traveller as "you".
 If everything works, praise one concrete thing about the shot. Otherwise give the single most useful fix ("Step left so the gate is behind you").
-Plain English, one sentence, no emojis, no quotes.`,
+Plain English, one short sentence under 25 words, no emojis, no quotes.`,
     prompt: `Shot card:
 Place: ${fence("place", card.landmark_name)}
 Scene: ${fence("scene", card.scene_title)}
@@ -57,6 +57,13 @@ Check the attached photo against this card.`,
 /** Words that would mean the note is about the person, not the shot. Such notes are thrown away. */
 const OFF_LIMITS =
   /\b(beautiful|pretty|handsome|cute|gorgeous|attractive|ugly|sexy|hot|fat|thin|skinny|slim|weight|skin|hair|makeup|old|young|age|wrinkle|outfit|dress|shirt|clothes|he|she|him|her|his|hers)\b/i;
+
+/** Keeps the note to its first sentence and at most 160 characters (the model sometimes runs long). */
+export function tidyNote(note: string) {
+  const first = note.trim().match(/^.*?[.!?](\s|$)/)?.[0]?.trim() ?? note.trim();
+  const clipped = first.length <= 160 ? first : first.slice(0, 157).replace(/\s+\S*$/, "") + "…";
+  return clipped[0]!.toUpperCase() + clipped.slice(1);
+}
 
 export function noteIsSafe(note: string) {
   return !OFF_LIMITS.test(note);

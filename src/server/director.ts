@@ -3,7 +3,7 @@ import "server-only";
 import { generateText, Output } from "ai";
 import { estimateCost, storyModel } from "./ai";
 import { AI_TIMEOUT_MS } from "./config";
-import { noteFromChecks, noteIsSafe, notePrompt, noteSchema, verdictFrom, type NoteChecks, type ShotCardForNote, type Verdict } from "./prompts/note";
+import { noteFromChecks, noteIsSafe, tidyNote, notePrompt, noteSchema, verdictFrom, type NoteChecks, type ShotCardForNote, type Verdict } from "./prompts/note";
 
 export type DirectorNote = {
   verdict: Verdict | null;
@@ -45,12 +45,12 @@ export async function reviewPhoto(card: ShotCardForNote, jpeg: Uint8Array): Prom
       const checks = res.output;
       const verdict = verdictFrom(checks);
       // A note about the person instead of the shot is never shown (rules.md 2.4).
-      let note = checks.note.trim();
+      let note = tidyNote(checks.note);
       if (!noteIsSafe(note)) {
         if (attempt === 1) continue;
         note = noteFromChecks(checks, card);
       }
-      return { verdict, note: note[0]!.toUpperCase() + note.slice(1), checks, source: "ai", costEstimate: cost };
+      return { verdict, note, checks, source: "ai", costEstimate: cost };
     } catch (err) {
       console.error(`director: attempt ${attempt} failed`, err instanceof Error ? err.message : err);
       if (err instanceof Error && /timeout|abort/i.test(err.name + err.message)) break;

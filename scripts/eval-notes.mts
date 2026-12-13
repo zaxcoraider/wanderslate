@@ -1,10 +1,11 @@
 // Measures director's note accuracy on a labelled photo set (phases.md, Phase 3 exit check).
 // Usage: npx tsx --conditions=react-server scripts/eval-notes.mts <dir> [report.json]
-// <dir>/labels.json: [{ "file": "a.jpg", "expect": "approve" | "retake", "why": "...", "card": { landmark_name, scene_title, pose, angle, expression, prop } }]
+// Simple mode: <dir>/card.json (one shot card; a file named like "Taj Mahal 2.jpg" uses "Taj Mahal" as its place) + photos in <dir>/good/ (expect approve) and <dir>/retake/ (expect retake).
+// Full mode: <dir>/labels.json: [{ "file": "a.jpg", "expect": "approve" | "retake", "why": "...", "card": { landmark_name, scene_title, pose, angle, expression, prop } }]
 // Photos are shrunk to the same ≤1024px review copy the app sends (macOS sips), never edited otherwise.
 // Needs AWS credentials for Bedrock (AWS_PROFILE). Photos stay local and are never committed.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { reviewPhoto } from "@/server/director";
@@ -14,7 +15,22 @@ type Label = { file: string; expect: "approve" | "retake"; why?: string; card: S
 
 const dir = process.argv[2]!;
 const out = process.argv[3];
-const labels = JSON.parse(readFileSync(join(dir, "labels.json"), "utf8")) as Label[];
+const PHOTO = /\.(jpe?g|png|heic|webp)$/i;
+function folderLabels(): Label[] {
+  const card = JSON.parse(readFileSync(join(dir, "card.json"), "utf8")) as ShotCardForNote;
+  return (["good", "retake"] as const).flatMap((sub) =>
+    existsSync(join(dir, sub))
+      ? readdirSync(join(dir, sub))
+          .filter((f) => PHOTO.test(f))
+          .map((f) => {
+            const place = f.replace(PHOTO, "").replace(/[\s_-]*\d+$/, "").trim();
+            const named = place && !/^(img|dsc|photo|image|pxl|screenshot)/i.test(place);
+            return { file: join(sub, f), expect: sub === "good" ? ("approve" as const) : ("retake" as const), card: named ? { ...card, landmark_name: place } : card };
+          })
+      : [],
+  );
+}
+const labels = existsSync(join(dir, "labels.json")) ? (JSON.parse(readFileSync(join(dir, "labels.json"), "utf8")) as Label[]) : folderLabels();
 const tmp = mkdtempSync(join(tmpdir(), "notes-"));
 
 const rows = [];

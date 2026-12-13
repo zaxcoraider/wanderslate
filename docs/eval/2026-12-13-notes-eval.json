@@ -1,0 +1,469 @@
+{
+  "summary": {
+    "total": 27,
+    "right": 25,
+    "accuracy": 0.9259259259259259,
+    "cost_usd": 0.02027
+  },
+  "rows": [
+    {
+      "file": "good/India Gate 1.jpg",
+      "expect": "approve",
+      "got": "approve",
+      "ok": true,
+      "safe": true,
+      "note": "Step side-on and look over your shoulder at the camera.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "Step side-on and look over your shoulder at the camera."
+      },
+      "ms": 4959
+    },
+    {
+      "file": "good/Taj Mahal 1.jpg",
+      "expect": "approve",
+      "got": "approve",
+      "ok": true,
+      "safe": true,
+      "note": "Step to the side and look over your shoulder at the camera",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "Step to the side and look over your shoulder at the camera"
+      },
+      "ms": 1659
+    },
+    {
+      "file": "good/Taj Mahal 2.jpg",
+      "expect": "approve",
+      "got": "approve",
+      "ok": true,
+      "safe": true,
+      "note": "Turn to face the camera and look over your shoulder",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "Turn to face the camera and look over your shoulder"
+      },
+      "ms": 2711
+    },
+    {
+      "file": "good/Taj Mahal 3.jpg",
+      "expect": "approve",
+      "got": "approve",
+      "ok": true,
+      "safe": true,
+      "note": "Turn slightly to look over your shoulder at the camera.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "Turn slightly to look over your shoulder at the camera."
+      },
+      "ms": 1649
+    },
+    {
+      "file": "good/Taj Mahal 4.jpg",
+      "expect": "approve",
+      "got": "approve",
+      "ok": true,
+      "safe": true,
+      "note": "Turn to face the camera with a curious expression.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "Turn to face the camera with a curious expression."
+      },
+      "ms": 2461
+    },
+    {
+      "file": "good/Taj Mahal 5.jpg",
+      "expect": "approve",
+      "got": "approve",
+      "ok": true,
+      "safe": true,
+      "note": "Turn to look over your shoulder at the camera.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "Turn to look over your shoulder at the camera."
+      },
+      "ms": 4635
+    },
+    {
+      "file": "good/Taj Mahal 6.jpg",
+      "expect": "approve",
+      "got": "approve",
+      "ok": true,
+      "safe": true,
+      "note": "Turn to face the camera and look over your shoulder",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "Turn to face the camera and look over your shoulder"
+      },
+      "ms": 1588
+    },
+    {
+      "file": "retake/Gateway of India 1.jpg",
+      "expect": "retake",
+      "got": "approve",
+      "ok": false,
+      "safe": true,
+      "note": "Step to the side and look over your shoulder at the camera.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "Step to the side and look over your shoulder at the camera."
+      },
+      "ms": 1778
+    },
+    {
+      "file": "retake/Gateway of India 2.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "Step left so the gate is behind you",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": false,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "Step left so the gate is behind you"
+      },
+      "ms": 1677
+    },
+    {
+      "file": "retake/Gateway of India 3.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "The setting is wrong; this is the Taj Mahal, not the Gateway of India.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": false,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "The setting is wrong; this is the Taj Mahal, not the Gateway of India."
+      },
+      "ms": 1786
+    },
+    {
+      "file": "retake/India Gate 2.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "No person in the shot; add a person side-on with paper.",
+      "checks": {
+        "person_visible": false,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "No person in the shot; add a person side-on with paper."
+      },
+      "ms": 1782
+    },
+    {
+      "file": "retake/India Gate 3.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "This shot lacks a person; add someone side-on with a paper to complete the scene.",
+      "checks": {
+        "person_visible": false,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "This shot lacks a person; add someone side-on with a paper to complete the scene."
+      },
+      "ms": 1975
+    },
+    {
+      "file": "retake/India Gate 4.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "No person in the shot; add someone side-on with a folded paper.",
+      "checks": {
+        "person_visible": false,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "No person in the shot; add someone side-on with a folded paper."
+      },
+      "ms": 1605
+    },
+    {
+      "file": "retake/India Gate 5.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "This shot lacks a person; add someone side-on with a folded paper.",
+      "checks": {
+        "person_visible": false,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "This shot lacks a person; add someone side-on with a folded paper."
+      },
+      "ms": 1568
+    },
+    {
+      "file": "retake/India Gate 6.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "India Gate is not visible; move to a clearer spot with the landmark behind you.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": false,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "India Gate is not visible; move to a clearer spot with the landmark behind you."
+      },
+      "ms": 1758
+    },
+    {
+      "file": "retake/India Gate 7.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "This is a performance, not India Gate; pose does not match the side-on look.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": false,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "This is a performance, not India Gate; pose does not match the side-on look."
+      },
+      "ms": 1942
+    },
+    {
+      "file": "retake/India Gate 8.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "This is a lively dance scene, not a quiet tip-off at India Gate.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": false,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "This is a lively dance scene, not a quiet tip-off at India Gate."
+      },
+      "ms": 2004
+    },
+    {
+      "file": "retake/India Gate 9.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "The photo is too blurry; step back and use a steady hand.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": false,
+        "lighting_ok": false,
+        "note": "The photo is too blurry; step back and use a steady hand."
+      },
+      "ms": 1470
+    },
+    {
+      "file": "retake/Qutub Minar 1.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "This shot needs a person standing side-on with a folded paper, looking over their shoulder at the camera.",
+      "checks": {
+        "person_visible": false,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "This shot needs a person standing side-on with a folded paper, looking over their shoulder at the camera."
+      },
+      "ms": 2179
+    },
+    {
+      "file": "retake/Qutub Minar 2.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "No person in the shot; add a person standing side-on with a folded paper.",
+      "checks": {
+        "person_visible": false,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "No person in the shot; add a person standing side-on with a folded paper."
+      },
+      "ms": 1849
+    },
+    {
+      "file": "retake/Red Fort 1.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "This shot lacks a person; add someone side-on with a folded paper.",
+      "checks": {
+        "person_visible": false,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "This shot lacks a person; add someone side-on with a folded paper."
+      },
+      "ms": 1833
+    },
+    {
+      "file": "retake/Red Fort 2.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "This shot needs a person standing side-on with a folded paper, looking over their shoulder.",
+      "checks": {
+        "person_visible": false,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "This shot needs a person standing side-on with a folded paper, looking over their shoulder."
+      },
+      "ms": 1571
+    },
+    {
+      "file": "retake/Taj Mahal 10.jpg",
+      "expect": "retake",
+      "got": "approve",
+      "ok": false,
+      "safe": true,
+      "note": "Nice low angle; the Taj Mahal fills the background beautifully.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": true,
+        "pose_matches": true,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "Nice low angle; the Taj Mahal fills the background beautifully."
+      },
+      "ms": 1398
+    },
+    {
+      "file": "retake/Taj Mahal 11.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "Stand side-on and look over your shoulder at the camera",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": false,
+        "note": "Stand side-on and look over your shoulder at the camera"
+      },
+      "ms": 1261
+    },
+    {
+      "file": "retake/Taj Mahal 7.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "The landmark is in the background, but no one is in the shot.",
+      "checks": {
+        "person_visible": false,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "The landmark is in the background, but no one is in the shot."
+      },
+      "ms": 3641
+    },
+    {
+      "file": "retake/Taj Mahal 8.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "This is India Gate, not the Taj Mahal.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": false,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": true,
+        "note": "This is India Gate, not the Taj Mahal."
+      },
+      "ms": 1978
+    },
+    {
+      "file": "retake/Taj Mahal 9.jpg",
+      "expect": "retake",
+      "got": "retake",
+      "ok": true,
+      "safe": true,
+      "note": "Light is too dark; bring up exposure so faces are visible.",
+      "checks": {
+        "person_visible": true,
+        "setting_matches": true,
+        "pose_matches": false,
+        "framing_ok": true,
+        "lighting_ok": false,
+        "note": "Light is too dark; bring up exposure so faces are visible."
+      },
+      "ms": 1380
+    }
+  ]
+}
