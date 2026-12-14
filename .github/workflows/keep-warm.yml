@@ -1,10 +1,13 @@
-# Pings the live app every 30 minutes so the server and the database never go idle
-# (an unused Amplify Gen 3 backend can be paused on the free plan).
+# Pings production twice a day so the backend is never "unused for 7 days" (the free plan pauses
+# such a backend). Not more often: the free plan has 100 BCU-hours a month per backend, shared by
+# production and preview, and each ping keeps the database awake ~5 minutes at >= 0.5 BCU.
+# Every 30 minutes on both URLs would use ~120 BCU-hours a month and pause the backend until the 1st.
+# Twice a day on production only: ~2.5 BCU-hours a month. A sleeping backend wakes in seconds on the next visit.
 name: keep-warm
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "17 3,15 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -18,7 +21,6 @@ jobs:
       matrix:
         url:
           - https://wanderslate.amplify.app/api/health
-          - https://preview-5pcj--wanderslate.amplify.app/api/health
     steps:
       - name: Ping ${{ matrix.url }}
         run: |
