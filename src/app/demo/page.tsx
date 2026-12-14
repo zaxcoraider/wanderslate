@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Sample storybook" };
 export default function DemoPage() {
   const book = demoBook();
   return (
-    <div className="space-y-4 pt-4 print:p-0">
+    <div className="mx-auto w-full max-w-3xl space-y-4 print:max-w-none print:p-0">
       <div className="print:hidden">
         <p className="text-xs text-slate">Mystery · Kyoto · sample storybook</p>
         <h1 className="title text-2xl">{book.title}</h1>

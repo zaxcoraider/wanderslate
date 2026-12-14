@@ -15,7 +15,7 @@ export default async function SharedDiaryPage({ params }: PageProps<"/d/[token]"
 
   if (!book) {
     return (
-      <div className="space-y-4 pt-10">
+      <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
         <h1 className="title text-2xl">This storybook isn&apos;t shared</h1>
         <p>The link may have been turned off by its owner. Ask them for a new one.</p>
         <Link href="/demo" className="btn-secondary">
@@ -26,7 +26,7 @@ export default async function SharedDiaryPage({ params }: PageProps<"/d/[token]"
   }
 
   return (
-    <div className="space-y-4 pt-4 print:p-0">
+    <div className="mx-auto w-full max-w-3xl space-y-4 print:max-w-none print:p-0">
       <h1 className="title text-lg print:hidden">{book.title}</h1>
       <Flipbook
         book={book}

@@ -43,7 +43,7 @@ function NewDiaryForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-8 pt-6">
+    <form onSubmit={submit} className="mx-auto w-full max-w-2xl space-y-8">
       <h1 className="title text-2xl">Start a trip</h1>
 
       <div className="space-y-2">

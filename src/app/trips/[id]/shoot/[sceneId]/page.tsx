@@ -96,10 +96,10 @@ function Shoot() {
     }
   }
 
-  if (scene === undefined && phase.kind !== "error") return <p className="pt-10 text-slate">Loading the shot card…</p>;
+  if (scene === undefined && phase.kind !== "error") return <p className="mx-auto w-full max-w-3xl pt-4 text-slate">Loading the shot card…</p>;
   if (!scene)
     return (
-      <div className="space-y-4 pt-10">
+      <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
         <p>{phase.kind === "error" ? phase.message : "We couldn't find that scene."}</p>
         <Link href={`/trips/${id}`} className="btn-secondary">
           Back to the storyboard
@@ -124,7 +124,7 @@ function Shoot() {
     </figure>
   );
   return (
-    <div className="flex flex-col gap-5 pt-6">
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-5">
       <Link href={`/trips/${id}`} className="self-start text-sm underline underline-offset-4">
         ← Storyboard
       </Link>

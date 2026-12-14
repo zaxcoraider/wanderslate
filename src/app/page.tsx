@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BookPageView } from "@/components/diary/book-pages";
+import { GlobeLogo } from "@/components/globe-logo";
 import "@/components/diary/diary.css";
 import { ShotCard } from "@/components/shot-card";
 import { demoBook } from "@/lib/demo-book";
@@ -19,7 +20,13 @@ export default function Home() {
   const book = demoBook();
   const cover = book.pages[0]!;
   return (
-    <div className="space-y-14 pt-6">
+    <div className="space-y-16">
+      <div className="flex flex-col items-center gap-1 pt-8">
+        <div className="size-44 sm:size-52">
+          <GlobeLogo />
+        </div>
+        <p className="title text-3xl tracking-wide sm:text-4xl">Wanderslate</p>
+      </div>
       <section className="grid items-center gap-10 sm:grid-cols-[1fr_1fr]">
         <div className="space-y-5">
           <h1 className="title text-3xl sm:text-[3.8rem]">

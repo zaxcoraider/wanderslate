@@ -15,7 +15,7 @@ export function RequireAuth({ children }: { children: (user: SessionUser) => Rea
   }, [session.status, router, path]);
 
   if (session.status !== "signed-in") {
-    return <p className="pt-10 text-slate">Checking sign-in…</p>;
+    return <p className="mx-auto w-full max-w-3xl pt-4 text-slate">Checking sign-in…</p>;
   }
   return <>{children(session.user)}</>;
 }

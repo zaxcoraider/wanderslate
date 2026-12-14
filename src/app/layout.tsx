@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Big_Shoulders, Courier_Prime } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SPLASH_SCRIPT, Splash } from "@/components/splash";
 import "./globals.css";
@@ -37,9 +38,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-5 pb-16 print:p-0">
+        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-5 pt-6 pb-20 sm:pt-10 print:p-0">
           {children}
         </main>
+        <SiteFooter />
       </body>
     </html>
   );

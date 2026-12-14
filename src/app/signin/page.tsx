@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Sign in" };
 
 export default function SignInPage() {
   return (
-    <div className="mx-auto max-w-sm pt-8">
+    <div className="mx-auto w-full max-w-sm pt-4">
       <Suspense>
         <AuthForm />
       </Suspense>

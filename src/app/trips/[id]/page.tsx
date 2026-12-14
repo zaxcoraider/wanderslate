@@ -93,10 +93,10 @@ function Storyboard() {
     }
   }
 
-  if (state === "loading") return <p className="pt-10 text-slate">Loading the storyboard…</p>;
+  if (state === "loading") return <p className="mx-auto w-full max-w-3xl pt-4 text-slate">Loading the storyboard…</p>;
   if (state === "missing")
     return (
-      <div className="space-y-4 pt-10">
+      <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
         <p>We couldn&apos;t find that trip. It may have been deleted, or it belongs to another account.</p>
         <Link href="/trips" className="btn-secondary">
           Back to my trips
@@ -105,13 +105,13 @@ function Storyboard() {
     );
   if (state === "error" || !diary)
     return (
-      <p role="alert" className="pt-10 text-take">
+      <p role="alert" className="mx-auto w-full max-w-3xl pt-4 text-take">
         {error}
       </p>
     );
 
   return (
-    <div className="space-y-6 pt-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <div>
         <p className="text-xs text-slate">
           {STYLE_INFO[diary.style].name} · {diary.place_name}

@@ -86,3 +86,14 @@ body {
     var(--color-ink) 6px 12px
   );
 }
+
+/* Header and footer links */
+@utility nav-link {
+  @apply inline-flex min-h-11 items-center underline-offset-[6px] hover:underline aria-[current=page]:font-bold aria-[current=page]:underline;
+}
+@utility menu-item {
+  @apply flex min-h-11 items-center px-4 no-underline hover:bg-ink/5 aria-[current=page]:font-bold;
+}
+@utility footer-link {
+  @apply inline-flex min-h-9 items-center text-paper/85 no-underline hover:text-paper hover:underline;
+}

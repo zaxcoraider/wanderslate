@@ -27,7 +27,7 @@ function DiaryList() {
   }, []);
 
   return (
-    <div className="space-y-6 pt-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <div className="flex items-end justify-between gap-4">
         <h1 className="title text-2xl">My trips</h1>
         <Link href="/trips/new" className="btn-primary">
