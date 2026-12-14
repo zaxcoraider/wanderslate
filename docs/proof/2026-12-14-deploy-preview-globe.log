@@ -1,0 +1,16 @@
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 1.0s
+
+DeploymentID 6gbmjee1a6 created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/6gbmjee1a6
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 10s (0 applied, 3 skipped)
+  ✓ Built in 29s
+  ✓ Deployed in 8.8s
+  ✓ Deployment succeeded! (50s)
+✓ Backend READY on branch source-upload: no new migrations, 3 already applied; /health answers 200 after 1s
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200 after 1s
+The change reaches all visitors in about 5 to 10 seconds.
