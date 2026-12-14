@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import "./hero-globe.css";
+import "./globe-logo.css";
 
-// Landing-page globe: a plane flies a loop between world landmarks; each landmark pops up as the plane arrives.
-// The 3D library (~1 MB) loads only after the page is up, and only with WebGL; until then the poster shows.
+// The Wanderslate logo: a painted globe; a plane flies a loop between world landmarks, and each landmark pops up
+// as the plane arrives. The same logo on every page. The 3D library (~0.6 MB gzip) loads after the
+// page is up, and only with WebGL; until then (and without WebGL) the still poster shows. It is not interactive:
+// the header link around it takes a tap.
 // Earth texture: painted once from Natural Earth land shapes (public domain); the landmarks are the app's own AI stickers, cut out.
 
 type Stop = { name: string; lat: number; lng: number; img: string };
@@ -55,7 +57,7 @@ function hasWebGL() {
   }
 }
 
-export function HeroGlobe() {
+export function GlobeLogo() {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -120,8 +122,8 @@ export function HeroGlobe() {
       const mat = world.globeMaterial() as unknown as { shininess: number; specular: { set(c: string): void } };
       mat.shininess = 0;
       mat.specular.set("#000000");
-      const controls = world.controls() as unknown as { enableZoom: boolean };
-      controls.enableZoom = false;
+      const controls = world.controls() as unknown as { enabled: boolean };
+      controls.enabled = false; // a logo, not a toy: taps go to the link around it
 
       const fit = () => {
         const w = Math.round(el.getBoundingClientRect().width);
@@ -221,12 +223,7 @@ export function HeroGlobe() {
   }, []);
 
   return (
-    <div
-      ref={box}
-      className="hg-box"
-      role="img"
-      aria-label="A plane flies around a painted globe, stopping at the Eiffel Tower, the Colosseum, the Pyramids, Petra, the Gateway of India, the Taj Mahal, Angkor Wat, the Great Wall, Kyoto, Machu Picchu and the Statue of Liberty."
-    >
+    <div ref={box} className="hg-box" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- a plain poster; it fades out when the 3D globe is ready */}
       <img className="hg-poster" src="/globe/poster.webp" alt="" width={560} height={560} fetchPriority="high" />
     </div>

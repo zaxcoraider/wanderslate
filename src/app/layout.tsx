@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Big_Shoulders, Courier_Prime } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
+import { SPLASH_SCRIPT, Splash } from "@/components/splash";
 import "./globals.css";
 
 const courierPrime = Courier_Prime({
@@ -28,13 +29,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${courierPrime.variable} ${bigShoulders.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${courierPrime.variable} ${bigShoulders.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
+        <Splash overlay />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-paper focus:px-3 focus:py-2">
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-5 pb-16 print:p-0">
+        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-5 pb-16 print:p-0">
           {children}
         </main>
       </body>

@@ -1,0 +1,81 @@
+.ws-splash {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+}
+.ws-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  min-height: 0;
+  background: var(--color-paper);
+  transition:
+    opacity 0.45s,
+    visibility 0.45s;
+  /* never stuck: without script it still goes after 5 s */
+  animation: ws-splash-out 0.45s 5s forwards;
+}
+.ws-seen .ws-splash-overlay {
+  display: none;
+}
+.ws-loaded .ws-splash-overlay {
+  opacity: 0;
+  visibility: hidden;
+}
+@keyframes ws-splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.ws-splash-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ws-splash-globe {
+  position: relative;
+  width: 11rem;
+  aspect-ratio: 1;
+}
+.ws-splash-globe img {
+  width: 100%;
+  height: 100%;
+  animation: ws-bob 2.4s ease-in-out infinite;
+}
+/* the plane circles the globe */
+.ws-splash-orbit {
+  position: absolute;
+  inset: 4%;
+  animation: ws-orbit 2.4s linear infinite;
+}
+.ws-splash-orbit svg {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  filter: drop-shadow(0 3px 3px rgba(29, 43, 58, 0.35));
+}
+.ws-splash-word {
+  font-size: 1.9rem;
+  letter-spacing: 0.02em;
+}
+@keyframes ws-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ws-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-splash-globe img,
+  .ws-splash-orbit {
+    animation: none;
+  }
+}

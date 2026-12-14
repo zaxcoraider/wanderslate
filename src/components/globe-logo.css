@@ -1,10 +1,9 @@
-/* Landing-page globe (hero-globe.tsx). The markers are plain DOM elements placed by globe.gl. */
+/* The globe logo (globe-logo.tsx). The markers are plain DOM elements placed by globe.gl. */
 .hg-box {
   position: relative;
   width: 100%;
-  max-width: 35rem;
+  height: 100%;
   aspect-ratio: 1;
-  margin-inline: auto;
   min-width: 0;
 }
 .hg-poster {
@@ -45,9 +44,9 @@
 }
 .hg-card {
   position: absolute;
-  left: -80px;
-  bottom: 16px;
-  width: 160px;
+  left: -50px;
+  bottom: 10px;
+  width: 100px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -64,33 +63,36 @@
 }
 .hg-card img {
   display: block;
-  max-width: 150px;
-  max-height: 118px;
+  max-width: 84px;
+  max-height: 62px;
   filter: drop-shadow(0 6px 6px rgba(29, 43, 58, 0.4));
 }
 .hg-card span {
   margin-bottom: 4px;
   transform: rotate(-3deg);
   white-space: nowrap;
-  font: 700 12px var(--font-script, monospace);
+  font: 700 10px var(--font-script, monospace);
   background: #f5b700;
   color: #1d2b3a;
-  padding: 2px 8px;
+  padding: 1px 6px;
   border-radius: 3px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
 }
 .hg-plane {
-  width: 40px;
-  height: 40px;
+  width: 26px;
+  height: 26px;
   pointer-events: none;
 }
 .hg-plane svg {
   display: block;
+  width: 100%;
+  height: 100%;
   filter: drop-shadow(0 3px 3px rgba(29, 43, 58, 0.4));
 }
-@media (max-width: 640px) {
-  .hg-card img {
-    max-width: 110px;
-    max-height: 86px;
-  }
+.hg-pin {
+  width: 6px;
+  height: 6px;
+  left: -3px;
+  top: -3px;
+  border-width: 1.5px;
 }
