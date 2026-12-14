@@ -43,3 +43,8 @@ next-env.d.ts
 
 .secrets/
 /amplify.local.json
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/

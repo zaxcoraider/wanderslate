@@ -1,0 +1,42 @@
+import { expect, test } from "@playwright/test";
+import { watchPage } from "./guard";
+
+// Public pages: no sign-in, safe to run against production.
+
+test("home page shows the Kyoto cover and sends the security headers", async ({ page }) => {
+  const guard = watchPage(page);
+  const res = await page.goto("/");
+  const h = res!.headers();
+  expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(h["x-frame-options"]).toBe("DENY");
+  expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Your trip is a movie");
+  await expect(page.getByRole("link", { name: /Open the sample storybook/ })).toBeVisible();
+  await expect(page.getByText("On location, you get a card like this.")).toBeVisible();
+  guard.check();
+});
+
+test("the cover opens the demo storybook, with its art and map", async ({ page }) => {
+  const guard = watchPage(page);
+  await page.goto("/");
+  await page.getByRole("link", { name: /Open the sample storybook/ }).click();
+  await expect(page).toHaveURL(/\/demo$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The lantern key");
+  const map = await page.request.get("/demo/map.jpg");
+  expect(map.status()).toBe(200);
+  expect(map.headers()["content-type"]).toContain("image/jpeg");
+  guard.check();
+});
+
+test("sign-in page loads", async ({ page }) => {
+  const guard = watchPage(page);
+  await page.goto("/signin");
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(page.getByLabel("Password")).toBeVisible();
+  guard.check();
+});
+
+test("private API routes refuse a signed-out visitor", async ({ request }) => {
+  expect((await request.get("/api/places/search?q=Kyoto")).status()).toBe(401);
+  expect((await request.get("/api/share/not-a-real-token/map")).status()).toBe(404);
+});
