@@ -21,6 +21,7 @@
     "@aws-sdk/credential-providers": "^3.1189.0",
     "@aws-sdk/s3-request-presigner": "^3.1189.0",
     "ai": "^7.1.5",
+    "globe.gl": "^2.46.2",
     "jpeg-js": "^0.4.4",
     "next": "16.5.1",
     "pngjs": "^7.0.0",

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LogoMark } from "@/components/logo";
 import { announceAuthChange, backend } from "@/lib/backend";
 import { useSession } from "@/lib/use-session";
 
@@ -17,7 +18,8 @@ export function SiteHeader() {
 
   return (
     <header className="mx-auto flex w-full max-w-3xl print:hidden items-center justify-between gap-4 px-5 py-4">
-      <Link href="/" className="title shrink-0 text-lg tracking-wide no-underline sm:text-xl" aria-label="Wanderslate home">
+      <Link href="/" className="title flex shrink-0 items-center gap-2 text-lg tracking-wide no-underline sm:text-xl" aria-label="Wanderslate home">
+        <LogoMark className="size-7 sm:size-8" />
         Wanderslate
       </Link>
       <nav className="flex items-center gap-3 text-xs sm:gap-4 sm:text-sm">

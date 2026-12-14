@@ -73,7 +73,7 @@ function imageFrom(json: unknown): Uint8Array | null {
   return url ? new Uint8Array(Buffer.from(url.slice(url.indexOf(",") + 1), "base64")) : null;
 }
 
-async function generateImage(prompt: string, aspect: string, reference: Uint8Array | null): Promise<Uint8Array> {
+export async function generateImage(prompt: string, aspect: string, reference: Uint8Array | null): Promise<Uint8Array> {
   const key = process.env.DGRID_API_KEY;
   if (!key) throw new Error("DGRID_API_KEY is not set");
   const content = reference
@@ -101,7 +101,7 @@ async function generateImage(prompt: string, aspect: string, reference: Uint8Arr
 }
 
 // ── Nova check ───────────────────────────────────────────────────────────
-async function checkArt(jpeg: Uint8Array, kind: ArtKind, subject: string): Promise<{ pass: boolean; cost: number }> {
+export async function checkArt(jpeg: Uint8Array, kind: ArtKind, subject: string): Promise<{ pass: boolean; cost: number }> {
   try {
     const res = await generateText({
       model: storyModel,

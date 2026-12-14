@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookPageView } from "@/components/diary/book-pages";
 import "@/components/diary/diary.css";
+import { HeroGlobe } from "@/components/hero-globe";
 import { ShotCard } from "@/components/shot-card";
 import { demoBook } from "@/lib/demo-book";
 
@@ -40,13 +41,7 @@ export default function Home() {
             </Link>
           </div>
         </div>
-        <Link
-          href="/demo"
-          aria-label="Open the sample storybook: The lantern key, a mystery in Kyoto"
-          className="mx-auto block w-full max-w-[19rem] -rotate-2 shadow-[0_22px_40px_-20px_rgba(29,43,58,0.55)] transition-transform hover:-rotate-1 focus-visible:-rotate-1 motion-reduce:transition-none"
-        >
-          <BookPageView page={cover} style={book.style} mapSrc={null} locations={[]} art={book.art} sample />
-        </Link>
+        <HeroGlobe />
       </section>
 
       <section aria-labelledby="how" className="space-y-5">
@@ -76,6 +71,22 @@ export default function Home() {
             </p>
           </div>
           <ShotCard card={SAMPLE} className="rotate-1 shadow-[0_18px_30px_-18px_rgba(29,43,58,0.45)]" />
+        </div>
+        <div className="grid items-center gap-8 pt-4 sm:grid-cols-[1fr_1fr]">
+          <div className="space-y-3 sm:order-2">
+            <p className="title text-lg">At the end, you get a storybook like this.</p>
+            <p className="text-sm">
+              Your real photos, laid out as a picture book in your story&apos;s style, with the route you walked. Tap the cover
+              to flip through a finished one.
+            </p>
+          </div>
+          <Link
+            href="/demo"
+            aria-label="Open the sample storybook: The lantern key, a mystery in Kyoto"
+            className="mx-auto block w-full max-w-[19rem] -rotate-2 shadow-[0_22px_40px_-20px_rgba(29,43,58,0.55)] transition-transform hover:-rotate-1 focus-visible:-rotate-1 motion-reduce:transition-none"
+          >
+            <BookPageView page={cover} style={book.style} mapSrc={null} locations={[]} art={book.art} sample />
+          </Link>
         </div>
         <p className="text-sm text-slate">Your photos stay real. We never edit faces or bodies. Only the pages around them are designed.</p>
       </section>
