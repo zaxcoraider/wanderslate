@@ -25,6 +25,9 @@ test("the cover opens the demo storybook, with its art and map", async ({ page }
   const map = await page.request.get("/demo/map.jpg");
   expect(map.status()).toBe(200);
   expect(map.headers()["content-type"]).toContain("image/jpeg");
+  const art = await page.request.get("/demo/art/kiyomizudera.webp");
+  expect(art.status()).toBe(200);
+  expect(art.headers()["content-type"]).toContain("image/webp");
   guard.check();
 });
 

@@ -85,7 +85,7 @@ export function demoBook(): Book {
       caption: s.caption,
       dialogue: s.line,
       photo: null,
-      sticker: `${ART}/${s.file}.png`,
+      sticker: `${ART}/${s.file}.webp`,
       geo: [s.at[1], s.at[0]],
     });
   });
