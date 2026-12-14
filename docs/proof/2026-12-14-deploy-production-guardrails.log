@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # landing hero + guardrails, via aws-amplify skill, Mon Dec 14 12:47:29 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.5s
+
+DeploymentID gdzklbs5li created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/gdzklbs5li
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 9.1s (0 applied, 3 skipped)
+  ✓ Built in 14s
+  ✓ Deployed in 8.2s
+  ✓ Deployment succeeded! (33s)
+✓ Backend READY on branch production: no new migrations, 3 already applied; /health answers 200
+✓ https://wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
