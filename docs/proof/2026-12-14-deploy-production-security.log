@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # security headers + tests, via aws-amplify skill, Mon Dec 14 13:09:51 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.7s
+
+DeploymentID 6jpidozowl created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/6jpidozowl
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 6.9s (0 applied, 3 skipped)
+  ✓ Built in 22s
+  ✓ Deployed in 8.2s
+  ✓ Deployment succeeded! (39s)
+✓ Backend READY on branch production: no new migrations, 3 already applied; /health answers 200 after 3s
+✓ https://wanderslate.amplify.app answers 200 after 4s
+The change reaches all visitors in about 5 to 10 seconds.
