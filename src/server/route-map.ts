@@ -1,9 +1,28 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
 import { adminDb } from "./db";
 import { fail } from "./http";
 import type { MapShape } from "@/lib/map-fit";
 import { locationConfigured, staticRouteMap, type LngLat } from "./location";
+import { putObject, readObject, storageConfigured } from "./storage";
+
+/**
+ * Same stops + same shape = same picture, so each map is drawn once and kept in S3 (maps/).
+ * A shared link opened many times costs S3 reads, not new Amazon Location calls.
+ */
+export async function cachedMap(points: LngLat[], shape: MapShape): Promise<Uint8Array> {
+  if (!storageConfigured()) return new Uint8Array(await staticRouteMap(points, shape));
+  const key = `maps/${createHash("sha256").update(JSON.stringify({ v: 1, shape, points })).digest("hex").slice(0, 32)}.png`;
+  try {
+    return await readObject(key);
+  } catch {
+    // not drawn yet
+  }
+  const png = new Uint8Array(await staticRouteMap(points, shape));
+  await putObject(key, png, "image/png").catch((err) => console.error("map cache write failed", err));
+  return png;
+}
 
 /** PNG response of a diary's stops in walking order. Callers check access first (owner or share link). */
 export async function routeMapResponse(diaryId: string, cache: string, shape: MapShape = "strip"): Promise<Response> {
@@ -15,8 +34,8 @@ export async function routeMapResponse(diaryId: string, cache: string, shape: Ma
     .map((s) => [s.landmark_lng, s.landmark_lat] as LngLat);
   if (points.length === 0) return fail(404, "no_points", "This trip has no map locations.");
   try {
-    const png = await staticRouteMap(points, shape);
-    return new Response(png, { headers: { "content-type": "image/png", "cache-control": cache } });
+    const png = await cachedMap(points, shape);
+    return new Response(Buffer.from(png), { headers: { "content-type": "image/png", "cache-control": cache } });
   } catch (err) {
     console.error("map failed", err);
     return fail(502, "maps_error", "The map didn't load.");

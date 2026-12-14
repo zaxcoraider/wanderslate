@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { StoryStyle } from "@/lib/schemas";
 import { getServerUser } from "@/server/auth";
 import { adminDb } from "@/server/db";
+import { LOCATION_COST_PER_STORY } from "@/server/config";
 import { fail } from "@/server/http";
 import { checkLimit, recordUsage } from "@/server/limits";
 import { writeStory, type StoryEvent } from "@/server/story";
@@ -73,7 +74,7 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/diaries/[i
           .update({ title: result.title.slice(0, 120), cover_quote: result.logline.slice(0, 300), status: "shooting", updated_at: new Date().toISOString() })
           .eq("id", d.id)
           .eq("user_id", user.id);
-        if (result.source === "ai") await recordUsage(user.id, "story", result.costEstimate);
+        if (result.source === "ai") await recordUsage(user.id, "story", result.costEstimate + LOCATION_COST_PER_STORY);
         send({ type: "done" });
       } catch (err) {
         console.error("story route failed", err);

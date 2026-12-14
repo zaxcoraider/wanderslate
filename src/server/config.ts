@@ -12,6 +12,15 @@ export const DAILY_LIMITS = {
 
 export type UsageKind = keyof typeof DAILY_LIMITS;
 
+/**
+ * Hard stop for Bedrock + Amazon Location, all users together, per rolling 30 days (USD).
+ * Counted from usage_events.cost_estimate (story, note, assemble). Art has its own cap (ART_MONTHLY_CAP_USD).
+ * After the AWS credits end (Dec 31, 2026) this is what keeps a burst of sign-ups from running up the card.
+ */
+export const AI_MONTHLY_CAP_USD = 5;
+/** Rough Amazon Location cost of one new story (geocode + nearby search + route), added to its cost estimate. */
+export const LOCATION_COST_PER_STORY = 0.005;
+
 /** Model: BEDROCK_MODEL_ID comes from the Amplify bedrock integration (pinned with --arn). */
 export const AI_MODEL_ID = process.env.BEDROCK_MODEL_ID ?? process.env.AI_MODEL_ID ?? "global.amazon.nova-2-lite-v1:0";
 export const AI_REGION = process.env.BEDROCK_REGION ?? "ap-south-1";
