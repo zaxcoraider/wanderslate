@@ -42,8 +42,17 @@ function DiaryList() {
       )}
       {!error && diaries === null && <p className="text-slate">Loading your trips…</p>}
       {diaries?.length === 0 && (
-        <div className="rounded border-2 border-dashed border-board p-8 text-center">
-          <p>No trips yet. Start one for your next trip, or for a walk in your own city.</p>
+        <div className="space-y-4 rounded border-2 border-dashed border-board p-8 text-center">
+          <p className="title text-lg">Nothing in the can yet.</p>
+          <p>Start one for your next trip, or for a walk in your own city. A short walk with 4 scenes takes about an hour.</p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link href="/trips/new" className="btn-primary">
+              Start your first trip
+            </Link>
+            <Link href="/demo" className="underline underline-offset-4">
+              See a finished storybook
+            </Link>
+          </div>
         </div>
       )}
       {diaries && diaries.length > 0 && (

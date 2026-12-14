@@ -3,7 +3,7 @@ import "server-only";
 import { AI_MONTHLY_CAP_USD, DAILY_LIMITS, type UsageKind } from "./config";
 import { adminDb } from "./db";
 
-export type LimitCheck = { ok: true } | { ok: false; reason: "ai_paused" | "daily_limit"; message: string };
+export type LimitCheck = { ok: true } | { ok: false; reason: "ai_paused" | "monthly_cap" | "daily_limit"; message: string };
 
 /** Global off switch (app_settings.ai_enabled). Fails closed: if we can't read it, AI is off. */
 export async function aiEnabled(): Promise<boolean> {
@@ -31,7 +31,7 @@ export async function checkLimit(userId: string, kind: UsageKind): Promise<Limit
   }
   if ((await aiSpentThisMonth()) >= AI_MONTHLY_CAP_USD) {
     console.warn(`AI monthly cap reached ($${AI_MONTHLY_CAP_USD}); AI calls are paused`);
-    return { ok: false, reason: "ai_paused", message: PAUSED };
+    return { ok: false, reason: "monthly_cap", message: PAUSED };
   }
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const { count, error } = await adminDb()

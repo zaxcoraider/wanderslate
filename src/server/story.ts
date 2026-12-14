@@ -97,7 +97,7 @@ function templateStory(input: StoryInput, places: Place[], why: string): StoryRe
 export async function writeStory(
   input: StoryInput,
   emit: (e: StoryEvent) => void,
-  options: { canUseAi: boolean; candidates?: Place[] },
+  options: { canUseAi: boolean; candidates?: Place[]; readyMade?: boolean },
 ): Promise<StoryResult> {
   // 1. Real landmarks around the place (tests may pass a fixed list).
   let candidates: Place[] = options.candidates ?? [];
@@ -120,17 +120,20 @@ export async function writeStory(
     return emitAll(result, emit);
   }
 
-  // 2. Cached script for exactly these landmarks?
+  // 2. Cached script for exactly these landmarks? (Skipped when the user asked for a ready-made script.)
   const hash = cacheKey(input, candidates);
-  const cached = await readCache(hash).catch(() => null);
+  const cached = options.readyMade ? null : await readCache(hash).catch(() => null);
   if (cached) {
     return emitAll({ ...cached, source: "cache", costEstimate: 0 }, emit);
   }
 
-  if (!options.canUseAi) {
+  if (!options.canUseAi || options.readyMade) {
     const best = byLandmarkness(candidates).slice(0, input.count);
     const ordered = await walkingOrder(best).catch(() => ({ places: best }));
-    return emitAll(templateStory(input, ordered.places, "AI scripts are paused or you've reached today's limit, so here is a ready-made script with real places."), emit);
+    const why = options.readyMade
+      ? `A ready-made script across ${input.count} real places in ${input.placeName}, in walking order.`
+      : "AI scripts are paused or you've reached today's limit, so here is a ready-made script with real places.";
+    return emitAll(templateStory(input, ordered.places, why), emit);
   }
 
   let cost = 0;

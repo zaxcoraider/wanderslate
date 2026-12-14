@@ -108,23 +108,28 @@ function Shoot() {
     );
 
   const busy = phase.kind === "working";
+  // Before the first take, the shot card comes first: on a phone you arrive at the spot and need the pose
+  // and angle, not an empty frame. Once there is a take, the photo leads so you can compare it with the card.
+  const frame = (
+    <figure className="overflow-hidden rounded border-2 border-dashed border-board bg-white">
+      {take ? (
+        // eslint-disable-next-line @next/next/no-img-element -- short-lived signed S3 URL, not a static asset
+        <img src={take.url} alt={`${scene.scene_title} at ${scene.landmark_name}`} className="aspect-[4/5] w-full object-cover" />
+      ) : (
+        <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 p-6 text-center text-slate">
+          <StickFigure />
+          <p className="text-sm">Your shot goes here.</p>
+        </div>
+      )}
+    </figure>
+  );
   return (
-    <div className="space-y-5 pt-6">
-      <Link href={`/trips/${id}`} className="text-sm underline underline-offset-4">
+    <div className="flex flex-col gap-5 pt-6">
+      <Link href={`/trips/${id}`} className="self-start text-sm underline underline-offset-4">
         ← Storyboard
       </Link>
 
-      <figure className="overflow-hidden rounded border-2 border-dashed border-board bg-white">
-        {take ? (
-          // eslint-disable-next-line @next/next/no-img-element -- short-lived signed S3 URL, not a static asset
-          <img src={take.url} alt={`${scene.scene_title} at ${scene.landmark_name}`} className="aspect-[4/5] w-full object-cover" />
-        ) : (
-          <div className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 p-6 text-center text-slate">
-            <StickFigure />
-            <p className="text-sm">Your shot goes here.</p>
-          </div>
-        )}
-      </figure>
+      {take && frame}
 
       <ShotCard
         card={{
@@ -141,6 +146,8 @@ function Shoot() {
           note: note?.note,
         }}
       />
+
+      {!take && frame}
 
       <div aria-live="polite" className="min-h-6 space-y-2 text-sm">
         {phase.kind === "working" && <p className="text-slate">{phase.label}</p>}

@@ -8,7 +8,6 @@ import { RouteMap } from "@/components/route-map";
 import { ShotCard } from "@/components/shot-card";
 import { backend, friendlyError } from "@/lib/backend";
 import { STYLE_INFO } from "@/lib/schemas";
-import { templateScenes } from "@/lib/template-script";
 import { useTripArt } from "@/lib/use-trip-art";
 import type { DiaryRow, SceneRow } from "@/lib/types";
 
@@ -22,11 +21,10 @@ function Storyboard() {
   const [scenes, setScenes] = useState<SceneRow[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
-  const [writing, setWriting] = useState(false);
   const [version, setVersion] = useState(0); // bump to reload
   const [live, setLive] = useState<LiveScript | null>(null);
   const started = useRef(false);
-  const art = useTripArt(id, state === "ready" && scenes.length > 0 && !writing);
+  const art = useTripArt(id, state === "ready" && scenes.length > 0 && live === null);
 
   useEffect(() => {
     let alive = true;
@@ -51,13 +49,18 @@ function Storyboard() {
     };
   }, [id, version]);
 
-  async function writeScript() {
+  /** Streams a script from the server. readyMade = no AI: ready-made beats on real landmarks in walking order. */
+  async function writeScript(readyMade = false) {
     if (!diary || started.current) return;
     started.current = true;
     setError(null);
-    setLive({ status: "Calling the writers' room…", scenes: [], notices: [] });
+    setLive({ status: readyMade ? "Setting the scenes…" : "Calling the writers' room…", scenes: [], notices: [] });
     try {
-      const res = await fetch(`/api/diaries/${diary.id}/story`, { method: "POST" });
+      const res = await fetch(`/api/diaries/${diary.id}/story`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ readyMade }),
+      });
       if (!res.ok || !res.body) {
         const json = await res.json().catch(() => null);
         throw new Error(json?.message ?? "The script didn't start. Try again.");
@@ -88,18 +91,6 @@ function Storyboard() {
       started.current = false;
       setVersion((v) => v + 1);
     }
-  }
-
-  async function useReadyMadeScript() {
-    if (!diary) return;
-    setWriting(true);
-    setError(null);
-    const rows = templateScenes(diary.style, diary.scene_count).map((s) => ({ ...s, diary_id: diary.id }));
-    const ins = await backend().from("scenes").insert(rows);
-    if (!ins.error) await backend().from("diaries").update({ status: "shooting", updated_at: new Date().toISOString() }).eq("id", diary.id);
-    setWriting(false);
-    if (ins.error) return setError(friendlyError(ins.error));
-    setVersion((v) => v + 1);
   }
 
   if (state === "loading") return <p className="pt-10 text-slate">Loading the storyboard…</p>;
@@ -145,11 +136,11 @@ function Storyboard() {
             </p>
           )}
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="btn-primary" onClick={writeScript} disabled={writing}>
+            <button type="button" className="btn-primary" onClick={() => writeScript()} disabled={live !== null}>
               Write the script
             </button>
-            <button type="button" className="btn-secondary" onClick={useReadyMadeScript} disabled={writing}>
-              {writing ? "Setting the scenes…" : "Use a ready-made script"}
+            <button type="button" className="btn-secondary" onClick={() => writeScript(true)} disabled={live !== null}>
+              Use a ready-made script
             </button>
           </div>
         </section>

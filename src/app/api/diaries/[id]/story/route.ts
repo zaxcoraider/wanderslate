@@ -20,8 +20,12 @@ type DiaryForStory = {
 };
 
 // POST /api/diaries/:id/story → streams NDJSON events while the script is written, then saves it.
+// Body {"readyMade": true} skips the AI (ready-made beats on real landmarks).
 // Signed in → owns the diary → no script yet → within limits (else ready-made script).
-export async function POST(_request: Request, ctx: RouteContext<"/api/diaries/[id]/story">) {
+// Amazon Location is used while within limits or when only the manual switch is off; after the shared
+// monthly cap or the user's daily limit, the script uses numbered spots so nothing paid is called.
+export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id]/story">) {
+  const readyMade = ((await request.json().catch(() => null)) as { readyMade?: unknown } | null)?.readyMade === true;
   const user = await getServerUser();
   if (!user) return fail(401, "signed_out", "Sign in to write a script.");
   const id = z.uuid().safeParse((await ctx.params).id);
@@ -53,14 +57,15 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/diaries/[i
           // The browser went away; keep going so the script is still saved.
         }
       };
-      if (!limit.ok) send({ type: "notice", message: limit.message });
+      if (!limit.ok && !readyMade) send({ type: "notice", message: limit.message });
 
       try {
-        const center = d.place_lat != null && d.place_lng != null ? ([d.place_lng, d.place_lat] as [number, number]) : null;
+        const mapsAllowed = limit.ok || limit.reason === "ai_paused";
+        const center = mapsAllowed && d.place_lat != null && d.place_lng != null ? ([d.place_lng, d.place_lat] as [number, number]) : null;
         const result = await writeStory(
           { style: d.style, count: d.scene_count, placeName: d.place_name, center },
           send,
-          { canUseAi: limit.ok },
+          { canUseAi: limit.ok, readyMade },
         );
 
         const rows = result.scenes.map((s) => ({ ...s, diary_id: d.id, user_id: user.id }));
@@ -74,7 +79,10 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/diaries/[i
           .update({ title: result.title.slice(0, 120), cover_quote: result.logline.slice(0, 300), status: "shooting", updated_at: new Date().toISOString() })
           .eq("id", d.id)
           .eq("user_id", user.id);
-        if (result.source === "ai") await recordUsage(user.id, "story", result.costEstimate + LOCATION_COST_PER_STORY);
+        // Count every script that called paid services: AI tokens and/or the landmark search.
+        if (result.source === "ai" || center) {
+          await recordUsage(user.id, "story", (result.source === "ai" ? result.costEstimate : 0) + (center ? LOCATION_COST_PER_STORY : 0));
+        }
         send({ type: "done" });
       } catch (err) {
         console.error("story route failed", err);

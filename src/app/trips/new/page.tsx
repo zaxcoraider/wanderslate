@@ -59,7 +59,7 @@ function NewDiaryForm() {
           {STORY_STYLES.map((s) => (
             <label
               key={s}
-              className={`block cursor-pointer rounded border-2 p-4 ${style === s ? "border-ink bg-white shadow-md" : "border-board/70"}`}
+              className={`block cursor-pointer rounded border-2 p-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink ${style === s ? "border-ink bg-white shadow-md" : "border-board/70"}`}
             >
               <input type="radio" name="style" value={s} checked={style === s} onChange={() => setStyle(s)} className="sr-only" />
               <span className="title block text-lg">{STYLE_INFO[s].name}</span>
