@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "e2e": "playwright test",
-    "e2e:cleanup": "node --env-file=.env.local scripts/e2e-cleanup.mjs"
+    "e2e:cleanup": "node --env-file=.env.local scripts/e2e-cleanup.mjs",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@ai-sdk/amazon-bedrock": "^5.0.161",
@@ -38,6 +39,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }
