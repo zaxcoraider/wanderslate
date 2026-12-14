@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # Phase 5 polish, via aws-amplify skill, Mon Dec 14 13:21:57 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.4s
+
+DeploymentID vgv5s751ze created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/vgv5s751ze
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 6.8s (0 applied, 3 skipped)
+  ✓ Built in 19s
+  ✓ Deployed in 8.1s
+  ✓ Deployment succeeded! (36s)
+✓ Backend READY on branch production: no new migrations, 3 already applied; /health answers 200
+✓ https://wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
