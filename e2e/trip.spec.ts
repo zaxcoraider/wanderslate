@@ -4,10 +4,13 @@ import { watchPage } from "./guard";
 
 // The whole maker flow in a real browser: sign up → new trip → ready-made script → upload a photo.
 // It exercises the CSP for the Amplify backend (sign-in, inserts) and S3 (presigned upload + view).
-// LOCAL STACK ONLY: it creates a user. No AI calls (ready-made script, no director's note).
-// Clean up afterwards: npm run e2e:cleanup
-const local = /localhost|127\.0\.0\.1/.test(process.env.E2E_BASE_URL ?? "http://localhost:3000");
-test.skip(!local, "creates a user: local stack only");
+// It creates a user, so it runs on the local stack, or on preview with E2E_ALLOW_SIGNUP=1. Never on production.
+// No AI calls (ready-made script, no director's note).
+// Clean up afterwards: npm run e2e:cleanup  (preview: npm run e2e:cleanup -- --env preview)
+const base = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+const local = /localhost|127\.0\.0\.1/.test(base);
+const allowed = local || (process.env.E2E_ALLOW_SIGNUP === "1" && /^https:\/\/preview-/.test(base));
+test.skip(!allowed, "creates a user: local stack, or preview with E2E_ALLOW_SIGNUP=1");
 
 test("sign up, start a Kyoto trip, upload the first photo", async ({ page }, info) => {
   test.setTimeout(120_000);
