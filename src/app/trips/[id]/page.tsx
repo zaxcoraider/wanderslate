@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { directionsUrl } from "@/lib/maps";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { DeleteTrip } from "@/components/delete-trip";
 import { RequireAuth } from "@/components/require-auth";
 import { RouteMap } from "@/components/route-map";
 import { ShotCard } from "@/components/shot-card";
@@ -168,13 +170,27 @@ function Storyboard() {
                     dialogue: s.dialogue,
                   }}
                 />
-                <div className="mt-2 flex items-center justify-between">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <span className={`text-xs ${s.status === "approved" ? "font-bold text-ink" : "text-slate"}`}>
                     {s.status === "todo" ? "Not shot yet" : s.status === "shot" ? "Shot, not kept yet" : "✓ In the can"}
                   </span>
+                  <span className="flex items-center gap-2">
+                    {s.landmark_lat != null && s.landmark_lng != null && (
+                      <a
+                        href={directionsUrl(s.landmark_lat, s.landmark_lng)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-secondary min-h-10 px-3 text-sm"
+                        aria-label={`Walking directions to ${s.landmark_name} (opens maps)`}
+                      >
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.5 0-4.5 2-4.5 4.4C3.5 9.3 8 14.5 8 14.5s4.5-5.2 4.5-8.6c0-2.4-2-4.4-4.5-4.4Z" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="8" cy="6" r="1.6" fill="currentColor" /></svg>
+                        Directions
+                      </a>
+                    )}
                   <Link href={`/trips/${diary.id}/shoot/${s.id}`} className={`${s.status === "todo" ? "btn-primary" : "btn-secondary"} text-sm`}>
                     {s.status === "todo" ? "Shoot this scene" : s.status === "shot" ? "Review the take" : "Retake"}
                   </Link>
+                  </span>
                 </div>
               </li>
             ))}
@@ -184,6 +200,7 @@ function Storyboard() {
           </Link>
         </>
       )}
+      {live === null && <DeleteTrip id={diary.id} title={diary.title} />}
     </div>
   );
 }

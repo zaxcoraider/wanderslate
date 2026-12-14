@@ -27,7 +27,7 @@ type DiaryForStory = {
 export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id]/story">) {
   const readyMade = ((await request.json().catch(() => null)) as { readyMade?: unknown } | null)?.readyMade === true;
   const user = await getServerUser();
-  if (!user) return fail(401, "signed_out", "Sign in to write a script.");
+  if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
   const id = z.uuid().safeParse((await ctx.params).id);
   if (!id.success) return fail(400, "bad_request", "That trip link isn't right.");
 

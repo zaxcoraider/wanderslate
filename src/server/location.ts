@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 import { fitMap, MAP_SIZES, zoomFor2x, type MapShape } from "@/lib/map-fit";
-import { CANDIDATE_LIMIT, CANDIDATE_RADIUS_M, LANDMARK_CATEGORIES, LOCATION_REGION, LOCATION_TIMEOUT_MS } from "./config";
+import { CANDIDATE_LIMIT, CANDIDATE_RADIUS_M, LOCATION_REGION, LOCATION_TIMEOUT_MS } from "./config";
 
 // Amazon Location Service (Places v2 + Routes v2) through its REST API with a restricted
 // API key (LOCATION_API_KEY, an Amplify secret). The key can only geocode, search nearby,
@@ -81,35 +81,111 @@ const nearbySchema = z.object({
     .default([]),
 });
 
-/** Real landmark candidates around a point. The AI may only choose from these. */
+/**
+ * Real landmark candidates around a point, best first. The AI may only choose from these.
+ * One mixed search returns the 20 closest matches, which in old cities are mostly tour companies and
+ * small plaques. So each kind of place is searched on its own, businesses are dropped, and the rest
+ * are ranked: well-known kinds (castles, monuments, temples, museums) up, markers and "former site of" down.
+ */
 export async function nearbyLandmarks(center: LngLat): Promise<Place[]> {
-  const data = await call(
-    "places",
-    "search-nearby",
-    {
-      QueryPosition: center,
-      QueryRadius: CANDIDATE_RADIUS_M,
-      MaxResults: CANDIDATE_LIMIT,
-      Language: "en",
-      Filter: { IncludeCategories: LANDMARK_CATEGORIES },
-    },
-    nearbySchema,
+  const results = await Promise.allSettled(
+    LANDMARK_SEARCHES.map((cat) =>
+      call(
+        "places",
+        "search-nearby",
+        { QueryPosition: center, QueryRadius: CANDIDATE_RADIUS_M, MaxResults: 20, Language: "en", Filter: { IncludeCategories: [cat] } },
+        nearbySchema,
+      ),
+    ),
   );
-  // Drop duplicates by name (the same monument often appears twice).
-  const seen = new Set<string>();
-  return data.ResultItems.filter((r) => {
-    const k = r.Title.toLowerCase();
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  }).map((r) => ({
-    id: r.PlaceId,
-    name: r.Title,
-    address: r.Address?.Label ?? r.Title,
-    position: r.Position,
-    distance: r.Distance,
-    category: r.Categories?.[0]?.Id,
-  }));
+  if (results.every((r) => r.status === "rejected")) throw (results[0] as PromiseRejectedResult).reason;
+
+  const byName = new Map<string, Place & { score: number }>();
+  for (const r of results) {
+    if (r.status !== "fulfilled") continue;
+    for (const item of r.value.ResultItems) {
+      const cats = (item.Categories ?? []).map((c) => c.Id);
+      if (isBusiness(item.Title, cats)) continue;
+      const key = item.Title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      const seen = byName.get(key);
+      if (seen) {
+        seen.score += 0.5; // found under several kinds: a stronger landmark
+        continue;
+      }
+      byName.set(key, {
+        id: item.PlaceId,
+        name: item.Title,
+        address: item.Address?.Label ?? item.Title,
+        position: item.Position,
+        distance: item.Distance,
+        category: cats[0],
+        score: landmarkScore(item.Title, cats, item.Distance),
+      });
+    }
+  }
+  return withVariety([...byName.values()]).slice(0, CANDIDATE_LIMIT);
+}
+
+/** Best first, but each further place of the same kind (the third temple, the fourth mandir) ranks lower. */
+function withVariety(scored: (Place & { score: number })[]): Place[] {
+  const left = [...scored];
+  const kinds = new Map<string, number>();
+  const kindOf = (name: string) => name.match(FAMOUS_KIND)?.[1]?.toLowerCase() ?? "";
+  const out: Place[] = [];
+  while (left.length) {
+    let best = 0;
+    let bestScore = -Infinity;
+    left.forEach((p, i) => {
+      const k = kindOf(p.name);
+      const s = p.score - (k ? Math.max(0, (kinds.get(k) ?? 0) - 1) * 1.5 : 0);
+      if (s > bestScore) [best, bestScore] = [i, s];
+    });
+    const [pick] = left.splice(best, 1);
+    const k = kindOf(pick!.name);
+    if (k) kinds.set(k, (kinds.get(k) ?? 0) + 1);
+    out.push({ id: pick!.id, name: pick!.name, address: pick!.address, position: pick!.position, distance: pick!.distance, category: pick!.category });
+  }
+  return out;
+}
+
+/** Searched one by one, so no kind crowds out the others. */
+const LANDMARK_SEARCHES = ["historical_monument", "castle", "religious_place", "temple", "museum", "tourist_attraction"] as const;
+
+const CATEGORY_WEIGHT: Record<string, number> = {
+  castle: 4,
+  historical_monument: 3,
+  history_museum: 2.5,
+  art_museum: 2.5,
+  museum: 2,
+  religious_place: 2,
+  temple: 2,
+  tourist_attraction: 2,
+  "landmark-attraction": 1,
+  "park-recreation_area": 1,
+};
+const BUSINESS_CATEGORIES = new Set([
+  "travel_agent-ticketing", "training_and_development", "consumer_services", "hotel", "guest_house", "restaurant",
+  "coffee_shop", "coffee-tea", "bar_or_pub", "rental_car_agency", "bookstore", "gift,_antique_and_art", "leisure",
+  "government_or_community_facility", "sports_complex-stadium",
+]);
+const BUSINESS_NAME = /\b(tours?|travel|trip|guides?|guided|guia|sailing|rafting|cruises?|agency|private|edu|ministr(y|ies)|committee|fellowship|assembly|meeting room|int[eé]rim|recrutement|library|pillar|decorator|rental|shop|store|hotel|caf[eé]|caff[eè]|restaurant|bar|rage room|playground|retreat|experience|chamber|satsang|médium|medium|france|services?)\b/i;
+const MARKER_NAME = /\b(former|site of|remains|ruins?|place of origin|explanation board|marker|plaque|birthplace|imperial visit|monument to|tomb of|grave)\b/i;
+const FAMOUS_KIND = /\b(castle|palace|fort|temple|shrine|pagoda|cathedral|basilica|church|mosque|synagogue|gate|gateway|tower|bridge|terminus|museum|fountain|garden|park|market|square|piazza|place|plaza|monastery|abbey|memorial|mahal|mandir|masjid)\b/i;
+
+function isBusiness(name: string, cats: string[]) {
+  if (BUSINESS_NAME.test(name)) return true;
+  // A business that also calls itself an attraction (tour firms, shops): every category is a business one.
+  const strong = cats.filter((c) => !BUSINESS_CATEGORIES.has(c) && c !== "landmark-attraction");
+  return cats.length > 0 && strong.length === 0 && cats.some((c) => BUSINESS_CATEGORIES.has(c));
+}
+
+function landmarkScore(name: string, cats: string[], distanceM = 0) {
+  let score = Math.max(0, ...cats.map((c) => CATEGORY_WEIGHT[c] ?? 0));
+  score += cats.filter((c) => CATEGORY_WEIGHT[c]).length * 0.4;
+  if (FAMOUS_KIND.test(name)) score += 1.5;
+  if (MARKER_NAME.test(name)) score -= 3;
+  if (!/[a-z]/i.test(name)) score -= 1; // no English name: harder for a visitor to find
+  return score - distanceM / 2000; // nearer is a little better: it's a walk
 }
 
 const optimizeSchema = z.object({

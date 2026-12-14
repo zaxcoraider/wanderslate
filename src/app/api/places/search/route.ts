@@ -10,7 +10,7 @@ const query = z.string().trim().min(2).max(120);
 // GET /api/places/search?q=… → up to 5 real places (signed-in users only, to protect the map quota).
 export async function GET(request: Request) {
   const user = await getServerUser();
-  if (!user) return fail(401, "signed_out", "Sign in to search places.");
+  if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
   const q = query.safeParse(new URL(request.url).searchParams.get("q"));
   if (!q.success) return ok({ places: [] });
   if (!locationConfigured()) return fail(503, "maps_off", "Place search isn't switched on yet. Type the place name and continue.");

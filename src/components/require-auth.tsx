@@ -1,21 +1,28 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ensureGuest } from "@/lib/guest";
 import { useSession, type SessionUser } from "@/lib/use-session";
 
-/** Shows children only to a signed-in user; sends everyone else to sign in and back. */
+/** Shows children with this browser's user. There is no sign-up: a visitor gets a guest pass on the spot. */
 export function RequireAuth({ children }: { children: (user: SessionUser) => ReactNode }) {
   const session = useSession();
-  const router = useRouter();
-  const path = usePathname();
+  const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
-    if (session.status === "signed-out") router.replace(`/signin?next=${encodeURIComponent(path)}`);
-  }, [session.status, router, path]);
+    if (session.status !== "signed-out") return;
+    ensureGuest().catch((e: unknown) => setProblem(e instanceof Error ? e.message : "Something went wrong. Try again."));
+  }, [session.status]);
 
+  if (problem) {
+    return (
+      <p role="alert" className="mx-auto w-full max-w-3xl pt-4 text-take">
+        {problem}
+      </p>
+    );
+  }
   if (session.status !== "signed-in") {
-    return <p className="mx-auto w-full max-w-3xl pt-4 text-slate">Checking sign-in…</p>;
+    return <p className="mx-auto w-full max-w-3xl pt-4 text-slate">Getting your trips ready…</p>;
   }
   return <>{children(session.user)}</>;
 }

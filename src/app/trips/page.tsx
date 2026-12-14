@@ -70,6 +70,10 @@ function DiaryList() {
           ))}
         </ul>
       )}
+      <p className="border-t border-ink/10 pt-4 text-xs text-slate">
+        Your trips are saved in this browser, no account needed. If you clear your browsing data or switch phones, you&apos;ll lose
+        access to them, so make a share link from a finished storybook to keep a copy.
+      </p>
     </div>
   );
 }

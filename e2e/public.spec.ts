@@ -31,12 +31,10 @@ test("the cover opens the demo storybook, with its art and map", async ({ page }
   guard.check();
 });
 
-test("sign-in page loads", async ({ page }) => {
-  const guard = watchPage(page);
-  await page.goto("/signin");
-  await expect(page.getByLabel("Email")).toBeVisible();
-  await expect(page.getByLabel("Password")).toBeVisible();
-  guard.check();
+test("old sign-in links forward to My trips (there is no sign-up)", async ({ request }) => {
+  const res = await request.get("/signin", { maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(res.headers()["location"]).toMatch(/\/trips$/);
 });
 
 test("private API routes refuse a signed-out visitor", async ({ request }) => {

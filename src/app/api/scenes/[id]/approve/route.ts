@@ -11,7 +11,7 @@ const bodySchema = z.object({ photo_id: z.uuid() });
 // The user always decides (rules.md 2.5), whatever the director said.
 export async function POST(request: Request, ctx: RouteContext<"/api/scenes/[id]/approve">) {
   const user = await getServerUser();
-  if (!user) return fail(401, "signed_out", "Sign in to keep a take.");
+  if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
   const id = z.uuid().safeParse((await ctx.params).id);
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!id.success || !body.success) return fail(400, "bad_request", "That take link isn't right.");

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 // GET /api/photos?scene_id=… → a short-lived view link, take count and director's note for the latest take of the user's own scene.
 export async function GET(request: Request) {
   const user = await getServerUser();
-  if (!user) return fail(401, "signed_out", "Sign in to see your photos.");
+  if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
   const sceneId = z.uuid().safeParse(new URL(request.url).searchParams.get("scene_id"));
   if (!sceneId.success) return fail(400, "bad_request", "That scene link isn't right.");
   if (!storageConfigured()) return ok({ photo: null });

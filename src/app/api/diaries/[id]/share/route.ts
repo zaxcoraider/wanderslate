@@ -12,7 +12,7 @@ const bodySchema = z.object({ public: z.boolean() });
 // Diaries are private by default; turning sharing off kills the old link for good (rules.md 2.6).
 export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id]/share">) {
   const user = await getServerUser();
-  if (!user) return fail(401, "signed_out", "Sign in to share your storybook.");
+  if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
   const id = z.uuid().safeParse((await ctx.params).id);
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!id.success || !body.success) return fail(400, "bad_request", "That request isn't right.");

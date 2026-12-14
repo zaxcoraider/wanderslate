@@ -18,7 +18,7 @@ const confirmSchema = z.object({
 // After the browser uploads: check the object is ours, is a small JPEG with no EXIF, then record it.
 export async function POST(request: Request) {
   const user = await getServerUser();
-  if (!user) return fail(401, "signed_out", "Sign in to upload photos.");
+  if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
   if (!storageConfigured()) return fail(503, "storage_off", "Photo uploads aren't switched on yet. Try again later.");
 
   const parsed = confirmSchema.safeParse(await request.json().catch(() => null));

@@ -16,7 +16,7 @@ export const maxDuration = 30;
 // Signed in → owns the photo → note already saved? return it → within limits → vision check → save.
 export async function POST(_request: Request, ctx: RouteContext<"/api/photos/[id]/note">) {
   const user = await getServerUser();
-  if (!user) return fail(401, "signed_out", "Sign in to get a director's note.");
+  if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
   const id = z.uuid().safeParse((await ctx.params).id);
   if (!id.success) return fail(400, "bad_request", "That photo link isn't right.");
   if (!storageConfigured()) return fail(503, "storage_off", "Photos aren't switched on yet. Try again later.");

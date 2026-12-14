@@ -9,7 +9,7 @@ export const maxDuration = 60;
 
 async function access(ctx: RouteContext<"/api/diaries/[id]/art">) {
   const user = await getServerUser();
-  if (!user) return { error: fail(401, "signed_out", "Sign in to make your storybook art.") };
+  if (!user) return { error: fail(401, "signed_out", "Your session ended. Reload the page to carry on.") };
   const id = z.uuid().safeParse((await ctx.params).id);
   if (!id.success) return { error: fail(400, "bad_request", "That trip link isn't right.") };
   if (!storageConfigured()) return { error: fail(503, "storage_off", "Storage isn't switched on yet. Try again later.") };

@@ -1,15 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MiniGlobe } from "@/components/mini-globe";
-import { announceAuthChange, backend } from "@/lib/backend";
-import { useSession } from "@/lib/use-session";
 
 export function SiteHeader() {
-  const session = useSession();
-  const router = useRouter();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
@@ -27,17 +23,9 @@ export function SiteHeader() {
     };
   }, [open]);
 
-  async function signOut() {
-    setOpen(false);
-    await backend().auth.signOut();
-    announceAuthChange();
-    router.push("/");
-  }
-
-  const signedIn = session.status === "signed-in";
-  const links: { href: string; label: string }[] = [
+  const links = [
     { href: "/demo", label: "Demo" },
-    ...(signedIn ? [{ href: "/trips", label: "My trips" }] : []),
+    { href: "/trips", label: "My trips" },
   ];
   const here = (href: string) => (path === href || path.startsWith(href + "/") ? "page" : undefined);
 
@@ -58,20 +46,6 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
-            {session.status === "signed-out" && (
-              <li>
-                <Link href="/signin" aria-current={here("/signin")} className="nav-link">
-                  Sign in
-                </Link>
-              </li>
-            )}
-            {signedIn && (
-              <li>
-                <button type="button" onClick={signOut} className="nav-link">
-                  Sign out
-                </button>
-              </li>
-            )}
           </ul>
           <Link href="/trips/new" className="btn-primary hidden min-h-10 whitespace-nowrap px-4 text-sm sm:inline-flex">
             Start a trip
@@ -111,17 +85,6 @@ export function SiteHeader() {
                     </Link>
                   </li>
                 ))}
-                <li className="mt-1 border-t border-ink/10 pt-1">
-                  {signedIn ? (
-                    <button type="button" onClick={signOut} className="menu-item w-full text-left">
-                      Sign out
-                    </button>
-                  ) : (
-                    <Link href="/signin" className="menu-item" onClick={() => setOpen(false)}>
-                      Sign in
-                    </Link>
-                  )}
-                </li>
               </ul>
             )}
           </div>

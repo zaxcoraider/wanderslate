@@ -19,7 +19,7 @@ const MESSAGES: Record<string, [number, string]> = {
 // Signed in → owns the diary → AI captions within limits (else ready-made captions).
 export async function POST(_request: Request, ctx: RouteContext<"/api/diaries/[id]/assemble">) {
   const user = await getServerUser();
-  if (!user) return fail(401, "signed_out", "Sign in to make your storybook.");
+  if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
   const id = z.uuid().safeParse((await ctx.params).id);
   if (!id.success) return fail(400, "bad_request", "That trip link isn't right.");
   if (!storageConfigured()) return fail(503, "storage_off", "Photos aren't switched on yet. Try again later.");

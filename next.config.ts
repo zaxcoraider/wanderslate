@@ -49,6 +49,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/diaries", destination: "/trips", permanent: true },
       { source: "/diaries/:path*", destination: "/trips/:path*", permanent: true },
+      // Sign-in was removed (guest passes); old links land on My trips.
+      { source: "/signin", destination: "/trips", permanent: false },
     ];
   },
   turbopack: {

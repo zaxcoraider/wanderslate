@@ -32,11 +32,6 @@ export function SiteFooter() {
                 My trips
               </Link>
             </li>
-            <li>
-              <Link href="/signin" className="footer-link">
-                Sign in
-              </Link>
-            </li>
           </ul>
         </nav>
       </div>

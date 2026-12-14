@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 // GET /api/diaries/:id/book → the owner's assembled storybook (null if not assembled yet) + share state.
 export async function GET(_request: Request, ctx: RouteContext<"/api/diaries/[id]/book">) {
   const user = await getServerUser();
-  if (!user) return fail(401, "signed_out", "Sign in to see your storybook.");
+  if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
   const id = z.uuid().safeParse((await ctx.params).id);
   if (!id.success) return fail(400, "bad_request", "That trip link isn't right.");
 

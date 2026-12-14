@@ -19,7 +19,7 @@ export type UsageKind = keyof typeof DAILY_LIMITS;
  */
 export const AI_MONTHLY_CAP_USD = 5;
 /** Rough Amazon Location cost of one new story (geocode + nearby search + route), added to its cost estimate. */
-export const LOCATION_COST_PER_STORY = 0.005;
+export const LOCATION_COST_PER_STORY = 0.01; // 6 place searches + route + map
 
 /** Model: BEDROCK_MODEL_ID comes from the Amplify bedrock integration (pinned with --arn). */
 export const AI_MODEL_ID = process.env.BEDROCK_MODEL_ID ?? process.env.AI_MODEL_ID ?? "global.amazon.nova-2-lite-v1:0";
@@ -41,15 +41,6 @@ export const LOCATION_TIMEOUT_MS = 6_000;
 /** How many nearby places the AI chooses from, and how far to look (metres). */
 export const CANDIDATE_LIMIT = 20;
 export const CANDIDATE_RADIUS_M = 3_000;
-export const LANDMARK_CATEGORIES = [
-  "tourist_attraction",
-  "landmark-attraction",
-  "historical_monument",
-  "museum",
-  "art_museum",
-  "history_museum",
-  "park-recreation_area",
-] as const;
 
 /** Director's notes: bump to re-check photos when the rubric changes. */
 export const NOTE_PROMPT_VERSION = "note-v2";
@@ -69,3 +60,7 @@ export const ART_TIMEOUT_MS = 48_000;
 export const ART_MAX_ATTEMPTS = 2;
 /** Hard stop for all users together, per rolling 30 days (USD, from dgrid's billed cost). */
 export const ART_MONTHLY_CAP_USD = 15;
+
+/** Guest passes (no sign-up): hidden accounts made by /api/guest. Caps stop anyone minting guests to drain the AI budget. */
+export const GUEST_PASSES_PER_IP_PER_DAY = 5;
+export const GUEST_PASSES_PER_DAY_TOTAL = 500;

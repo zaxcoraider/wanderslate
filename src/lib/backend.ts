@@ -19,7 +19,7 @@ export function backend() {
   return client;
 }
 
-// A tiny "auth changed" signal so the header updates after sign-in or sign-out.
+// A tiny "auth changed" signal so pages update once the guest pass has signed in.
 const AUTH_EVENT = "wanderslate:auth";
 export function announceAuthChange() {
   window.dispatchEvent(new Event(AUTH_EVENT));
@@ -32,15 +32,6 @@ export function onAuthChange(handler: () => void) {
 /** Turns a backend error code into a sentence a person can act on. */
 export function friendlyError(error: { code?: string; message?: string } | null | undefined): string {
   switch (error?.code) {
-    case "INVALID_EMAIL_OR_PASSWORD":
-      return "That email and password don't match. Check them and try again.";
-    case "USER_ALREADY_EXISTS":
-    case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
-      return "There's already an account with that email. Sign in instead.";
-    case "PASSWORD_TOO_SHORT":
-      return "Use a password with at least 8 characters.";
-    case "INVALID_EMAIL":
-      return "That doesn't look like an email address.";
     case "WRITE_CONFLICT":
       return "That change wasn't allowed. Refresh the page and try again.";
     default:
