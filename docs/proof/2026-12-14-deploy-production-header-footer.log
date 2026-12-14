@@ -1,0 +1,16 @@
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.7s
+
+DeploymentID ofqx2n7w0p created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/ofqx2n7w0p
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 22s (0 applied, 3 skipped)
+  ✓ Built in 15s
+  ✓ Deployed in 7.7s
+  ✓ Deployment succeeded! (48s)
+✓ Backend READY on branch production: no new migrations, 3 already applied; /health answers 200 after 3s
+✓ https://wanderslate.amplify.app answers 200 after 3s
+The change reaches all visitors in about 5 to 10 seconds.
