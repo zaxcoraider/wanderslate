@@ -97,3 +97,23 @@ body {
 @utility footer-link {
   @apply inline-flex min-h-9 items-center text-paper/85 no-underline hover:text-paper hover:underline;
 }
+
+/* Home: the globe logo as the hero's background. Large, slightly faded, never in the way of a tap. */
+.hero-globe {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.6;
+  width: min(100%, 23rem);
+  left: 50%;
+  top: -0.5rem;
+  translate: -50% 0;
+}
+@media (min-width: 40rem) {
+  .hero-globe {
+    width: min(60%, 36rem);
+    left: 30%;
+    top: 50%;
+    translate: -50% -50%;
+  }
+}

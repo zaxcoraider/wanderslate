@@ -21,13 +21,11 @@ export default function Home() {
   const cover = book.pages[0]!;
   return (
     <div className="space-y-16">
-      <div className="flex flex-col items-center gap-1 pt-8">
-        <div className="size-44 sm:size-52">
+      <section className="relative isolate grid items-center gap-10 pt-4 sm:grid-cols-[1fr_1fr] sm:pt-10">
+        {/* The globe logo, large and a little faded, behind the hero. Decoration only: the text and buttons sit on top. */}
+        <div className="hero-globe" aria-hidden>
           <GlobeLogo />
         </div>
-        <p className="title text-3xl tracking-wide sm:text-4xl">Wanderslate</p>
-      </div>
-      <section className="grid items-center gap-10 sm:grid-cols-[1fr_1fr]">
         <div className="space-y-5">
           <h1 className="title text-3xl sm:text-[3.8rem]">
             Your trip is a movie.

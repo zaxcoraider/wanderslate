@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env preview  # globe as hero background, via aws-amplify skill, Tue Dec 15 11:52:02 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 1.0s
+
+DeploymentID gf30i53fml created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/gf30i53fml
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 6.8s (0 applied, 4 skipped)
+  ✓ Built in 13s
+  ✓ Deployed in 7.8s
+  ✓ Deployment succeeded! (30s)
+✓ Backend READY on branch source-upload: no new migrations, 4 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
