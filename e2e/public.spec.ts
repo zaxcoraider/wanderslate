@@ -11,15 +11,17 @@ test("home page shows the Kyoto cover and sends the security headers", async ({ 
   expect(h["x-frame-options"]).toBe("DENY");
   expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Your trip is a movie");
-  await expect(page.getByRole("link", { name: /Open the sample storybook/ })).toBeVisible();
-  await expect(page.getByText("On location, you get a card like this.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the whole storybook" })).toBeVisible();
+  await expect(page.getByText("2. The shot")).toBeVisible();
   guard.check();
 });
 
-test("the cover opens the demo storybook, with its art and map", async ({ page }) => {
+test("the hero book flips and opens the demo storybook, with its art and map", async ({ page }) => {
   const guard = watchPage(page);
   await page.goto("/");
-  await page.getByRole("link", { name: /Open the sample storybook/ }).click();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByText("The route · 2 of 4")).toBeVisible();
+  await page.getByRole("link", { name: "Open the whole storybook" }).click();
   await expect(page).toHaveURL(/\/demo$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The lantern key");
   const map = await page.request.get("/demo/map.jpg");

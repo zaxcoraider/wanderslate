@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { BookPeek } from "@/components/book-peek";
 import { BookPageView } from "@/components/diary/book-pages";
+import { diaryFontVars } from "@/components/diary/fonts";
 import { GlobeLogo } from "@/components/globe-logo";
 import "@/components/diary/diary.css";
 import { ShotCard } from "@/components/shot-card";
 import { demoBook } from "@/lib/demo-book";
 
-// Matches the Kyoto mystery demo, so the hero card and the cover tell one story.
+// Matches the Kyoto mystery demo, so the hero book, the shot card and the storybook page tell one story.
 const SAMPLE = {
   scene: 3,
   take: 2,
@@ -18,9 +20,11 @@ const SAMPLE = {
 
 export default function Home() {
   const book = demoBook();
-  const cover = book.pages[0]!;
+  const scenes = book.pages.flatMap((p) => (p.kind === "scene" ? [p] : []));
+  const scenePage = scenes.find((p) => p.landmark === SAMPLE.location) ?? scenes[0]!;
+
   return (
-    <div className="space-y-16">
+    <div className="space-y-20">
       <section className="relative isolate grid items-center gap-10 pt-4 sm:grid-cols-[1fr_1fr] sm:pt-10">
         {/* The globe logo, large and a little faded, behind the hero. Decoration only: the text and buttons sit on top. */}
         <div className="hero-globe" aria-hidden>
@@ -33,8 +37,8 @@ export default function Home() {
             We write the script.
           </h1>
           <p className="max-w-prose">
-            Pick a place and a story style. Wanderslate writes a story across real landmarks, gives you a
-            shot card for every spot, and turns your real photos into a storybook.
+            Pick a place and a story style. Wanderslate writes a story across real landmarks, gives you a shot card for every
+            spot, and turns your real photos into a storybook.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/trips/new" className="btn-primary">
@@ -45,44 +49,87 @@ export default function Home() {
             </Link>
           </div>
         </div>
-        <Link
-          href="/demo"
-          aria-label="Open the sample storybook: The lantern key, a mystery in Kyoto"
-          className="mx-auto block w-full max-w-[22rem] -rotate-2 shadow-[0_22px_40px_-20px_rgba(29,43,58,0.55)] transition-transform hover:-rotate-1 focus-visible:-rotate-1 motion-reduce:transition-none"
-        >
-          <BookPageView page={cover} style={book.style} mapSrc={null} locations={[]} art={book.art} sample />
-        </Link>
+        <BookPeek book={book} />
       </section>
 
-      <section aria-labelledby="how" className="space-y-5">
-        <h2 id="how" className="title text-xl">
-          How it works
-        </h2>
-        <ol className="grid gap-4 sm:grid-cols-3">
-          {[
-            ["Script", "Choose adventure, heist, romance, mystery, comedy or sci-fi. The story walks you through real landmarks in route order."],
-            ["Shoot", "At each spot, the shot card tells you the pose, the angle and the line. A director checks every take."],
-            ["Storybook", "Your real photos become a styled storybook. Share it with a link or save it as a PDF."],
-          ].map(([title, body], i) => (
-            <li key={title} className="border-t-2 border-ink pt-3">
-              <p className="title text-lg">
-                {i + 1}. {title}
-              </p>
-              <p className="text-sm">{body}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="grid items-center gap-8 pt-4 sm:grid-cols-[1fr_1fr]">
-          <div className="space-y-3">
-            <p className="title text-lg">On location, you get a card like this.</p>
-            <p className="text-sm">
-              It tells you where to stand, how to pose and what to say. Take the photo, and the director looks at it. If the
-              top of the pagoda is cut off, you&apos;ll hear about it on the yellow tape.
-            </p>
-          </div>
-          <ShotCard card={SAMPLE} className="rotate-1 shadow-[0_18px_30px_-18px_rgba(29,43,58,0.45)]" />
+      {/* The journey, shown with the real pieces of one trip: the script, a shot card, a storybook page. */}
+      <section aria-labelledby="how" className="space-y-10">
+        <div className="reveal space-y-2">
+          <h2 id="how" className="title text-xl">
+            How it works
+          </h2>
+          <p className="max-w-prose text-sm text-slate">One trip from the demo, Kyoto as a mystery, from script to storybook.</p>
         </div>
-        <p className="text-sm text-slate">Your photos stay real. We never edit faces or bodies. Only the pages around them are designed.</p>
+
+        <ol className="space-y-14">
+          <li className="reveal grid items-center gap-6 sm:grid-cols-[1fr_1fr]">
+            <div className="space-y-2">
+              <p className="title text-lg">1. The script</p>
+              <p className="text-sm">
+                Choose adventure, heist, romance, mystery, comedy or sci-fi. The story walks you through real landmarks, in walking
+                order, with a part for everyone in your group.
+              </p>
+            </div>
+            <div className="overflow-hidden rounded border border-board bg-white" aria-label="A sample script">
+              <div className="flex items-stretch bg-ink text-paper">
+                <div className="slate-stripes w-6 shrink-0" aria-hidden />
+                <p className="title px-3 py-2 text-lg">{book.title}</p>
+              </div>
+              <ol className="divide-y divide-board/40 text-sm">
+                {scenes.slice(0, 4).map((s) => (
+                  <li key={s.scene} className="grid grid-cols-[3.2rem_1fr] gap-2 px-3 py-2">
+                    <span className="text-xs text-slate">Scene {s.scene}</span>
+                    <span>
+                      <b>{s.title}</b>
+                      <span className="block text-xs text-slate">{s.landmark}</span>
+                    </span>
+                  </li>
+                ))}
+                <li className="px-3 py-2 text-xs text-slate">…and {scenes.length - 4} more scenes</li>
+              </ol>
+            </div>
+          </li>
+
+          <li className="reveal grid items-center gap-6 sm:grid-cols-[1fr_1fr]">
+            <div className="space-y-2 sm:order-2">
+              <p className="title text-lg">2. The shot</p>
+              <p className="text-sm">
+                At each spot, a shot card tells you where to stand, how to pose and what to say. Take the photo, and the director
+                looks at it. If the top of the pagoda is cut off, you&apos;ll hear about it on the yellow tape.
+              </p>
+            </div>
+            <ShotCard card={SAMPLE} className="rotate-1 shadow-[0_18px_30px_-18px_rgba(29,43,58,0.45)] sm:order-1" />
+          </li>
+
+          <li className="reveal grid items-center gap-6 sm:grid-cols-[1fr_1fr]">
+            <div className="space-y-2">
+              <p className="title text-lg">3. The storybook</p>
+              <p className="text-sm">
+                Your real photos become a storybook styled like the film you chose. Share it with a link or save it as a PDF.
+              </p>
+              <Link href="/demo" className="inline-block text-sm underline underline-offset-4">
+                Open the whole sample storybook
+              </Link>
+            </div>
+            <div className={`mx-auto w-full max-w-[17rem] rotate-2 shadow-[0_22px_40px_-20px_rgba(29,43,58,0.55)] ${diaryFontVars}`}>
+              <BookPageView
+                page={scenePage}
+                style={book.style}
+                mapSrc={book.mapSrc}
+                locations={scenes.map((s) => s.landmark)}
+                art={book.art}
+                sample
+              />
+            </div>
+          </li>
+        </ol>
+
+        <div className="reveal space-y-4 border-t-2 border-ink pt-6">
+          <p className="text-sm text-slate">Your photos stay real. We never edit faces or bodies. Only the pages around them are designed.</p>
+          <Link href="/trips/new" className="btn-primary">
+            Start a trip
+          </Link>
+        </div>
       </section>
     </div>
   );

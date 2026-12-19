@@ -1,0 +1,19 @@
+$ aws amplifygen3 deploy --env preview  # Home: flippable hero book, script-shot-storybook walk-through, link previews, via aws-amplify skill, Sat Dec 19 19:23:33 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 1.2s
+
+DeploymentID p3wgx12wfw created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/p3wgx12wfw
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 6.7s (0 applied, 7 skipped)
+  ✓ Built in 14s
+  ✓ Deployed in 8.9s
+  ✓ Deployment succeeded! (32s)
+✓ Backend READY on branch source-upload: no new migrations, 7 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
+  10 passed (14.5s)
+E2E preview: 10 passed Sat Dec 19 19:26:46 IST 2026

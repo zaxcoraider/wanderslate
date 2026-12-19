@@ -23,6 +23,16 @@ export const metadata: Metadata = {
   title: { default: "Wanderslate: your trip is a movie", template: "%s · Wanderslate" },
   description:
     "Pick a place and a story style. Wanderslate writes the script across real landmarks, gives you a shot card for each spot, and turns your real photos into a storybook.",
+  // Link previews (chat apps, social sites). A generic image only: private trips never set their own.
+  metadataBase: new URL("https://wanderslate.amplify.app"),
+  openGraph: {
+    type: "website",
+    siteName: "Wanderslate",
+    title: "Wanderslate: your trip is a movie",
+    description: "A script across real landmarks, a shot card for every spot, and a storybook made from your real photos.",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Wanderslate: your trip is a movie. We write the script." }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og.jpg"] },
 };
 
 export const viewport: Viewport = {

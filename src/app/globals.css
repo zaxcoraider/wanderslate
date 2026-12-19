@@ -117,3 +117,32 @@ body {
     translate: -50% -50%;
   }
 }
+
+/* Home: sections rise into view as you scroll, where the browser supports scroll-linked animation.
+   Without support, or with reduced motion, everything is simply visible. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+    }
+  }
+  /* The hero book: a quick page turn when you flip it. */
+  .peek-page {
+    animation: peek-turn 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    transform-origin: left center;
+  }
+  @keyframes peek-turn {
+    from {
+      opacity: 0.2;
+      transform: perspective(900px) rotateY(-18deg);
+    }
+  }
+}

@@ -1,0 +1,19 @@
+$ aws amplifygen3 deploy --env production  # Home: flippable hero book, script-shot-storybook walk-through, link previews, via aws-amplify skill, Sat Dec 19 19:25:39 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.8s
+
+DeploymentID 129j6j6h7j created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/129j6j6h7j
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 6.6s (0 applied, 7 skipped)
+  ✓ Built in 16s
+  ✓ Deployed in 7.7s
+  ✓ Deployment succeeded! (32s)
+✓ Backend READY on branch production: no new migrations, 7 already applied; /health answers 200
+✓ https://wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
+  8 passed (4.9s)
+og.jpg 200 image/jpeg
