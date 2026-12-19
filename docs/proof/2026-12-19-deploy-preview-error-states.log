@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env preview  # error states + offline banner, via aws-amplify skill, Sat Dec 19 15:32:08 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.7s
+
+DeploymentID rmz3bywqz2 created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/rmz3bywqz2
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 9.4s (0 applied, 4 skipped)
+  ✓ Built in 17s
+  ✓ Deployed in 7.6s
+  ✓ Deployment succeeded! (37s)
+✓ Backend READY on branch source-upload: no new migrations, 4 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.

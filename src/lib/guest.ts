@@ -20,6 +20,11 @@ const saved = (): Pass | null => {
 
 let inFlight: Promise<void> | null = null;
 
+const OFFLINE = "We can't reach Wanderslate. Check your connection and try again.";
+
+/** An error whose message is already written for people. Anything else (a dropped connection) becomes OFFLINE. */
+class GuestError extends Error {}
+
 /** Makes sure this browser is signed in as its guest. Throws an Error with a sentence for people. */
 export function ensureGuest(): Promise<void> {
   inFlight ??= (async () => {
@@ -31,19 +36,23 @@ export function ensureGuest(): Promise<void> {
     if (old) {
       const { error } = await auth.signIn.email(old);
       if (!error) return announceAuthChange();
-      if (error.status === 0) throw new Error("We can't reach Wanderslate. Check your connection and try again.");
+      if (error.status === 0) throw new GuestError(OFFLINE);
       // The guest is gone (or its details were changed): start a fresh one below.
     }
 
     const res = await fetch("/api/guest", { method: "POST" });
     const body = (await res.json().catch(() => null)) as ({ ok: true } & Pass) | { ok: false; message: string } | null;
-    if (!res.ok || !body?.ok) throw new Error(body && !body.ok ? body.message : "We can't start a new trip right now. Try again in a minute.");
+    if (!res.ok || !body?.ok) throw new GuestError(body && !body.ok ? body.message : "We can't start a new trip right now. Try again in a minute.");
     localStorage.setItem(KEY, JSON.stringify({ email: body.email, password: body.password }));
     const { error } = await auth.signIn.email({ email: body.email, password: body.password });
-    if (error) throw new Error("We can't start a new trip right now. Try again in a minute.");
+    if (error) throw new GuestError("We can't start a new trip right now. Try again in a minute.");
     announceAuthChange();
-  })().finally(() => {
-    inFlight = null;
-  });
+  })()
+    .catch((e: unknown) => {
+      throw e instanceof GuestError ? e : new Error(OFFLINE);
+    })
+    .finally(() => {
+      inFlight = null;
+    });
   return inFlight;
 }

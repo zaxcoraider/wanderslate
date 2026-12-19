@@ -14,11 +14,17 @@ export function RequireAuth({ children }: { children: (user: SessionUser) => Rea
     ensureGuest().catch((e: unknown) => setProblem(e instanceof Error ? e.message : "Something went wrong. Try again."));
   }, [session.status]);
 
-  if (problem) {
+  const message = problem ?? (session.status === "unreachable" ? "We can't reach Wanderslate. Check your connection and try again." : null);
+  if (message) {
     return (
-      <p role="alert" className="mx-auto w-full max-w-3xl pt-4 text-take">
-        {problem}
-      </p>
+      <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
+        <p role="alert" className="text-take">
+          {message}
+        </p>
+        <button type="button" onClick={() => window.location.reload()} className="btn-secondary">
+          Try again
+        </button>
+      </div>
     );
   }
   if (session.status !== "signed-in") {
