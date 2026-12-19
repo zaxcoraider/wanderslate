@@ -16,7 +16,7 @@ export const SCENE_MIN = 4;
 export const SCENE_MAX = 8;
 
 export const newDiarySchema = z.object({
-  place_name: z.string().trim().min(2, "Type a place, like a city or a neighbourhood.").max(200),
+  place_name: z.string().trim().min(2, "Type where you're going: a city, area or landmark.").max(200),
   style: z.enum(STORY_STYLES),
   scene_count: z.number().int().min(SCENE_MIN).max(SCENE_MAX),
   place_lat: z.number().min(-90).max(90).nullable(),

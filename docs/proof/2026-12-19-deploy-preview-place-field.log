@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env preview  # place placeholder + inline error, via aws-amplify skill, Sat Dec 19 15:58:23 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.8s
+
+DeploymentID th75u77bzl created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/th75u77bzl
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 21s (0 applied, 5 skipped)
+  ✓ Built in 16s
+  ✓ Deployed in 8.5s
+  ✓ Deployment succeeded! (49s)
+✓ Backend READY on branch source-upload: no new migrations, 5 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.

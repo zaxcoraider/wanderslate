@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # place placeholder + inline error, via aws-amplify skill, Sat Dec 19 15:59:53 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.7s
+
+DeploymentID xutu18abqu created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/xutu18abqu
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 24s (0 applied, 5 skipped)
+  ✓ Built in 18s
+  ✓ Deployed in 8.1s
+  ✓ Deployment succeeded! (53s)
+✓ Backend READY on branch production: no new migrations, 5 already applied; /health answers 200 after 3s
+✓ https://wanderslate.amplify.app answers 200 after 3s
+The change reaches all visitors in about 5 to 10 seconds.

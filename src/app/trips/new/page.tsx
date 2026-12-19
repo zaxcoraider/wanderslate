@@ -18,6 +18,7 @@ function NewDiaryForm() {
   const [scenes, setScenes] = useState(6);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [placeError, setPlaceError] = useState<string | null>(null);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -28,7 +29,16 @@ function NewDiaryForm() {
       style,
       scene_count: scenes,
     });
-    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check the form and try again.");
+    if (!parsed.success) {
+      // Our own message under the place box (the form skips the browser's "Please fill in this field").
+      const issue = parsed.error.issues[0];
+      if (issue?.path[0] === "place_name") {
+        setPlaceError(issue.message);
+        document.getElementById("place")?.focus();
+        return;
+      }
+      return setError(issue?.message ?? "Check the form and try again.");
+    }
     setBusy(true);
     setError(null);
     const title = `${STYLE_INFO[style].name} in ${parsed.data.place_name}`.slice(0, 120);
@@ -43,14 +53,26 @@ function NewDiaryForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto w-full max-w-2xl space-y-8">
+    <form onSubmit={submit} noValidate className="mx-auto w-full max-w-2xl space-y-8">
       <h1 className="title text-2xl">Start a trip</h1>
 
       <div className="space-y-2">
         <label htmlFor="place" className="title block text-lg">
           Where are you going?
         </label>
-        <PlacePicker id="place" value={place} onChange={setPlace} />
+        <PlacePicker
+          id="place"
+          value={place}
+          onChange={(p) => {
+            setPlace(p);
+            if (p) setPlaceError(null);
+          }}
+        />
+        {placeError && (
+          <p role="alert" className="border-l-4 border-take pl-3 text-sm text-take">
+            {placeError}
+          </p>
+        )}
       </div>
 
       <fieldset className="space-y-3">

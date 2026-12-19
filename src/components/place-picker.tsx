@@ -66,7 +66,7 @@ export function PlacePicker({ id, value, onChange }: { id?: string; value: Picke
         required
         minLength={2}
         maxLength={200}
-        placeholder="Colaba, Mumbai"
+        placeholder="Search a city, area or landmark"
         autoComplete="off"
         className="field text-md"
         value={text}
