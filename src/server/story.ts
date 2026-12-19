@@ -1,3 +1,4 @@
+import { castName, estimate, type Preferences } from "@/lib/planner";
 import { sceneTitle } from "@/lib/titles";
 import "server-only";
 
@@ -45,13 +46,17 @@ export type StoryResult = {
   walk?: { distanceM?: number; durationS?: number };
 };
 
-type StoryInput = { style: StoryStyle; count: number; placeName: string; center: LngLat | null };
+type StoryInput = { plan?: Preferences | null; locked?: boolean; style: StoryStyle; count: number; placeName: string; center: LngLat | null };
 
 type Cached = { title: string; logline: string; scenes: StoryScene[]; walk?: { distanceM?: number; durationS?: number } };
 
 function cacheKey(input: StoryInput, candidates: Place[]) {
-  const ids = candidates.map((c) => c.id).sort().join(",");
-  return createHash("sha256").update([PROMPT_VERSION, MODEL_ID, input.style, input.count, ids].join("|")).digest("hex");
+  const ids = candidates.map((c) => c.id);
+  const { style, count, placeName, plan, locked } = input;
+  const cast = plan?.cast.map((c) => [castName(c.name), c.role]);
+  return createHash("sha256")
+    .update(JSON.stringify([PROMPT_VERSION, MODEL_ID, style, count, placeName, plan?.mode, cast, plan?.interest, !!locked, locked ? ids : ids.sort()]))
+    .digest("hex");
 }
 
 async function readCache(hash: string): Promise<Cached | null> {
@@ -65,7 +70,12 @@ async function writeCache(hash: string, value: Cached) {
 
 const cap = (t: string) => (t ? t[0]!.toUpperCase() + t.slice(1) : t);
 
-function toScene(i: number, place: Place | undefined, fields: Omit<StoryScene, "order_index" | "landmark_name" | "landmark_lat" | "landmark_lng" | "place_id">, fallbackName: string): StoryScene {
+function toScene(
+  i: number,
+  place: Place | undefined,
+  fields: Omit<StoryScene, "order_index" | "landmark_name" | "landmark_lat" | "landmark_lng" | "place_id">,
+  fallbackName: string,
+): StoryScene {
   return {
     order_index: i,
     landmark_name: place?.name ?? fallbackName,
@@ -85,7 +95,12 @@ function toScene(i: number, place: Place | undefined, fields: Omit<StoryScene, "
 function templateStory(input: StoryInput, places: Place[], why: string): StoryResult {
   const names = places.length >= input.count ? places.map((p) => p.name) : undefined;
   const scenes = templateScenes(input.style, input.count, names).map((t, i) =>
-    toScene(i, names ? places[i] : undefined, { scene_title: t.scene_title, story_beat: t.story_beat, pose: t.pose, angle: t.angle, expression: null, prop: t.prop, dialogue: t.dialogue }, t.landmark_name),
+    toScene(
+      i,
+      names ? places[i] : undefined,
+      { scene_title: t.scene_title, story_beat: t.story_beat, pose: t.pose, angle: t.angle, expression: null, prop: t.prop, dialogue: t.dialogue },
+      t.landmark_name,
+    ),
   );
   const styleName = input.style[0]!.toUpperCase() + input.style.slice(1);
   return { title: `${styleName} in ${input.placeName}`, logline: why, scenes, source: "template", costEstimate: 0 };
@@ -129,8 +144,8 @@ export async function writeStory(
   }
 
   if (!options.canUseAi || options.readyMade) {
-    const best = byLandmarkness(candidates).slice(0, input.count);
-    const ordered = await walkingOrder(best).catch(() => ({ places: best }));
+    const best = input.locked ? candidates : byLandmarkness(candidates).slice(0, input.count);
+    const ordered = input.locked ? { places: best } : await walkingOrder(best).catch(() => ({ places: best }));
     const why = options.readyMade
       ? `A ready-made script across ${input.count} real places in ${input.placeName}, in walking order.`
       : "AI scripts are paused or you've reached today's limit, so here is a ready-made script with real places.";
@@ -143,13 +158,16 @@ export async function writeStory(
   const ids = candidates.map((_, i) => `c${i}`);
   let title = "";
   let logline = "";
-  let picked: Place[] = byLandmarkness(candidates).slice(0, input.count);
+  let picked: Place[] = input.locked ? candidates : byLandmarkness(candidates).slice(0, input.count);
   const p = pickPrompt(input.style, input.placeName, candidates, input.count);
   for (let attempt = 1; attempt <= 2 && !title; attempt++) {
     try {
       const res = await generateText({
         model: storyModel,
-        instructions: p.instructions,
+        instructions:
+          p.instructions +
+          (input.locked ? " Keep all of these stops. They are already in the chosen order." : "") +
+          (input.plan ? " Traveller mode: " + input.plan.mode + ". Interest: " + input.plan.interest + "." : ""),
         prompt: p.prompt,
         output: Output.object({ schema: pickSchema(ids, input.count) }),
         temperature: attempt === 1 ? 0.6 : 0.3,
@@ -159,7 +177,7 @@ export async function writeStory(
       cost += estimateCost(res.usage);
       const unique = [...new Set(res.output.picks)];
       if (unique.length !== input.count) throw new Error("duplicate picks");
-      picked = unique.map((id) => candidates[Number(id.slice(1))]!);
+      if (!input.locked) picked = unique.map((id) => candidates[Number(id.slice(1))]!);
       title = res.output.title;
       logline = res.output.logline;
     } catch (err) {
@@ -171,13 +189,17 @@ export async function writeStory(
   emit({ type: "status", message: "Planning the walking route…" });
   let ordered: Place[] = picked;
   let walk: { distanceM?: number; durationS?: number } | undefined;
-  try {
-    const r = await walkingOrder(picked);
-    ordered = r.places;
-    walk = { distanceM: r.distanceM, durationS: r.durationS };
-  } catch (err) {
-    console.error("story: route failed", err);
-  }
+  if (input.locked) {
+    const e = estimate(picked);
+    walk = { distanceM: e.metres, durationS: e.walk * 60 };
+  } else
+    try {
+      const r = await walkingOrder(picked);
+      ordered = r.places;
+      walk = { distanceM: r.distanceM, durationS: r.durationS };
+    } catch (err) {
+      console.error("story: route failed", err);
+    }
 
   if (!title) {
     return emitAll(templateStory(input, ordered, "The script writer was too slow, so here is a ready-made script with real places."), emit);
@@ -188,7 +210,7 @@ export async function writeStory(
   emit({ type: "status", message: "Writing your script…" });
   const scenes: StoryScene[] = [];
   try {
-    const w = writePrompt(input.style, input.placeName, title, logline, ordered);
+    const w = writePrompt(input.style, input.placeName, title, logline, ordered, input.plan);
     // One JSON object per line streams card by card (structured output arrives all at once on Bedrock).
     const result = streamText({
       model: storyModel,
@@ -204,8 +226,22 @@ export async function writeStory(
       if (i >= ordered.length) return;
       const card = parseCardLine(line);
       if (!card) return;
-      // Each card belongs to the place at its position; the model can't move scenes to other places.
-      const scene = toScene(i, ordered[i], { scene_title: card.scene_title, story_beat: card.story_beat, pose: card.pose, angle: card.angle, expression: card.expression, prop: card.prop, dialogue: card.dialogue }, `Spot ${i + 1}`);
+      // Each card belongs to the place at its position (not its landmark_id), so one mislabelled card
+      // can't throw away the rest of the script, and the model can't move scenes to other places.
+      const scene = toScene(
+        i,
+        ordered[i],
+        {
+          scene_title: card.scene_title,
+          story_beat: card.story_beat,
+          pose: card.pose,
+          angle: card.angle,
+          expression: card.expression,
+          prop: card.prop,
+          dialogue: card.dialogue,
+        },
+        `Spot ${i + 1}`,
+      );
       scenes.push(scene);
       emit({ type: "scene", scene });
     };
@@ -223,15 +259,24 @@ export async function writeStory(
 
   // 6. Fill any scenes the AI didn't finish with ready-made beats, so the board is always complete.
   if (scenes.length < ordered.length) {
-    const fill = templateScenes(input.style, input.count, ordered.map((p) => p.name));
-    if (scenes.length > 0) emit({ type: "notice", message: "The script writer stopped early, so the last scenes use a ready-made script." });
+    const fill = templateScenes(
+      input.style,
+      input.count,
+      ordered.map((p) => p.name),
+    );
+    emit({ type: "notice", message: "The script writer stopped early, so the last scenes use a ready-made script." });
     for (let i = scenes.length; i < ordered.length; i++) {
       const t = fill[i]!;
-      const scene = toScene(i, ordered[i], { scene_title: t.scene_title, story_beat: t.story_beat, pose: t.pose, angle: t.angle, expression: null, prop: t.prop, dialogue: t.dialogue }, t.landmark_name);
+      const scene = toScene(
+        i,
+        ordered[i],
+        { scene_title: t.scene_title, story_beat: t.story_beat, pose: t.pose, angle: t.angle, expression: null, prop: t.prop, dialogue: t.dialogue },
+        t.landmark_name,
+      );
       scenes.push(scene);
       emit({ type: "scene", scene });
     }
-    return { title, logline, scenes, source: scenes.length ? "ai" : "template", costEstimate: cost, walk };
+    return { title, logline, scenes, source: "ai", costEstimate: cost, walk };
   }
 
   await writeCache(hash, { title, logline, scenes, walk }).catch((err) => console.error("story: cache write failed", err));

@@ -5,6 +5,8 @@ import { directionsUrl } from "@/lib/maps";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { RequireAuth } from "@/components/require-auth";
+import { CastLine } from "@/components/trip-options";
+import { readPlan, type Preferences } from "@/lib/planner";
 import { ShotCard } from "@/components/shot-card";
 import { backend, friendlyError } from "@/lib/backend";
 import { PhotoError, preparePhoto } from "@/lib/prepare-photo";
@@ -25,6 +27,8 @@ type Extra = { id: string; url: string };
 function Shoot() {
   const { id, sceneId } = useParams<{ id: string; sceneId: string }>();
   const [scene, setScene] = useState<SceneRow | null | undefined>(undefined);
+  const [history, setHistory] = useState<Take[]>([]);
+  const [plan, setPlan] = useState<Preferences | null>(null);
   const [take, setTake] = useState<Take | null>(null);
   const [note, setNote] = useState<Note | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -35,17 +39,27 @@ function Shoot() {
 
   useEffect(() => {
     void (async () => {
-      const { data, error } = await backend()
-        .from("scenes")
-        .select("id, order_index, landmark_name, landmark_lat, landmark_lng, scene_title, story_beat, pose, angle, expression, prop, dialogue, status")
-        .eq("id", sceneId)
-        .eq("diary_id", id)
-        .maybeSingle();
+      const [trip, { data, error }] = await Promise.all([
+        backend().from("diaries").select("preferences").eq("id", id).maybeSingle(),
+        backend()
+          .from("scenes")
+          .select(
+            "id, order_index, landmark_name, landmark_lat, landmark_lng, scene_title, story_beat, pose, angle, expression, prop, dialogue, status, kept_photo_id",
+          )
+          .eq("id", sceneId)
+          .eq("diary_id", id)
+          .maybeSingle(),
+      ]);
+      setPlan(readPlan(trip.data?.preferences));
       if (error) return setPhase({ kind: "error", message: friendlyError(error) });
+      const res = await fetch(`/api/photos?scene_id=${sceneId}`)
+        .then((r) => r.json())
+        .catch(() => null);
       setScene((data as SceneRow | null) ?? null);
-      const res = await fetch(`/api/photos?scene_id=${sceneId}`).then((r) => r.json()).catch(() => null);
-      if (res?.ok) setExtras(res.extras ?? []);
-      if (res?.ok && res.photo) {
+      if (!res?.ok) return setPhase({ kind: "error", message: "Could not load your photos. Reload the scene before taking another photo." });
+      setExtras(res.extras ?? []);
+      if (res.photo) {
+        setHistory(res.history ?? []);
         setTake({ photoId: res.photo.id, url: res.photo.url, number: res.takes });
         if (res.note) setNote(res.note);
       }
@@ -58,13 +72,19 @@ function Shoot() {
     if (!file) return;
     try {
       const saved = await uploadPhoto(sceneId, file, "take", (label) => setPhase({ kind: "working", label }));
-      setTake((t) => ({ photoId: saved.photo_id, url: saved.view_url, number: (t?.number ?? 0) + 1 }));
+      const added = { photoId: saved.photo_id, url: saved.view_url, number: (take?.number ?? 0) + 1 };
+      setTake(added);
+      setHistory((rows) => [added, ...rows].slice(0, 12));
       setNote(null);
-      setScene((sc) => (sc ? { ...sc, status: "shot" } : sc));
+      setScene((sc) => (sc ? { ...sc, status: "shot", kept_photo_id: saved.kept ? saved.photo_id : sc.kept_photo_id } : sc));
 
       setPhase({ kind: "working", label: "The director is looking at your take…" });
       const res = await postJson(`/api/photos/${saved.photo_id}/note`, {}).catch(() => null);
-      setNote(res ? { verdict: res.verdict, note: res.note } : { verdict: null, note: "The director stepped out for a moment. Compare your shot with the card, and keep it if you like it." });
+      setNote(
+        res
+          ? { verdict: res.verdict, note: res.note }
+          : { verdict: null, note: "The director stepped out for a moment. Compare your shot with the card, and keep it if you like it." },
+      );
       setPhase({ kind: "idle" });
     } catch (err) {
       setPhase({ kind: "error", message: err instanceof PhotoError ? err.message : "Something went wrong. Check your connection and try again." });
@@ -101,7 +121,8 @@ function Shoot() {
     setPhase({ kind: "working", label: "Removing the photo…" });
     const res = await fetch(`/api/photos/${x.id}`, { method: "DELETE" }).catch(() => null);
     const body = (await res?.json().catch(() => null)) as { ok: boolean; message?: string } | null;
-    if (!res?.ok || !body?.ok) return setPhase({ kind: "error", message: body?.message ?? "We couldn't remove that photo. Check your connection and try again." });
+    if (!res?.ok || !body?.ok)
+      return setPhase({ kind: "error", message: body?.message ?? "We couldn't remove that photo. Check your connection and try again." });
     setExtras((xs) => xs.filter((y) => y.id !== x.id));
     setPhase({ kind: "idle" });
   }
@@ -114,12 +135,12 @@ function Shoot() {
     setPhase({ kind: "idle" });
   }
 
-  async function keepTake() {
-    if (!take) return;
+  async function keepTake(choice: Take | null = take) {
+    if (!choice) return;
     try {
       setPhase({ kind: "working", label: "Saving your take…" });
-      await postJson(`/api/scenes/${sceneId}/approve`, { photo_id: take.photoId });
-      setScene((sc) => (sc ? { ...sc, status: "approved" } : sc));
+      await postJson(`/api/scenes/${sceneId}/approve`, { photo_id: choice.photoId });
+      setScene((sc) => (sc ? { ...sc, kept_photo_id: choice.photoId, status: "approved" } : sc));
       setPhase({ kind: "idle" });
     } catch (err) {
       setPhase({ kind: "error", message: err instanceof PhotoError ? err.message : "We couldn't save that. Check your connection and try again." });
@@ -138,6 +159,8 @@ function Shoot() {
     );
 
   const busy = phase.kind === "working";
+  /** The owner tapped "Use this take" on the take on screen. A first take is in the book before that, but not confirmed. */
+  const confirmed = !!take && scene.kept_photo_id === take.photoId && scene.status === "approved";
   // Before the first take, the shot card comes first: on a phone you arrive at the spot and need the pose
   // and angle, not an empty frame. Once there is a take, the photo leads so you can compare it with the card.
   const frame = (
@@ -167,7 +190,15 @@ function Shoot() {
             className="btn-secondary min-h-10 px-3 text-sm"
             aria-label={`Walking directions to ${scene.landmark_name} (opens maps)`}
           >
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.5 0-4.5 2-4.5 4.4C3.5 9.3 8 14.5 8 14.5s4.5-5.2 4.5-8.6c0-2.4-2-4.4-4.5-4.4Z" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="8" cy="6" r="1.6" fill="currentColor" /></svg>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path
+                d="M8 1.5c-2.5 0-4.5 2-4.5 4.4C3.5 9.3 8 14.5 8 14.5s4.5-5.2 4.5-8.6c0-2.4-2-4.4-4.5-4.4Z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+              <circle cx="8" cy="6" r="1.6" fill="currentColor" />
+            </svg>
             Directions
           </a>
         )}
@@ -175,6 +206,7 @@ function Shoot() {
 
       {take && frame}
 
+      <CastLine plan={plan} index={scene.order_index} />
       <ShotCard
         card={{
           scene: scene.order_index + 1,
@@ -192,14 +224,54 @@ function Shoot() {
       />
 
       {!take && frame}
+      {take && (
+        <section aria-label="Choose your take" className="space-y-3">
+          <p className="border-l-4 border-tape pl-3 text-sm">
+            {confirmed
+              ? "This take is selected."
+              : scene.kept_photo_id === take.photoId
+                ? "Your first take is in the storybook for now. Tap Use this take to confirm it, or shoot another."
+              : scene.kept_photo_id
+                ? "Your earlier choice stays in the book. This retake is private."
+                : "This take is private until you choose it."}{" "}
+            If this book is shared, readers will see your choice.
+          </p>
+          {history.length > 1 && (
+            <>
+              <h2 className="title text-lg">Choose your take</h2>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {history.map((row) => (
+                  <button
+                    type="button"
+                    key={row.photoId}
+                    className="rounded border border-board bg-white p-2 text-sm aria-pressed:border-ink aria-pressed:shadow-[inset_0_-4px_var(--color-tape)]"
+                    disabled={busy || scene.kept_photo_id === row.photoId}
+                    aria-pressed={scene.kept_photo_id === row.photoId}
+                    onClick={() => keepTake(row)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- signed owner-only photo */}
+                    <img src={row.url} alt={"Take " + row.number} loading="lazy" className="mb-2 aspect-square w-full rounded object-contain" />
+                    {scene.kept_photo_id === row.photoId ? "✓ Kept" : "Use take " + row.number}
+                  </button>
+                ))}
+              </div>
+              {take.number > history.length && <p className="text-xs text-slate">Showing the most recent {history.length} takes.</p>}
+            </>
+          )}
+        </section>
+      )}
 
       <div aria-live="polite" className="min-h-6 space-y-2 text-sm">
         {phase.kind === "working" && <p className="text-slate">{phase.label}</p>}
-        {phase.kind !== "working" && scene.status === "approved" && <p className="font-bold">✓ In the can. This take goes in your storybook.</p>}
-        {phase.kind !== "working" && scene.status !== "approved" && note?.verdict === "approve" && <p>The director likes it. Keep this take, or shoot another.</p>}
-        {phase.kind !== "working" && scene.status !== "approved" && note?.verdict === "retake" && (
+        {phase.kind !== "working" && confirmed && (
+          <p className="font-bold">✓ In the can. This take goes in your storybook.</p>
+        )}
+        {phase.kind !== "working" && !confirmed && note?.verdict === "approve" && (
+          <p>The director likes it. Keep this take, or shoot another.</p>
+        )}
+        {phase.kind !== "working" && !confirmed && note?.verdict === "retake" && (
           <p>
-            <span className="font-bold text-take">Director says: retake.</span> You can still keep this one if you like it.
+            <span className="font-bold text-take">The director suggests a retake.</span> You can still keep this one if you like it.
           </p>
         )}
         {phase.kind === "error" && (
@@ -209,7 +281,7 @@ function Shoot() {
         )}
       </div>
 
-      {take && !note && scene.status !== "approved" && phase.kind !== "working" && (
+      {take && !note && !confirmed && phase.kind !== "working" && (
         <button type="button" className="btn-secondary w-full" onClick={askDirector}>
           Ask the director about this take
         </button>
@@ -264,8 +336,13 @@ function Shoot() {
       <div className="sticky bottom-0 -mx-5 flex flex-col gap-3 border-t border-board/60 bg-paper/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:flex-row">
         <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFile} />
         <input ref={galleryInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onFile} />
-        {take && scene.status !== "approved" && (
-          <button type="button" className={`${note?.verdict === "retake" ? "btn-secondary" : "btn-primary"} flex-1`} disabled={busy} onClick={keepTake}>
+        {take && !confirmed && (
+          <button
+            type="button"
+            className={`${note?.verdict === "retake" ? "btn-secondary" : "btn-primary"} flex-1`}
+            disabled={busy}
+            onClick={() => keepTake()}
+          >
             Use this take
           </button>
         )}
@@ -298,6 +375,7 @@ async function uploadPhoto(sceneId: string, file: File, kind: "take" | "extra", 
   if (puts.some((r) => !r.ok)) throw new PhotoError("The upload didn't finish. Check your connection and try again.");
   return postJson("/api/photos/confirm", { scene_id: sceneId, key: link.key, width: prepared.width, height: prepared.height, kind }) as Promise<{
     photo_id: string;
+    kept?: boolean;
     view_url: string;
   }>;
 }
@@ -311,7 +389,17 @@ async function postJson(url: string, body: unknown) {
 
 function StickFigure() {
   return (
-    <svg width="72" height="96" viewBox="0 0 72 96" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden className="text-board">
+    <svg
+      width="72"
+      height="96"
+      viewBox="0 0 72 96"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      aria-hidden
+      className="text-board"
+    >
       <circle cx="36" cy="14" r="9" />
       <path d="M36 23v34M36 33l-16 12M36 33l14 -10M36 57l-12 30M36 57l12 30" />
     </svg>

@@ -4,6 +4,8 @@ import "server-only";
 
 export const DAILY_LIMITS = {
   story: 5,
+  search: 120,
+  scout: 5,
   note: 30,
   assemble: 10,
   /** Each new picture counts once; reused art is free and not counted. About 2 new trips' worth. */
@@ -19,6 +21,7 @@ export type UsageKind = keyof typeof DAILY_LIMITS;
  */
 export const AI_MONTHLY_CAP_USD = 5;
 /** Rough Amazon Location cost of one new story (geocode + nearby search + route), added to its cost estimate. */
+export const LOCATION_COST_PER_SEARCH = 0.002;
 export const LOCATION_COST_PER_STORY = 0.01; // 6 place searches + route + map
 
 /** Model: BEDROCK_MODEL_ID comes from the Amplify bedrock integration (pinned with --arn). */
@@ -34,7 +37,7 @@ export const AI_STORY_TOTAL_MS = 40_000;
 export const AI_PRICE_PER_1K = { input: 0.0003, output: 0.0025 } as const;
 
 /** Bump to invalidate cached scripts when prompts change. */
-export const PROMPT_VERSION = "story-v5";
+export const PROMPT_VERSION = "story-v6";
 
 export const LOCATION_REGION = process.env.LOCATION_REGION ?? "ap-south-1";
 export const LOCATION_TIMEOUT_MS = 6_000;

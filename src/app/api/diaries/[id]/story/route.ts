@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { preferenceSchema, readPlan, scoutSchema, selectedStops } from "@/lib/planner";
 import type { StoryStyle } from "@/lib/schemas";
 import { getServerUser } from "@/server/auth";
 import { adminDb } from "@/server/db";
@@ -12,6 +13,8 @@ export const maxDuration = 60;
 
 type DiaryForStory = {
   id: string;
+  preferences: unknown;
+  scout: unknown;
   style: StoryStyle;
   scene_count: number;
   place_name: string;
@@ -22,10 +25,17 @@ type DiaryForStory = {
 // POST /api/diaries/:id/story → streams NDJSON events while the script is written, then saves it.
 // Body {"readyMade": true} skips the AI (ready-made beats on real landmarks).
 // Signed in → owns the diary → no script yet → within limits (else ready-made script).
-// Amazon Location is used while within limits or when only the manual switch is off; after the shared
-// monthly cap or the user's daily limit, the script uses numbered spots so nothing paid is called.
+// A reviewed walk reuses verified stops. New landmark searches have their own daily quota.
 export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id]/story">) {
-  const readyMade = ((await request.json().catch(() => null)) as { readyMade?: unknown } | null)?.readyMade === true;
+  const body = z
+    .object({
+      preferences: preferenceSchema.optional(),
+      readyMade: z.boolean().default(false),
+      order: z.array(z.string().min(1).max(1024)).min(4).max(8).optional(),
+    })
+    .safeParse(request.body ? await request.json().catch(() => null) : {});
+  if (!body.success) return fail(400, "bad_request", "Check the stops in your walk.");
+  const { readyMade, order } = body.data;
   const user = await getServerUser();
   if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
   const id = z.uuid().safeParse((await ctx.params).id);
@@ -34,7 +44,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id
   const db = adminDb();
   const { data: diary, error } = await db
     .from("diaries")
-    .select("id, style, scene_count, place_name, place_lat, place_lng")
+    .select("id, style, scene_count, place_name, place_lat, place_lng, preferences, scout")
     .eq("id", id.data)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -42,10 +52,23 @@ export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id
   if (!diary) return fail(404, "not_found", "We couldn't find that trip.");
   const d = diary as DiaryForStory;
 
-  const { count } = await db.from("scenes").select("id", { count: "exact", head: true }).eq("diary_id", d.id).eq("user_id", user.id);
+  const { count, error: sceneError } = await db.from("scenes").select("id", { count: "exact", head: true }).eq("diary_id", d.id).eq("user_id", user.id);
+  if (sceneError) return fail(503, "db_error", "Could not check the script. Try again.");
   if ((count ?? 0) > 0) return fail(409, "already_written", "This trip already has a script.");
 
+  const plan = body.data.preferences ?? readPlan(d.preferences);
+  const pool = scoutSchema.safeParse(d.scout).data ?? [];
+  const chosen = order ? selectedStops(pool, order, d.scene_count) : null;
+  if (order && !chosen) return fail(409, "bad_route", "Those stops changed. Reload the walk and choose again.");
   const limit = await checkLimit(user.id, "story");
+  const mapsAllowed = !chosen && d.place_lat != null && d.place_lng != null && (await checkLimit(user.id, "scout")).ok;
+  if (mapsAllowed) {
+    try {
+      await recordUsage(user.id, "scout", LOCATION_COST_PER_STORY);
+    } catch {
+      return fail(503, "usage_error", "Could not start scouting. Try again.");
+    }
+  }
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
@@ -60,28 +83,39 @@ export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id
       if (!limit.ok && !readyMade) send({ type: "notice", message: limit.message });
 
       try {
-        const mapsAllowed = limit.ok || limit.reason === "ai_paused";
         const center = mapsAllowed && d.place_lat != null && d.place_lng != null ? ([d.place_lng, d.place_lat] as [number, number]) : null;
-        const result = await writeStory(
-          { style: d.style, count: d.scene_count, placeName: d.place_name, center },
-          send,
-          { canUseAi: limit.ok, readyMade },
-        );
+        const result = await writeStory({ plan, locked: !!chosen, style: d.style, count: d.scene_count, placeName: d.place_name, center }, send, {
+          canUseAi: limit.ok,
+          readyMade,
+          candidates: chosen ?? undefined,
+        });
 
         const rows = result.scenes.map((s) => ({ ...s, diary_id: d.id, user_id: user.id }));
         const ins = await db.from("scenes").insert(rows);
         if (ins.error) {
-          send({ type: "error", message: ins.error.code === "23505" ? "This trip already has a script. Refresh the page." : "We wrote the script but couldn't save it. Try again." });
+          send({
+            type: "error",
+            message:
+              ins.error.code === "23505" ? "This trip already has a script. Refresh the page." : "We wrote the script but couldn't save it. Try again.",
+          });
           return;
         }
-        await db
+        const { error: saveError } = await db
           .from("diaries")
-          .update({ title: result.title.slice(0, 120), cover_quote: result.logline.slice(0, 300), status: "shooting", updated_at: new Date().toISOString() })
+          .update({
+            preferences: plan,
+            title: result.title.slice(0, 120),
+            cover_quote: result.logline.slice(0, 300),
+            status: "shooting",
+            updated_at: new Date().toISOString(),
+          })
           .eq("id", d.id)
           .eq("user_id", user.id);
-        // Count every script that called paid services: AI tokens and/or the landmark search.
-        if (result.source === "ai" || center) {
-          await recordUsage(user.id, "story", (result.source === "ai" ? result.costEstimate : 0) + (center ? LOCATION_COST_PER_STORY : 0));
+        if (result.source === "ai")
+          await recordUsage(user.id, "story", result.costEstimate).catch(() => console.warn("Story usage could not be recorded"));
+        if (saveError) {
+          send({ type: "error", message: "The scenes were saved, but the title could not be updated. Reload your trip." });
+          return;
         }
         send({ type: "done" });
       } catch (err) {

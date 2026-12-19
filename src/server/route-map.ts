@@ -1,5 +1,7 @@
 import "server-only";
 
+import { aiSpentThisMonth } from "./limits";
+import { AI_MONTHLY_CAP_USD } from "./config";
 import { createHash } from "node:crypto";
 import { adminDb } from "./db";
 import { fail } from "./http";
@@ -12,15 +14,19 @@ import { putObject, readObject, storageConfigured } from "./storage";
  * A shared link opened many times costs S3 reads, not new Amazon Location calls.
  */
 export async function cachedMap(points: LngLat[], shape: MapShape): Promise<Uint8Array> {
-  if (!storageConfigured()) return new Uint8Array(await staticRouteMap(points, shape));
-  const key = `maps/${createHash("sha256").update(JSON.stringify({ v: 1, shape, points })).digest("hex").slice(0, 32)}.png`;
+  const cache = storageConfigured();
+  const key = `maps/${createHash("sha256")
+    .update(JSON.stringify({ v: 1, shape, points }))
+    .digest("hex")
+    .slice(0, 32)}.png`;
   try {
-    return await readObject(key);
+    if (cache) return await readObject(key);
   } catch {
     // not drawn yet
   }
+  if ((await aiSpentThisMonth()) >= AI_MONTHLY_CAP_USD) throw new Error("Map budget reached");
   const png = new Uint8Array(await staticRouteMap(points, shape));
-  await putObject(key, png, "image/png").catch((err) => console.error("map cache write failed", err));
+  if (cache) await putObject(key, png, "image/png").catch((err) => console.error("map cache write failed", err));
   return png;
 }
 

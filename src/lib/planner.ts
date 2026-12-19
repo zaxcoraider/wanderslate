@@ -1,0 +1,118 @@
+import { z } from "zod";
+
+export const MODES = ["Solo", "Couple", "Friends", "Family", "Creator"] as const;
+export const ROLES = ["Detective", "Lookout", "Witness", "Photographer", "Guide", "Messenger", "Explorer", "Navigator"] as const;
+export const INTERESTS = ["Highlights", "Views & walks", "Art & culture", "History"] as const;
+export const DURATIONS = [60, 90, 120, 180] as const;
+export const DISTANCES = [1, 2, 3, 5] as const;
+
+export const preferenceSchema = z
+  .object({
+    mode: z.enum(MODES),
+    cast: z
+      .array(z.object({ name: z.string().trim().max(24), role: z.enum(ROLES) }))
+      .min(1)
+      .max(6),
+    interest: z.enum(INTERESTS),
+    minutes: z.union(DURATIONS.map((n) => z.literal(n))),
+    km: z.union(DISTANCES.map((n) => z.literal(n))),
+  })
+  .refine((p) => p.cast.length === partySize(p.mode, p.cast.length), "Check the number of travellers.");
+export type Preferences = z.infer<typeof preferenceSchema>;
+export function partySize(mode: (typeof MODES)[number], size: number) {
+  if (mode === "Solo" || mode === "Creator") return 1;
+  if (mode === "Couple") return 2;
+  return Math.max(2, Math.min(size, 6));
+}
+/** A name safe to put in a prompt: letters, spaces, apostrophes, dots and hyphens only. */
+export function castName(name: string) {
+  return name.replace(/[^\p{L}\p{M} '.-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24);
+}
+export function makeCast(n: number, old: Preferences["cast"] = []) {
+  return Array.from({ length: n }, (_, i) => old[i] ?? { name: "", role: ROLES[i]! });
+}
+export const DEFAULT_PLAN: Preferences = { mode: "Solo", cast: makeCast(1), interest: "Highlights", minutes: 120, km: 3 };
+export function readPlan(value: unknown) {
+  return preferenceSchema.safeParse(value).data ?? null;
+}
+
+export const stopSchema = z.object({
+  id: z.string().min(1).max(1024),
+  name: z.string().min(1).max(500),
+  address: z.string().max(1000),
+  position: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]),
+  category: z.string().optional(),
+  distance: z.number().optional(),
+});
+export const scoutSchema = z.array(stopSchema).max(30);
+export type Stop = z.infer<typeof stopSchema>;
+
+/** The browser may choose and order IDs, never supply landmark names or positions. */
+export function selectedStops(pool: Stop[], ids: string[], count: number): Stop[] | null {
+  if (ids.length !== count || new Set(ids).size !== count) return null;
+  const byId = new Map(pool.map((p) => [p.id, p]));
+  const route = ids.map((id) => byId.get(id));
+  return route.every((p): p is Stop => !!p) ? route : null;
+}
+
+// A rough preview before navigation. Allow 30% for street layout, 70 m/min and ten minutes per photo.
+function leg(a: Stop, b: Stop) {
+  const [x, y] = a.position,
+    [u, v] = b.position;
+  const rad = Math.PI / 180;
+  const h = Math.sin(((v - y) * rad) / 2) ** 2 + Math.cos(y * rad) * Math.cos(v * rad) * Math.sin(((u - x) * rad) / 2) ** 2;
+  return 1.3 * 12742000 * Math.asin(Math.sqrt(Math.min(1, h)));
+}
+export function estimate(stops: Stop[]) {
+  const metres = stops.slice(1).reduce((sum, p, i) => sum + leg(stops[i]!, p), 0);
+  const walk = Math.ceil(metres / 70);
+  return { metres, walk, minutes: walk + stops.length * 10 };
+}
+
+/** Shortest open walk through up to eight stops. Subsets keep work bounded even on a phone. */
+export function shorterWalk(stops: Stop[]) {
+  const n = stops.length;
+  if (n < 3 || n > 8) return stops;
+  const paths = new Map<number, { cost: number; order: number[] }>();
+  for (let mask = 1; mask < 1 << n; mask++) {
+    for (let end = 0; end < n; end++) {
+      if (!(mask & (1 << end))) continue;
+      const prev = mask ^ (1 << end);
+      const key = mask * n + end;
+      if (!prev) paths.set(key, { cost: 0, order: [end] });
+      else
+        for (let j = 0; j < n; j++) {
+          const path = paths.get(prev * n + j);
+          if (!path) continue;
+          const cost = path.cost + leg(stops[j]!, stops[end]!);
+          if (cost < (paths.get(key)?.cost ?? Infinity)) paths.set(key, { cost, order: [...path.order, end] });
+        }
+    }
+  }
+  const best = stops.map((_, i) => paths.get(((1 << n) - 1) * n + i)!).sort((a, b) => a.cost - b.cost)[0]!;
+  if (best.cost >= estimate(stops).metres - 1) return stops;
+  return best.order.map((i) => stops[i]!);
+}
+const interests = {
+  Highlights: null,
+  "Views & walks": /park|garden|harbou?r|promenade|view|lake|river|bridge|beach|tower|hill/i,
+  "Art & culture": /gallery|museum|art|theat(re|er)|cultur|temple|shrine/i,
+  History: /historic|fort|monument|castle|arch|palace|memorial|ancient|heritage/i,
+};
+export function recommend(pool: Stop[], count: number, plan: Preferences) {
+  const match = interests[plan.interest];
+  const ranked = pool.map((p, i) => ({ p, rank: i - (match?.test(p.name + " " + p.category) ? 9 : 0) })).sort((a, b) => a.rank - b.rank);
+  const allowed = Math.min(plan.km * 1000, Math.max(0, plan.minutes - count * 10) * 70);
+  const routes = ranked.map(({ p }) => {
+    const picked = [p];
+    while (picked.length < Math.min(count, pool.length)) {
+      const score = (q: (typeof ranked)[number]) => q.rank * 35 + leg(picked.at(-1)!, q.p);
+      const next = ranked.filter((q) => !picked.includes(q.p)).sort((a, b) => score(a) - score(b))[0]!;
+      picked.push(next.p);
+    }
+    const quality = ranked.filter((q) => picked.includes(q.p)).reduce((sum, q) => sum + q.rank, 0);
+    const m = estimate(picked).metres;
+    return { picked, score: Math.max(0, m - allowed) * 10 + quality * 35 + m * 0.1 };
+  });
+  return shorterWalk(routes.sort((a, b) => a.score - b.score)[0]?.picked ?? []);
+}

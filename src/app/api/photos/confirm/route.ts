@@ -52,10 +52,24 @@ export async function POST(request: Request) {
     .select("id")
     .single();
   if (error || !photo) return fail(500, "db_error", "We saved the photo but couldn't record it. Try again.");
-  // Only a new take changes the scene (it now needs keeping again); extras don't.
-  if (kind === "take") await db.from("scenes").update({ status: "shot" }).eq("id", scene_id).eq("user_id", user.id);
+  const photoId = (photo as { id: string }).id;
+  // Only a new take changes the scene; extras don't. The first take goes in the book straight away (so a
+  // book is never empty because nobody tapped "Use this take"); later retakes stay private until chosen.
+  let kept = false;
+  if (kind === "take") {
+    const first = await db
+      .from("scenes")
+      .update({ status: "shot", kept_photo_id: photoId })
+      .eq("id", scene_id)
+      .eq("user_id", user.id)
+      .is("kept_photo_id", null)
+      .select("id")
+      .maybeSingle();
+    kept = !!first.data;
+    if (!kept) await db.from("scenes").update({ status: "shot" }).eq("id", scene_id).eq("user_id", user.id);
+  }
 
-  return ok({ photo_id: (photo as { id: string }).id, view_url: await presignView(kind === "extra" ? small : key) });
+  return ok({ photo_id: photoId, kept, view_url: await presignView(kind === "extra" ? small : key) });
 }
 
 async function checkJpeg(key: string, maxBytes: number) {

@@ -3,7 +3,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { generateText, Output } from "ai";
 import { ACT_HEADINGS, actStarts, type Book, type BookPage, type PhotoRef, type SceneLayout, type StoredPage } from "@/lib/book";
-import { EXTRAS_PER_SCENE, type StoryStyle } from "@/lib/schemas";
+import { pickPhotos, type BookPhoto as PhotoRow } from "@/lib/kept-photos";
+import { type StoryStyle } from "@/lib/schemas";
 import { sceneTitle } from "@/lib/titles";
 import { estimateCost, MODEL_ID, storyModel } from "./ai";
 import { bookArt, stickerKey } from "./art";
@@ -13,20 +14,40 @@ import { captionsPrompt, captionsSchema, tidyCaption, type Captions, type SceneF
 import { headObject, presignView, smallKey } from "./storage";
 
 type DiaryRow = { id: string; title: string; style: StoryStyle; place_name: string; cover_quote: string | null };
-type SceneRow = SceneForCaption & { id: string; order_index: number; landmark_lat: number | null; landmark_lng: number | null; status: string };
-type PhotoRow = { scene_id: string; s3_key: string; width: number | null; height: number | null; created_at: string; kind: "take" | "extra" };
+type SceneRow = SceneForCaption & {
+  id: string;
+  kept_photo_id: string | null;
+  order_index: number;
+  landmark_lat: number | null;
+  landmark_lng: number | null;
+  status: string;
+};
 
 export type AssembleResult = { pages: number; source: "ai" | "cache" | "template"; costEstimate: number };
 
 // ── Captions (AI, cached, with a fallback) ──────────────────────────────
-async function writeCaptions(d: DiaryRow, scenes: SceneRow[], canUseAi: boolean): Promise<{ captions: Captions; source: AssembleResult["source"]; cost: number }> {
+async function writeCaptions(
+  d: DiaryRow,
+  scenes: SceneRow[],
+  canUseAi: boolean,
+): Promise<{ captions: Captions; source: AssembleResult["source"]; cost: number }> {
   const fallback: Captions = {
     cover_quote: d.cover_quote ?? `A ${d.style} in ${d.place_name}.`,
     end_line: "That's a wrap.",
     captions: scenes.map((s) => s.story_beat ?? `${s.scene_title} at ${s.landmark_name}.`),
   };
   const hash = createHash("sha256")
-    .update(JSON.stringify([CAPTION_PROMPT_VERSION, MODEL_ID, d.style, d.title, d.cover_quote, d.place_name, scenes.map((s) => [s.landmark_name, s.scene_title, s.story_beat, s.dialogue])]))
+    .update(
+      JSON.stringify([
+        CAPTION_PROMPT_VERSION,
+        MODEL_ID,
+        d.style,
+        d.title,
+        d.cover_quote,
+        d.place_name,
+        scenes.map((s) => [s.landmark_name, s.scene_title, s.story_beat, s.dialogue]),
+      ]),
+    )
     .digest("hex");
   const { data: cached } = await adminDb().from("ai_cache").select("response_json").eq("hash", hash).maybeSingle();
   if (cached) return { captions: (cached as { response_json: Captions }).response_json, source: "cache", cost: 0 };
@@ -70,27 +91,35 @@ async function photoRef(p: PhotoRow | undefined): Promise<PhotoRef | null> {
   return { key: p.s3_key, small, width: p.width ?? 4, height: p.height ?? 5 };
 }
 
-/** Main photo per scene = its latest take; extras = its newest EXTRAS_PER_SCENE, oldest first. Rows come newest first. */
-function pickPhotos(rows: PhotoRow[]) {
-  const latest = new Map<string, PhotoRow>();
-  const extras = new Map<string, PhotoRow[]>();
-  for (const p of rows) {
-    if (p.kind === "extra") extras.set(p.scene_id, [...(extras.get(p.scene_id) ?? []), p]);
-    else if (!latest.has(p.scene_id)) latest.set(p.scene_id, p);
-  }
-  for (const [id, list] of extras) extras.set(id, list.slice(0, EXTRAS_PER_SCENE).reverse());
-  return { latest, extras };
+async function tripPhotos(userId: string, scenes: Pick<SceneRow, "id" | "kept_photo_id">[]) {
+  if (!scenes.length) return pickPhotos([], []);
+  const ids = scenes.map((s) => s.id);
+  const keptIds = scenes.flatMap((s) => (s.kept_photo_id ? [s.kept_photo_id] : []));
+  if (!keptIds.length) return pickPhotos([], []);
+  const query = () =>
+    adminDb()
+      .from("photos")
+      .select("id, scene_id, s3_key, width, height, created_at, kind")
+      .in("scene_id", ids)
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+  const [main, extras] = await Promise.all([query().in("id", keptIds), query().eq("kind", "extra")]);
+  if (main.error || extras.error || !main.data || !extras.data) throw new Error("Could not read photos");
+  return pickPhotos(
+    scenes,
+    ([...main.data, ...extras.data] as PhotoRow[]).filter((p) => p.s3_key.startsWith("photos/" + userId + "/" + p.scene_id + "/")),
+  );
 }
 
 /**
- * True when the saved storybook no longer matches the trip's photos: a scene was shot or retaken, or an extra
+ * True when the saved storybook no longer matches the trip's photos: a different take was kept, or an extra
  * was added or removed after the book was made. The viewer then offers "Update storybook".
  */
 export async function bookIsStale(userId: string, diaryId: string): Promise<boolean> {
   const db = adminDb();
   const [{ data: pageRows }, { data: sceneRows }] = await Promise.all([
     db.from("pages").select("content_json").eq("diary_id", diaryId).eq("user_id", userId).eq("kind", "scene"),
-    db.from("scenes").select("id").eq("diary_id", diaryId).eq("user_id", userId),
+    db.from("scenes").select("id, kept_photo_id").eq("diary_id", diaryId).eq("user_id", userId),
   ]);
   if (!pageRows || pageRows.length === 0) return false;
   const saved = new Set<string>();
@@ -99,61 +128,44 @@ export async function bookIsStale(userId: string, diaryId: string): Promise<bool
     if (p.photo) saved.add(p.photo.key);
     for (const x of p.extras ?? []) saved.add(x.key);
   }
-  const { data: photoRows } = await db
-    .from("photos")
-    .select("scene_id, s3_key, width, height, created_at, kind")
-    .in(
-      "scene_id",
-      ((sceneRows ?? []) as { id: string }[]).map((s) => s.id),
-    )
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false });
-  const { latest, extras } = pickPhotos((photoRows ?? []) as PhotoRow[]);
-  const current = new Set<string>([...latest.values(), ...[...extras.values()].flat()].map((p) => p.s3_key));
+  if (!sceneRows) return false;
+  const { keys: current } = await tripPhotos(userId, sceneRows);
   return current.size !== saved.size || [...current].some((k) => !saved.has(k));
 }
 
 /** Builds and saves the storybook pages for one of the user's diaries. Never fails on AI problems. */
 export async function assembleBook(userId: string, diaryId: string, canUseAi: boolean): Promise<AssembleResult | { error: string }> {
   const db = adminDb();
-  const { data: diary } = await db.from("diaries").select("id, title, style, place_name, cover_quote").eq("id", diaryId).eq("user_id", userId).maybeSingle();
+  const { data: diary } = await db
+    .from("diaries")
+    .select("id, title, style, place_name, cover_quote")
+    .eq("id", diaryId)
+    .eq("user_id", userId)
+    .maybeSingle();
   if (!diary) return { error: "not_found" };
   const d = diary as DiaryRow;
 
   const { data: sceneData } = await db
     .from("scenes")
-    .select("id, order_index, landmark_name, landmark_lat, landmark_lng, scene_title, story_beat, dialogue, status")
+    .select("id, kept_photo_id, order_index, landmark_name, landmark_lat, landmark_lng, scene_title, story_beat, dialogue, status")
     .eq("diary_id", d.id)
     .eq("user_id", userId)
     .order("order_index");
   const scenes = (sceneData ?? []) as SceneRow[];
   if (scenes.length === 0) return { error: "no_scenes" };
 
-  const { data: photoData } = await db
-    .from("photos")
-    .select("scene_id, s3_key, width, height, created_at, kind")
-    .in(
-      "scene_id",
-      scenes.map((s) => s.id),
-    )
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false });
-  const { latest, extras } = pickPhotos((photoData ?? []) as PhotoRow[]);
-  if (latest.size === 0) return { error: "no_photos" };
+  const selection = await tripPhotos(userId, scenes).catch(() => null);
+  if (!selection) return { error: "db_error" };
+  const { kept, extras } = selection;
+  if (kept.size === 0) return { error: "no_photos" };
 
   const [{ captions, source, cost }, refs, extraRefs] = await Promise.all([
     writeCaptions(d, scenes, canUseAi),
-    Promise.all(scenes.map((s) => photoRef(latest.get(s.id)))),
+    Promise.all(scenes.map((s) => photoRef(kept.get(s.id)))),
     Promise.all(scenes.map(async (s) => (await Promise.all((extras.get(s.id) ?? []).map(photoRef))).filter((r): r is PhotoRef => r !== null))),
   ]);
 
-  // Cover: the first kept take, else the first photo at all.
-  const coverIndex = Math.max(
-    scenes.findIndex((s, i) => s.status === "approved" && refs[i]),
-    0,
-  );
-  const cover = refs[coverIndex] ?? refs.find(Boolean) ?? null;
-
+  const cover = refs.find(Boolean) ?? null;
   const pages: StoredPage[] = [{ kind: "cover", title: d.title, quote: captions.cover_quote, place: d.place_name, photo: cover }];
   const located = scenes.filter((s) => s.landmark_lat != null && s.landmark_lng != null);
   if (located.length >= 2) {
@@ -180,19 +192,8 @@ export async function assembleBook(userId: string, diaryId: string, canUseAi: bo
   });
   pages.push({ kind: "end", line: captions.end_line, place: d.place_name, scenes: scenes.length });
 
-  // Replace the old pages in one go (delete, then insert all).
-  const { error: delError } = await db.from("pages").delete().eq("diary_id", d.id).eq("user_id", userId);
-  if (delError) return { error: "db_error" };
-  const { error: insError } = await db.from("pages").insert(
-    pages.map((p, i) => ({ diary_id: d.id, user_id: userId, order_index: i, kind: p.kind, layout: p.kind === "scene" ? p.layout : p.kind, content_json: p })),
-  );
-  if (insError) return { error: "db_error" };
-  await db
-    .from("diaries")
-    .update({ status: "assembled", cover_photo_key: cover?.key ?? null, updated_at: new Date().toISOString() })
-    .eq("id", d.id)
-    .eq("user_id", userId);
-
+  const { data: saved, error } = await db.rpc("save_storybook", { p_owner: userId, p_trip: d.id, p_pages: pages, p_cover: cover?.key ?? null });
+  if (error || !saved) return { error: "db_error" };
   return { pages: pages.length, source, costEstimate: cost };
 }
 
@@ -205,12 +206,24 @@ async function viewPhoto(p: PhotoRef | null) {
 export async function loadBook(diaryId: string, mapSrc: string | null): Promise<Book | null> {
   const db = adminDb();
   const [{ data: diary }, { data: rows }, { data: sceneRows }, art] = await Promise.all([
-    db.from("diaries").select("title, style, place_name").eq("id", diaryId).maybeSingle(),
+    db.from("diaries").select("title, style, place_name, user_id").eq("id", diaryId).maybeSingle(),
     db.from("pages").select("content_json").eq("diary_id", diaryId).order("order_index"),
-    db.from("scenes").select("order_index, landmark_lat, landmark_lng").eq("diary_id", diaryId).order("order_index"),
+    db.from("scenes").select("id, user_id, kept_photo_id, order_index, landmark_lat, landmark_lng").eq("diary_id", diaryId).order("order_index"),
     bookArt(diaryId).catch(() => ({ cover: null, page: null, stickers: {} as Record<string, string> })),
   ]);
   if (!diary || !rows || rows.length === 0) return null;
+  if (!sceneRows) return null;
+  // Even old saved pages must only sign keys still selected by the owner.
+  const userId = (diary as { user_id: string }).user_id;
+  const { keys, kept } = await tripPhotos(userId, sceneRows);
+  const chosen = new Map(sceneRows.map((s) => [s.order_index + 1, kept.get(s.id)]));
+  const first = sceneRows.map((s) => kept.get(s.id)).find(Boolean);
+  // Keep shared pages current on a change of take, even before the owner next opens the book.
+  async function selected(ref: PhotoRef | null, row: PhotoRow | undefined) {
+    if (!row) return null;
+    return viewPhoto(ref?.key === row.s3_key ? ref : await photoRef(row));
+  }
+  const visible = (ref: PhotoRef | null) => viewPhoto(ref && keys.has(ref.key) ? ref : null);
   const geo = new Map(
     ((sceneRows ?? []) as { order_index: number; landmark_lat: number | null; landmark_lng: number | null }[]).map((s) => [
       s.order_index + 1,
@@ -219,12 +232,12 @@ export async function loadBook(diaryId: string, mapSrc: string | null): Promise<
   );
   const pages: BookPage[] = await Promise.all(
     (rows as { content_json: StoredPage }[]).map(async ({ content_json: p }): Promise<BookPage> => {
-      if (p.kind === "cover") return { ...p, photo: await viewPhoto(p.photo) };
+      if (p.kind === "cover") return { ...p, photo: await selected(p.photo, first) };
       if (p.kind === "scene")
         return {
           ...p,
-          photo: await viewPhoto(p.photo),
-          extras: (await Promise.all((p.extras ?? []).map(viewPhoto))).filter((x): x is NonNullable<typeof x> => x !== null),
+          photo: await selected(p.photo, chosen.get(p.scene)),
+          extras: (await Promise.all((p.extras ?? []).map(visible))).filter((x): x is NonNullable<typeof x> => x !== null),
           sticker: art.stickers[stickerKey(p.landmark)] ?? null,
           geo: geo.get(p.scene) ?? null,
         };

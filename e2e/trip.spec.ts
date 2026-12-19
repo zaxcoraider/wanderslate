@@ -17,6 +17,9 @@ test("a new visitor starts a Kyoto trip, uploads a photo and extra shots, then d
   test.setTimeout(120_000);
   const guard = watchPage(page);
 
+  // Background art and notes would otherwise call paid models, even with a ready-made script.
+  await page.route("**/api/diaries/*/art", (route) => route.fulfill({ json: { ok: true, done: true } }));
+  await page.route("**/api/photos/*/note", (route) => route.fulfill({ json: { ok: true, verdict: null, note: "Review your photo." } }));
   await page.goto("/trips/new");
   await expect(page.getByRole("heading", { name: "Start a trip" })).toBeVisible({ timeout: 30_000 });
   const guest = await page.evaluate(() => JSON.parse(localStorage.getItem("wanderslate:guest") ?? "null")?.email as string | undefined);
@@ -33,7 +36,10 @@ test("a new visitor starts a Kyoto trip, uploads a photo and extra shots, then d
   // Ready-made scripts still walk real landmarks (Amazon Location), never "Spot 1, Spot 2…".
   await expect(page.getByRole("link", { name: /shoot|take|scene/i }).first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/^Spot \d+$/)).toHaveCount(0);
-  await page.getByRole("link", { name: /shoot|take|scene/i }).first().click();
+  await page
+    .getByRole("link", { name: /shoot|take|scene/i })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/shoot\//);
 
   await page.locator('input[type="file"][accept^="image/jpeg"]').setInputFiles("e2e/fixtures/photo.jpg");
@@ -59,6 +65,16 @@ test("a new visitor starts a Kyoto trip, uploads a photo and extra shots, then d
   await expect(page.getByRole("img", { name: /^Extra shot \d$/ })).toHaveCount(2, { timeout: 30_000 });
   expect(await page.locator('img[src*="amazonaws.com"]').first().getAttribute("alt")).not.toMatch(/^Extra shot/);
   await expect(page.getByText("✓ In the can.")).toBeVisible();
+
+  // A new upload must not replace a kept take without the owner's approval.
+  await page.locator('input[type="file"][accept^="image/jpeg"]').setInputFiles(fixture);
+  await expect(page.getByText(/This retake is private/)).toBeVisible({ timeout: 30000 });
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Take 1.*Kept/ })).toBeVisible();
+  await page.getByRole("button", { name: "Use this take" }).click();
+  await expect(page.getByRole("button", { name: /Take 2.*Kept/ })).toBeVisible();
+  await page.getByRole("button", { name: /Use take 1/ }).click();
+  await expect(page.getByRole("button", { name: /Take 1.*Kept/ })).toBeVisible();
 
   // Every scene has walking directions to its landmark.
   await page.goto(page.url().replace(/\/shoot\/.*/, ""));

@@ -15,28 +15,44 @@ export async function GET(request: Request) {
   if (!sceneId.success) return fail(400, "bad_request", "That scene link isn't right.");
   if (!storageConfigured()) return ok({ photo: null, takes: 0, extras: [] });
 
-  const { data, error } = await adminDb()
-    .from("photos")
-    .select("id, s3_key, width, height")
-    .eq("scene_id", sceneId.data)
-    .eq("user_id", user.id)
-    .eq("kind", "take")
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error) return fail(500, "db_error", "We couldn't load that photo. Try again.");
-  const extras = await loadExtras(sceneId.data, user.id);
-  if (!data) return ok({ photo: null, takes: 0, extras });
-  const p = data as { id: string; s3_key: string; width: number; height: number };
-
-  const [takes, note, url] = await Promise.all([
-    adminDb().from("photos").select("id", { count: "exact", head: true }).eq("scene_id", sceneId.data).eq("user_id", user.id).eq("kind", "take"),
-    adminDb().from("director_notes").select("verdict, note").eq("photo_id", p.id).eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  const [history, extras] = await Promise.all([
+    adminDb()
+      .from("photos")
+      .select("id, s3_key, width, height", { count: "exact" })
+      .eq("scene_id", sceneId.data)
+      .eq("user_id", user.id)
+      .eq("kind", "take")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(12),
+    loadExtras(sceneId.data, user.id),
+  ]);
+  if (history.error) return fail(500, "db_error", "Could not load takes. Reload to try again.");
+  const rows = history.data ?? [];
+  const p = rows[0];
+  if (!p) return ok({ photo: null, takes: 0, history: [], extras });
+  const count = history.count ?? rows.length;
+  const [note, url] = await Promise.all([
+    adminDb()
+      .from("director_notes")
+      .select("verdict, note")
+      .eq("photo_id", p.id)
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
     presignView(p.s3_key),
   ]);
   return ok({
     photo: { id: p.id, width: p.width, height: p.height, url },
-    takes: takes.count ?? 1,
+    history: await Promise.all(
+      rows.map(async (row, i) => ({
+        photoId: row.id,
+        number: count - i,
+        url: await presignView(smallKey(row.s3_key)),
+      })),
+    ),
+    takes: count,
     note: (note.data as { verdict: "approve" | "retake"; note: string } | null) ?? null,
     extras,
   });

@@ -139,9 +139,12 @@ const nearbySchema = z.object({
  * small plaques. So each kind of place is searched on its own, businesses are dropped, and the rest
  * are ranked: well-known kinds (castles, monuments, temples, museums) up, markers and "former site of" down.
  */
-export async function nearbyLandmarks(center: LngLat): Promise<Place[]> {
+export async function nearbyLandmarks(center: LngLat, interest?:string): Promise<Place[]> {
+  const searches = [...LANDMARK_SEARCHES] as string[];
+  if(interest==="Views & walks") searches.splice(2,2,"park-recreation_area","landmark-attraction");
+  if(interest==="Art & culture") searches.splice(1,2,"art_museum","history_museum");
   const results = await Promise.allSettled(
-    LANDMARK_SEARCHES.map((cat) =>
+    searches.map((cat) =>
       call(
         "places",
         "search-nearby",

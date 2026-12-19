@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { directionsUrl } from "@/lib/maps";
 import { useParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { readPlan, type Preferences } from "@/lib/planner";
+import { WalkEditor } from "@/components/walk-editor";
+import { CastLine } from "@/components/trip-options";
 import { DeleteTrip } from "@/components/delete-trip";
 import { RequireAuth } from "@/components/require-auth";
 import { RouteMap } from "@/components/route-map";
@@ -25,6 +28,8 @@ function Storyboard() {
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0); // bump to reload
   const [live, setLive] = useState<LiveScript | null>(null);
+  const plan = useMemo(() => readPlan(diary?.preferences), [diary?.preferences]);
+  const [change, setChange] = useState<{ id: string; busy: boolean; message: string } | null>(null);
   const started = useRef(false);
   const art = useTripArt(id, state === "ready" && scenes.length > 0 && live === null);
 
@@ -33,8 +38,18 @@ function Storyboard() {
     void (async () => {
       const db = backend();
       const [d, s] = await Promise.all([
-        db.from("diaries").select("id, title, place_name, style, scene_count, status, cover_quote, place_lat, created_at").eq("id", id).maybeSingle(),
-        db.from("scenes").select("id, order_index, landmark_name, landmark_lat, landmark_lng, scene_title, story_beat, pose, angle, expression, prop, dialogue, status").eq("diary_id", id).order("order_index"),
+        db
+          .from("diaries")
+          .select("id, title, place_name, style, scene_count, status, cover_quote, place_lat, created_at, preferences")
+          .eq("id", id)
+          .maybeSingle(),
+        db
+          .from("scenes")
+          .select(
+            "id, order_index, landmark_name, landmark_lat, landmark_lng, scene_title, story_beat, pose, angle, expression, prop, dialogue, status, original_card, kept_photo_id",
+          )
+          .eq("diary_id", id)
+          .order("order_index"),
       ]);
       if (!alive) return;
       if (d.error || s.error) {
@@ -51,8 +66,30 @@ function Storyboard() {
     };
   }, [id, version]);
 
+  async function rewrite(scene: SceneRow) {
+    if (change?.busy) return;
+    const restore = !!scene.original_card;
+    setChange({ id: scene.id, busy: true, message: restore ? "Restoring…" : "Rewriting this scene…" });
+    const result = await fetch("/api/scenes/" + scene.id + "/rewrite", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ restore }),
+    })
+      .then((r) => r.json())
+      .catch(() => null);
+    if (result?.ok) setVersion((n) => n + 1);
+    const message = result?.ok
+      ? result.fallback
+        ? "AI unavailable. A ready-made direction is in place."
+        : restore
+          ? "Original restored."
+          : "Scene rewritten."
+      : (result?.message ?? "Could not change the scene. Try again.");
+    setChange({ id: scene.id, busy: false, message });
+  }
+
   /** Streams a script from the server. readyMade = no AI: ready-made beats on real landmarks in walking order. */
-  async function writeScript(readyMade = false) {
+  async function writeScript(readyMade = false, order?: string[], preferences?: Preferences) {
     if (!diary || started.current) return;
     started.current = true;
     setError(null);
@@ -61,7 +98,7 @@ function Storyboard() {
       const res = await fetch(`/api/diaries/${diary.id}/story`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ readyMade }),
+        body: JSON.stringify({ readyMade, order, preferences }),
       });
       if (!res.ok || !res.body) {
         const json = await res.json().catch(() => null);
@@ -85,6 +122,7 @@ function Storyboard() {
         }
       }
       if (!done) throw new Error("The connection dropped before the script was saved. Refresh to check, or try again.");
+      setState("loading");
       setLive(null);
       setVersion((v) => v + 1);
     } catch (err) {
@@ -118,12 +156,19 @@ function Storyboard() {
         <p className="text-xs text-slate">
           {STYLE_INFO[diary.style].name} · {diary.place_name}
         </p>
-        <h1 className="title text-2xl">{live?.title ?? diary.title}</h1>
+        <h1 className="title text-2xl wrap-anywhere">{live?.title ?? diary.title}</h1>
+        {plan && scenes.length > 0 && (
+          <p className="mt-2 text-sm text-slate wrap-anywhere">
+            {plan.mode} · {plan.cast.map((c, i) => (c.name || "Traveller " + (i + 1)) + " (" + c.role + ")").join(" · ")}
+          </p>
+        )}
         {(live?.logline ?? diary.cover_quote) && <p className="mt-2 max-w-prose italic">{live?.logline ?? diary.cover_quote}</p>}
       </div>
 
       {live ? (
         <LiveBoard live={live} total={diary.scene_count} />
+      ) : scenes.length === 0 && plan ? (
+        <WalkEditor key={id} trip={diary} initial={plan} write={writeScript} problem={error} />
       ) : scenes.length === 0 ? (
         <section className="space-y-4 rounded border-2 border-dashed border-board p-6">
           <h2 className="title text-lg">The script isn&apos;t written yet</h2>
@@ -157,6 +202,9 @@ function Storyboard() {
           <ol className="space-y-5">
             {scenes.map((s, i) => (
               <li key={s.id} className="drop-in" style={{ animationDelay: `${i * 90}ms` }}>
+                <div className="mb-2">
+                  <CastLine plan={plan} index={s.order_index} />
+                </div>
                 <ShotCard
                   card={{
                     scene: s.order_index + 1,
@@ -170,9 +218,27 @@ function Storyboard() {
                     dialogue: s.dialogue,
                   }}
                 />
+                {s.status === "todo" && diary.status !== "assembled" && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" disabled={change?.busy} onClick={() => rewrite(s)} className="btn px-0 text-sm underline underline-offset-4">
+                      {s.original_card ? "Restore scene" : "Rewrite this scene"}
+                    </button>
+                    {change?.id === s.id && (
+                      <span role="status" className="text-xs text-slate">
+                        {change.message}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <span className={`text-xs ${s.status === "approved" ? "font-bold text-ink" : "text-slate"}`}>
-                    {s.status === "todo" ? "Not shot yet" : s.status === "shot" ? "Shot, not kept yet" : "✓ In the can"}
+                    {s.status === "todo"
+                      ? "Not shot yet"
+                      : s.status === "shot"
+                        ? s.kept_photo_id
+                          ? "Kept · new take private"
+                          : "Shot, not kept yet"
+                        : "✓ In the can"}
                   </span>
                   <span className="flex items-center gap-2">
                     {s.landmark_lat != null && s.landmark_lng != null && (
@@ -183,13 +249,21 @@ function Storyboard() {
                         className="btn-secondary min-h-10 px-3 text-sm"
                         aria-label={`Walking directions to ${s.landmark_name} (opens maps)`}
                       >
-                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.5 0-4.5 2-4.5 4.4C3.5 9.3 8 14.5 8 14.5s4.5-5.2 4.5-8.6c0-2.4-2-4.4-4.5-4.4Z" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="8" cy="6" r="1.6" fill="currentColor" /></svg>
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                          <path
+                            d="M8 1.5c-2.5 0-4.5 2-4.5 4.4C3.5 9.3 8 14.5 8 14.5s4.5-5.2 4.5-8.6c0-2.4-2-4.4-4.5-4.4Z"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                          />
+                          <circle cx="8" cy="6" r="1.6" fill="currentColor" />
+                        </svg>
                         Directions
                       </a>
                     )}
-                  <Link href={`/trips/${diary.id}/shoot/${s.id}`} className={`${s.status === "todo" ? "btn-primary" : "btn-secondary"} text-sm`}>
-                    {s.status === "todo" ? "Shoot this scene" : s.status === "shot" ? "Review the take" : "Retake"}
-                  </Link>
+                    <Link href={`/trips/${diary.id}/shoot/${s.id}`} className={`${s.status === "todo" ? "btn-primary" : "btn-secondary"} text-sm`}>
+                      {s.status === "todo" ? "Shoot this scene" : s.status === "shot" ? "Review the take" : "Retake"}
+                    </Link>
                   </span>
                 </div>
               </li>
@@ -282,8 +356,8 @@ function LiveBoard({ live, total }: { live: LiveScript; total: number }) {
 }
 
 /** Scenes kept / shot / total, as a strip of film frames. */
-function ShootProgress({ scenes }: { scenes: { id: string; status: string }[] }) {
-  const kept = scenes.filter((s) => s.status === "approved").length;
+function ShootProgress({ scenes }: { scenes: SceneRow[] }) {
+  const kept = scenes.filter((s) => s.kept_photo_id).length;
   const shot = scenes.filter((s) => s.status !== "todo").length;
   return (
     <section aria-label="Shoot progress" className="space-y-2">
@@ -297,7 +371,7 @@ function ShootProgress({ scenes }: { scenes: { id: string; status: string }[] })
         {scenes.map((s) => (
           <li
             key={s.id}
-            className={`h-3 flex-1 rounded-sm border border-ink ${s.status === "approved" ? "bg-ink" : s.status === "shot" ? "bg-tape" : "bg-white"}`}
+            className={`h-3 flex-1 rounded-sm border border-ink ${s.kept_photo_id ? "bg-ink" : s.status === "shot" ? "bg-tape" : "bg-white"}`}
           />
         ))}
       </ol>

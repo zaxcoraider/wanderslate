@@ -41,6 +41,8 @@ for (const style of ['adventure', 'heist', 'romance', 'mystery', 'comedy', 'scif
   }
   const asm = await post(`/api/diaries/${diary.id}/assemble`, {})
   const book = await (await fetch(`${app}/api/diaries/${diary.id}/book`, { headers: { cookie } })).json()
+  const scenePages = book.book?.pages.filter(p=>p.kind==='scene') ?? []
+  if (scenePages.length!==4 || !scenePages[0].photo || !scenePages[1].photo || scenePages[2].photo || scenePages[3].photo) throw new Error("Only kept takes should be visible")
   const share = await post(`/api/diaries/${diary.id}/share`, { public: true })
   const page = share.ok ? await fetch(`${app}/d/${share.share.token}`) : { status: 0 }
   results.push({ style, assembled: asm.ok, pages: asm.pages, source: asm.source, bookPages: book.book?.pages.length, kinds: book.book?.pages.map((p) => p.kind[0]).join(''), shared: page.status, link: share.ok ? `${app}/d/${share.share.token}` : null, diary: diary.id, token: share.share?.token })

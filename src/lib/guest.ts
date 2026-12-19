@@ -37,7 +37,10 @@ export function ensureGuest(): Promise<void> {
       const { error } = await auth.signIn.email(old);
       if (!error) return announceAuthChange();
       if (error.status === 0) throw new GuestError(OFFLINE);
-      // The guest is gone (or its details were changed): start a fresh one below.
+      // A server hiccup or rate limit is temporary: keep the only copy of the guest's details and ask to retry.
+      // Anything else (the guest was removed or its details no longer work) can't recover: start a fresh guest below.
+      if (error.status === 429 || (error.status ?? 0) >= 500)
+        throw new GuestError("We couldn't reopen your saved trips. Try again in a minute in this browser.");
     }
 
     const res = await fetch("/api/guest", { method: "POST" });

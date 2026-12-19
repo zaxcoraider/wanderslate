@@ -9,6 +9,7 @@ export type DiaryRow = {
   status: "draft" | "shooting" | "assembled";
   cover_quote: string | null;
   place_lat: number | null;
+  preferences?: unknown;
   created_at: string;
 };
 
@@ -25,5 +26,7 @@ export type SceneRow = {
   expression: string | null;
   prop: string | null;
   dialogue: string | null;
+  original_card?: unknown;
+  kept_photo_id?: string | null;
   status: "todo" | "shot" | "approved";
 };

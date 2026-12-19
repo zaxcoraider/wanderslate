@@ -1,0 +1,11 @@
+Wanderslate · local migration preparation · AWS Amplify Gen 3
+AWS Agent Toolkit aws-amplify skill v3, backend-migrations-create and backend-auth-grants-rls
+
+$ AWS_AMPLIFY_CONTAINER_RUNTIME=finch aws amplifygen3 local migration create --description "trip planner and kept takes" --profile wanderslate
+ok: true
+filename: 20261219122829_trip_planner_and_kept_takes.sql
+
+$ AWS_AMPLIFY_CONTAINER_RUNTIME=finch aws amplifygen3 local migration apply --profile wanderslate
+connection_error: [Errno 1] Operation not permitted
+The sandbox could not reach the local stack. No Amplify migration or deployment confirmed.
+Separate in-memory PostgreSQL checks used synthetic users and trips.

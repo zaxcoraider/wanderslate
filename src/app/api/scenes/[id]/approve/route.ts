@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 const bodySchema = z.object({ photo_id: z.uuid() });
 
-// POST /api/scenes/:id/approve → "Use this take": the latest photo becomes the scene's take.
+// POST /api/scenes/:id/approve → "Use this take": the selected photo becomes the scene's take.
 // The user always decides (rules.md 2.5), whatever the director said.
 export async function POST(request: Request, ctx: RouteContext<"/api/scenes/[id]/approve">) {
   const user = await getServerUser();
@@ -17,20 +17,21 @@ export async function POST(request: Request, ctx: RouteContext<"/api/scenes/[id]
   if (!id.success || !body.success) return fail(400, "bad_request", "That take link isn't right.");
 
   const db = adminDb();
-  const { data: latest, error } = await db
+  const { data: selected, error } = await db
     .from("photos")
     .select("id")
     .eq("scene_id", id.data)
     .eq("user_id", user.id)
     .eq("kind", "take")
-    .order("created_at", { ascending: false })
-    .limit(1)
+    .eq("id", body.data.photo_id)
     .maybeSingle();
   if (error) return fail(500, "db_error", "We couldn't save that. Try again.");
-  if (!latest) return fail(404, "not_found", "Take a photo for this scene first.");
-  if ((latest as { id: string }).id !== body.data.photo_id) return fail(409, "stale", "There's a newer take for this scene. Reload the page.");
-
-  const { error: updateError } = await db.from("scenes").update({ status: "approved" }).eq("id", id.data).eq("user_id", user.id);
+  if (!selected) return fail(404, "not_found", "Choose a take from this scene.");
+  const { error: updateError } = await db
+    .from("scenes")
+    .update({ status: "approved", kept_photo_id: body.data.photo_id })
+    .eq("id", id.data)
+    .eq("user_id", user.id);
   if (updateError) return fail(500, "db_error", "We couldn't save that. Try again.");
   return ok({ status: "approved" });
 }

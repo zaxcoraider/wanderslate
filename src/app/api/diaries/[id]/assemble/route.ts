@@ -11,11 +11,11 @@ export const maxDuration = 30;
 const MESSAGES: Record<string, [number, string]> = {
   not_found: [404, "We couldn't find that trip."],
   no_scenes: [409, "Write the script first, then shoot your scenes."],
-  no_photos: [409, "Shoot at least one scene first. Your photos make the diary."],
+  no_photos: [409, "Choose “Use this take” on at least one photo first."],
   db_error: [500, "We couldn't save the storybook pages. Try again."],
 };
 
-// POST /api/diaries/:id/assemble → builds the storybook pages from the script and the latest takes.
+// POST /api/diaries/:id/assemble → builds the storybook pages from the script and the kept takes.
 // Signed in → owns the diary → AI captions within limits (else ready-made captions).
 export async function POST(_request: Request, ctx: RouteContext<"/api/diaries/[id]/assemble">) {
   const user = await getServerUser();

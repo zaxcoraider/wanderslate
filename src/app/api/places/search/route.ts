@@ -1,3 +1,5 @@
+import { checkLimit, recordUsage } from "@/server/limits";
+import { LOCATION_COST_PER_SEARCH } from "@/server/config";
 import { z } from "zod";
 import { getServerUser } from "@/server/auth";
 import { fail, ok } from "@/server/http";
@@ -14,7 +16,10 @@ export async function GET(request: Request) {
   const q = query.safeParse(new URL(request.url).searchParams.get("q"));
   if (!q.success) return ok({ places: [] });
   if (!locationConfigured()) return fail(503, "maps_off", "Place search isn't switched on yet. Type the place name and continue.");
+  const limit = await checkLimit(user.id, "search");
+  if (!limit.ok) return fail(429, limit.reason, "Place search is paused. Type a place to use a ready-made script.");
   try {
+    await recordUsage(user.id, "search", LOCATION_COST_PER_SEARCH);
     // Suggest first (it knows travel places); geocode if Suggest fails or finds nothing.
     let places = await suggestPlaces(q.data).catch((err: unknown) => {
       console.error("places/suggest failed, using geocode", err);
@@ -22,7 +27,14 @@ export async function GET(request: Request) {
     });
     if (places.length === 0) places = await geocode(q.data);
     return ok({
-      places: places.map((p) => ({ id: p.id, name: p.name, address: p.address, lng: p.position[0], lat: p.position[1], broad: BROAD_PLACE_TYPES.has(p.category ?? "") })),
+      places: places.map((p) => ({
+        id: p.id,
+        name: p.name,
+        address: p.address,
+        lng: p.position[0],
+        lat: p.position[1],
+        broad: BROAD_PLACE_TYPES.has(p.category ?? ""),
+      })),
     });
   } catch (err) {
     console.error("places/search failed", err);

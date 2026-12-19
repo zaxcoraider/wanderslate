@@ -21,12 +21,14 @@ export function PlacePicker({ id, value, onChange }: { id?: string; value: Picke
 
   function search(q: string) {
     clearTimeout(timer.current);
+    lastQuery.current=q;
+    setActive(-1);
+    setResults([]);
     if (q.trim().length < 2) {
       setResults([]);
       return;
     }
     timer.current = setTimeout(async () => {
-      lastQuery.current = q;
       try {
         const res = await fetch(`/api/places/search?q=${encodeURIComponent(q)}`);
         const json = await res.json();
@@ -41,12 +43,15 @@ export function PlacePicker({ id, value, onChange }: { id?: string; value: Picke
         setOpen(true);
         setActive(-1);
       } catch {
+        if(lastQuery.current!==q)return;
         setHint("You seem to be offline. You can still type the place and continue.");
       }
     }, 350);
   }
 
   function choose(s: Suggestion) {
+    clearTimeout(timer.current);
+    lastQuery.current="";
     setText(s.address);
     setOpen(false);
     setResults([]);

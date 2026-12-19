@@ -34,7 +34,7 @@ try {
   const fake = await db.from("usage_events").insert({ user_id: userId, kind: "story", cost_estimate: AI_MONTHLY_CAP_USD + 0.01 }).select("id");
   if (fake.error) throw fake.error;
   const capped = await checkLimit(userId, "note");
-  results.push([`spend over $${AI_MONTHLY_CAP_USD} → paused for every user`, !capped.ok && capped.reason === "ai_paused"]);
+  results.push([`spend over $${AI_MONTHLY_CAP_USD} → paused for every user`, !capped.ok && capped.reason === "monthly_cap"]);
   await db.from("usage_events").delete().eq("user_id", userId);
 
   results.push(["fake spend removed → allowed again", (await checkLimit(userId, "note")).ok]);
