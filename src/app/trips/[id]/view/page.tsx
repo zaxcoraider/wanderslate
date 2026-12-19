@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Flipbook } from "@/components/diary/flipbook";
 import { RequireAuth } from "@/components/require-auth";
 import type { Book } from "@/lib/book";
@@ -33,8 +33,8 @@ function Viewer() {
     };
   }, [id]);
 
-  async function assemble() {
-    setBusy("Making your storybook…");
+  async function assemble(label = "Making your storybook…") {
+    setBusy(label);
     setNotice(null);
     const res = await post(`/api/diaries/${id}/assemble`, {});
     if (!res.ok) setNotice(res.message);
@@ -42,6 +42,17 @@ function Viewer() {
     await load();
     setBusy(null);
   }
+
+  // New photos since the book was made: update it on open, once. Captions are cached, so this rarely
+  // costs AI. If it fails, the "Update storybook" banner stays as the way to retry.
+  const autoUpdated = useRef(false);
+  const stale = state.kind === "ready" && state.stale;
+  useEffect(() => {
+    if (!stale || autoUpdated.current) return;
+    autoUpdated.current = true;
+    void assemble("Updating your storybook with your new photos…");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once when the book turns out to be stale
+  }, [stale]);
 
   async function setSharing(on: boolean) {
     setBusy(on ? "Making a share link…" : "Turning off the link…");
@@ -95,14 +106,14 @@ function Viewer() {
           ending. Scenes you haven&apos;t shot get an empty frame, and you can make it again any time.
         </p>
         {status}
-        <button type="button" className="btn-primary w-full sm:w-auto" onClick={assemble} disabled={!!busy}>
+        <button type="button" className="btn-primary w-full sm:w-auto" onClick={() => assemble()} disabled={!!busy}>
           Make the storybook
         </button>
       </div>
     );
   }
 
-  const { book, share, stale } = state;
+  const { book, share } = state;
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 print:max-w-none print:p-0">
       <div className="flex items-center justify-between gap-3 print:hidden">
@@ -117,7 +128,7 @@ function Viewer() {
           <p className="text-sm">
             <span className="font-bold">You&apos;ve shot new photos since this storybook was made.</span> Update it to put them in.
           </p>
-          <button type="button" className="btn-primary shrink-0" onClick={assemble}>
+          <button type="button" className="btn-primary shrink-0" onClick={() => assemble()}>
             Update storybook
           </button>
         </div>
@@ -139,7 +150,7 @@ function Viewer() {
               <button type="button" className="btn-secondary" onClick={() => window.print()} disabled={!!busy}>
                 Export PDF
               </button>
-              <button type="button" className="btn-secondary" onClick={assemble} disabled={!!busy}>
+              <button type="button" className="btn-secondary" onClick={() => assemble()} disabled={!!busy}>
                 Make it again
               </button>
             </div>
