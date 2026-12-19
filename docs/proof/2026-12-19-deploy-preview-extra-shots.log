@@ -1,0 +1,30 @@
+$ aws amplifygen3 deploy --env preview  # extra shots (photos.kind migration), via aws-amplify skill, Sat Dec 19 15:51:27 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.7s
+
+DeploymentID t53hzcc85f created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/t53hzcc85f
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 8.0s (1 applied, 4 skipped)
+  ✓ Built in 20s
+  ✓ Deployed in 8.3s
+  ✓ Deployment succeeded! (38s)
+✓ Backend READY on branch source-upload: 1 migration applied (20261219120000_photo_extras), 4 already applied; /health answers 200 after 3s
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200 after 3s
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: Docker is not running or not installed. The deployed database commands run psql in a container. Start Docker, which runs psql. Install Docker (https://docs.docker.com/get-docker/), then start Docker Desktop, or the Docker daemon on Linux. Finch is running: to use it instead, re-run with AWS_AMPLIFY_CONTAINER_RUNTIME=finch, or set "containerRuntime": "finch" in amplify.local.json. Or pass --psql (or AWS_AMPLIFY_PSQL_BIN) with a psql 16+ on this machine.
+  Run it: aws amplifygen3 db lint --env preview
+The change reaches all visitors in about 5 to 10 seconds.
+
+$ aws amplifygen3 db lint --env preview
+Warning: plpgsql_check extension not installed; skipping plpgsql function checks (catalog and security checks still run)
+schema  object        line  level    lint          message                                                                                                                                                                                                                                                                                             
+------  ------------  ----  -------  ------------  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+public  ai_cache            warning  no_api_grant  neither anon nor authenticated has a privilege on it, so every Data API request on it fails with permission denied (42501); GRANT SELECT, INSERT, UPDATE, DELETE ON public.ai_cache TO authenticated (with row level security policies), or ignore this if the Data API is not meant to reach it    
+public  app_settings        warning  no_api_grant  neither anon nor authenticated has a privilege on it, so every Data API request on it fails with permission denied (42501); GRANT SELECT, INSERT, UPDATE, DELETE ON public.app_settings TO authenticated (with row level security policies), or ignore this if the Data API is not meant to reach it
+public  art_assets          warning  no_api_grant  neither anon nor authenticated has a privilege on it, so every Data API request on it fails with permission denied (42501); GRANT SELECT, INSERT, UPDATE, DELETE ON public.art_assets TO authenticated (with row level security policies), or ignore this if the Data API is not meant to reach it  
+public  guest_passes        warning  no_api_grant  neither anon nor authenticated has a privilege on it, so every Data API request on it fails with permission denied (42501); GRANT SELECT, INSERT, UPDATE, DELETE ON public.guest_passes TO authenticated (with row level security policies), or ignore this if the Data API is not meant to reach it
+(4 rows)

@@ -1,0 +1,21 @@
+$ aws amplifygen3 deploy --env production  # extra shots (photos.kind migration), via aws-amplify skill, Sat Dec 19 15:53:05 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 1.0s
+
+DeploymentID 2mce65oalg created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/2mce65oalg
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 8.7s (1 applied, 4 skipped)
+  ✓ Built in 21s
+  ✓ Deployed in 8.2s
+  ✓ Deployment succeeded! (40s)
+✓ Backend READY on branch production: 1 migration applied (20261219120000_photo_extras), 4 already applied; /health answers 200 after 3s
+✓ https://wanderslate.amplify.app answers 200 after 4s
+Warning: warning no_api_grant public.ai_cache: neither anon nor authenticated has a privilege on it, so every Data API request on it fails with permission denied (42501); GRANT SELECT, INSERT, UPDATE, DELETE ON public.ai_cache TO authenticated (with row level security policies), or ignore this if the Data API is not meant to reach it
+Warning: warning no_api_grant public.app_settings: neither anon nor authenticated has a privilege on it, so every Data API request on it fails with permission denied (42501); GRANT SELECT, INSERT, UPDATE, DELETE ON public.app_settings TO authenticated (with row level security policies), or ignore this if the Data API is not meant to reach it
+Warning: warning no_api_grant public.art_assets: neither anon nor authenticated has a privilege on it, so every Data API request on it fails with permission denied (42501); GRANT SELECT, INSERT, UPDATE, DELETE ON public.art_assets TO authenticated (with row level security policies), or ignore this if the Data API is not meant to reach it
+Warning: warning no_api_grant public.guest_passes: neither anon nor authenticated has a privilege on it, so every Data API request on it fails with permission denied (42501); GRANT SELECT, INSERT, UPDATE, DELETE ON public.guest_passes TO authenticated (with row level security policies), or ignore this if the Data API is not meant to reach it
+The change reaches all visitors in about 5 to 10 seconds.

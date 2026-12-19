@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { ShotCard } from "@/components/shot-card";
 import { backend, friendlyError } from "@/lib/backend";
 import { PhotoError, preparePhoto } from "@/lib/prepare-photo";
+import { EXTRAS_PER_SCENE } from "@/lib/schemas";
 import type { SceneRow } from "@/lib/types";
 
 export default function ShootPage() {
@@ -19,6 +20,7 @@ type Phase = { kind: "idle" } | { kind: "working"; label: string } | { kind: "er
 /** The director's answer for the current take. verdict null = no verdict (paused, limit, fallback). */
 type Note = { verdict: "approve" | "retake" | null; note: string };
 type Take = { photoId: string; url: string; number: number };
+type Extra = { id: string; url: string };
 
 function Shoot() {
   const { id, sceneId } = useParams<{ id: string; sceneId: string }>();
@@ -28,6 +30,8 @@ function Shoot() {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
+  const extrasInput = useRef<HTMLInputElement>(null);
+  const [extras, setExtras] = useState<Extra[]>([]);
 
   useEffect(() => {
     void (async () => {
@@ -40,6 +44,7 @@ function Shoot() {
       if (error) return setPhase({ kind: "error", message: friendlyError(error) });
       setScene((data as SceneRow | null) ?? null);
       const res = await fetch(`/api/photos?scene_id=${sceneId}`).then((r) => r.json()).catch(() => null);
+      if (res?.ok) setExtras(res.extras ?? []);
       if (res?.ok && res.photo) {
         setTake({ photoId: res.photo.id, url: res.photo.url, number: res.takes });
         if (res.note) setNote(res.note);
@@ -52,18 +57,7 @@ function Shoot() {
     e.target.value = "";
     if (!file) return;
     try {
-      setPhase({ kind: "working", label: "Preparing your photo…" });
-      const prepared = await preparePhoto(file);
-
-      setPhase({ kind: "working", label: "Uploading…" });
-      const link = await postJson("/api/photos/upload-url", { scene_id: sceneId, content_type: "image/jpeg", size: prepared.blob.size });
-      const puts = await Promise.all([
-        fetch(link.url, { method: "PUT", body: prepared.blob, headers: { "content-type": "image/jpeg" } }),
-        fetch(link.small_url, { method: "PUT", body: prepared.small, headers: { "content-type": "image/jpeg" } }),
-      ]);
-      if (puts.some((r) => !r.ok)) throw new PhotoError("The upload didn't finish. Check your connection and try again.");
-
-      const saved = await postJson("/api/photos/confirm", { scene_id: sceneId, key: link.key, width: prepared.width, height: prepared.height });
+      const saved = await uploadPhoto(sceneId, file, "take", (label) => setPhase({ kind: "working", label }));
       setTake((t) => ({ photoId: saved.photo_id, url: saved.view_url, number: (t?.number ?? 0) + 1 }));
       setNote(null);
       setScene((sc) => (sc ? { ...sc, status: "shot" } : sc));
@@ -75,6 +69,41 @@ function Shoot() {
     } catch (err) {
       setPhase({ kind: "error", message: err instanceof PhotoError ? err.message : "Something went wrong. Check your connection and try again." });
     }
+  }
+
+  /** Extra shots: several photos at once, uploaded one by one, up to the limit. No director's note. */
+  async function onExtras(e: ChangeEvent<HTMLInputElement>) {
+    const room = EXTRAS_PER_SCENE - extras.length;
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length === 0 || room <= 0) return;
+    const picked = files.slice(0, room);
+    let added = 0;
+    try {
+      for (const [n, file] of picked.entries()) {
+        const of = picked.length > 1 ? ` ${n + 1} of ${picked.length}` : "";
+        const saved = await uploadPhoto(sceneId, file, "extra", (label) => setPhase({ kind: "working", label: label.replace("…", `${of}…`) }));
+        setExtras((xs) => [...xs, { id: saved.photo_id, url: saved.view_url }]);
+        added++;
+      }
+      setPhase(
+        files.length > room
+          ? { kind: "error", message: `Added ${added}. A scene holds ${EXTRAS_PER_SCENE} extra shots, so we skipped the rest.` }
+          : { kind: "idle" },
+      );
+    } catch (err) {
+      const why = err instanceof PhotoError ? err.message : "Something went wrong. Check your connection and try again.";
+      setPhase({ kind: "error", message: added > 0 ? `Added ${added}, then: ${why}` : why });
+    }
+  }
+
+  async function removeExtra(x: Extra) {
+    setPhase({ kind: "working", label: "Removing the photo…" });
+    const res = await fetch(`/api/photos/${x.id}`, { method: "DELETE" }).catch(() => null);
+    const body = (await res?.json().catch(() => null)) as { ok: boolean; message?: string } | null;
+    if (!res?.ok || !body?.ok) return setPhase({ kind: "error", message: body?.message ?? "We couldn't remove that photo. Check your connection and try again." });
+    setExtras((xs) => xs.filter((y) => y.id !== x.id));
+    setPhase({ kind: "idle" });
   }
 
   async function askDirector() {
@@ -186,6 +215,46 @@ function Shoot() {
         </button>
       )}
 
+      {/* Opens once the main take is kept; stays open after a retake so existing extras can still be managed. */}
+      {(scene.status === "approved" || extras.length > 0) && (
+        <section aria-labelledby="extras-heading" className="space-y-3 rounded border border-board/60 bg-white p-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="extras-heading" className="title text-lg">
+              Extra shots
+            </h2>
+            <span className="text-xs text-slate">
+              {extras.length} of {EXTRAS_PER_SCENE}
+            </span>
+          </div>
+          <p className="text-sm text-slate">More photos from this spot. They appear as small snapshots under your main take in the storybook.</p>
+          {extras.length > 0 && (
+            <ul className="grid grid-cols-4 gap-2">
+              {extras.map((x, n) => (
+                <li key={x.id} className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed S3 URL */}
+                  <img src={x.url} alt={`Extra shot ${n + 1}`} className="aspect-square w-full rounded border border-ink/20 object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => removeExtra(x)}
+                    disabled={busy}
+                    aria-label={`Remove extra shot ${n + 1}`}
+                    className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full border border-ink bg-paper text-sm font-bold shadow"
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <input ref={extrasInput} type="file" accept="image/*" multiple className="hidden" onChange={onExtras} />
+          {extras.length < EXTRAS_PER_SCENE && (
+            <button type="button" className="btn-secondary w-full" disabled={busy} onClick={() => extrasInput.current?.click()}>
+              + Add more photos
+            </button>
+          )}
+        </section>
+      )}
+
       {scene.status === "approved" && phase.kind !== "working" && (
         <Link href={`/trips/${id}`} className="btn-secondary w-full">
           Back to the storyboard
@@ -209,11 +278,28 @@ function Shoot() {
           {take ? `Retake (take ${take.number + 1})` : "Take photo"}
         </button>
         <button type="button" className="btn-secondary flex-1" disabled={busy} onClick={() => galleryInput.current?.click()}>
-          Upload from gallery
+          {take ? "Retake from gallery" : "Upload from gallery"}
         </button>
       </div>
     </div>
   );
+}
+
+/** Prepares (JPEG, no EXIF), uploads both copies, then records the photo. Throws PhotoError with a sentence for people. */
+async function uploadPhoto(sceneId: string, file: File, kind: "take" | "extra", progress: (label: string) => void) {
+  progress("Preparing your photo…");
+  const prepared = await preparePhoto(file);
+  progress("Uploading…");
+  const link = await postJson("/api/photos/upload-url", { scene_id: sceneId, content_type: "image/jpeg", size: prepared.blob.size });
+  const puts = await Promise.all([
+    fetch(link.url, { method: "PUT", body: prepared.blob, headers: { "content-type": "image/jpeg" } }),
+    fetch(link.small_url, { method: "PUT", body: prepared.small, headers: { "content-type": "image/jpeg" } }),
+  ]);
+  if (puts.some((r) => !r.ok)) throw new PhotoError("The upload didn't finish. Check your connection and try again.");
+  return postJson("/api/photos/confirm", { scene_id: sceneId, key: link.key, width: prepared.width, height: prepared.height, kind }) as Promise<{
+    photo_id: string;
+    view_url: string;
+  }>;
 }
 
 async function postJson(url: string, body: unknown) {

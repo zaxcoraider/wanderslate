@@ -22,7 +22,7 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/photos/[id
   if (!storageConfigured()) return fail(503, "storage_off", "Photos aren't switched on yet. Try again later.");
 
   const db = adminDb();
-  const { data: photo, error } = await db.from("photos").select("id, scene_id, s3_key").eq("id", id.data).eq("user_id", user.id).maybeSingle();
+  const { data: photo, error } = await db.from("photos").select("id, scene_id, s3_key").eq("id", id.data).eq("user_id", user.id).eq("kind", "take").maybeSingle();
   if (error) return fail(500, "db_error", "We couldn't load that photo. Try again.");
   if (!photo) return fail(404, "not_found", "We couldn't find that photo.");
   const p = photo as { id: string; scene_id: string; s3_key: string };

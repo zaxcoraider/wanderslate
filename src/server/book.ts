@@ -3,7 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { generateText, Output } from "ai";
 import { ACT_HEADINGS, actStarts, type Book, type BookPage, type PhotoRef, type SceneLayout, type StoredPage } from "@/lib/book";
-import type { StoryStyle } from "@/lib/schemas";
+import { EXTRAS_PER_SCENE, type StoryStyle } from "@/lib/schemas";
 import { estimateCost, MODEL_ID, storyModel } from "./ai";
 import { bookArt, stickerKey } from "./art";
 import { AI_TIMEOUT_MS, CAPTION_PROMPT_VERSION } from "./config";
@@ -13,7 +13,7 @@ import { headObject, presignView, smallKey } from "./storage";
 
 type DiaryRow = { id: string; title: string; style: StoryStyle; place_name: string; cover_quote: string | null };
 type SceneRow = SceneForCaption & { id: string; order_index: number; landmark_lat: number | null; landmark_lng: number | null; status: string };
-type PhotoRow = { scene_id: string; s3_key: string; width: number | null; height: number | null; created_at: string };
+type PhotoRow = { scene_id: string; s3_key: string; width: number | null; height: number | null; created_at: string; kind: "take" | "extra" };
 
 export type AssembleResult = { pages: number; source: "ai" | "cache" | "template"; costEstimate: number };
 
@@ -87,18 +87,27 @@ export async function assembleBook(userId: string, diaryId: string, canUseAi: bo
 
   const { data: photoData } = await db
     .from("photos")
-    .select("scene_id, s3_key, width, height, created_at")
+    .select("scene_id, s3_key, width, height, created_at, kind")
     .in(
       "scene_id",
       scenes.map((s) => s.id),
     )
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
+  // Main photo = the latest take. Extras keep the order they were added (the query is newest first).
   const latest = new Map<string, PhotoRow>();
-  for (const p of (photoData ?? []) as PhotoRow[]) if (!latest.has(p.scene_id)) latest.set(p.scene_id, p);
+  const extras = new Map<string, PhotoRow[]>();
+  for (const p of (photoData ?? []) as PhotoRow[]) {
+    if (p.kind === "extra") extras.set(p.scene_id, [...(extras.get(p.scene_id) ?? []), p]);
+    else if (!latest.has(p.scene_id)) latest.set(p.scene_id, p);
+  }
   if (latest.size === 0) return { error: "no_photos" };
 
-  const [{ captions, source, cost }, refs] = await Promise.all([writeCaptions(d, scenes, canUseAi), Promise.all(scenes.map((s) => photoRef(latest.get(s.id))))]);
+  const [{ captions, source, cost }, refs, extraRefs] = await Promise.all([
+    writeCaptions(d, scenes, canUseAi),
+    Promise.all(scenes.map((s) => photoRef(latest.get(s.id)))),
+    Promise.all(scenes.map(async (s) => (await Promise.all((extras.get(s.id) ?? []).slice(0, EXTRAS_PER_SCENE).reverse().map(photoRef))).filter((r): r is PhotoRef => r !== null))),
+  ]);
 
   // Cover: the first kept take, else the first photo at all.
   const coverIndex = Math.max(
@@ -128,6 +137,7 @@ export async function assembleBook(userId: string, diaryId: string, canUseAi: bo
       caption: captions.captions[i] ?? s.story_beat ?? "",
       dialogue: s.dialogue,
       photo: refs[i] ?? null,
+      extras: extraRefs[i] ?? [],
     });
   });
   pages.push({ kind: "end", line: captions.end_line, place: d.place_name, scenes: scenes.length });
@@ -172,7 +182,14 @@ export async function loadBook(diaryId: string, mapSrc: string | null): Promise<
   const pages: BookPage[] = await Promise.all(
     (rows as { content_json: StoredPage }[]).map(async ({ content_json: p }): Promise<BookPage> => {
       if (p.kind === "cover") return { ...p, photo: await viewPhoto(p.photo) };
-      if (p.kind === "scene") return { ...p, photo: await viewPhoto(p.photo), sticker: art.stickers[stickerKey(p.landmark)] ?? null, geo: geo.get(p.scene) ?? null };
+      if (p.kind === "scene")
+        return {
+          ...p,
+          photo: await viewPhoto(p.photo),
+          extras: (await Promise.all((p.extras ?? []).map(viewPhoto))).filter((x): x is NonNullable<typeof x> => x !== null),
+          sticker: art.stickers[stickerKey(p.landmark)] ?? null,
+          geo: geo.get(p.scene) ?? null,
+        };
       return p;
     }),
   );

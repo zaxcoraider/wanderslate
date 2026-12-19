@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PHOTO_MAX_BYTES } from "@/lib/schemas";
+import { EXTRAS_PER_SCENE, PHOTO_MAX_BYTES } from "@/lib/schemas";
 import { getServerUser } from "@/server/auth";
 import { adminDb } from "@/server/db";
 import { fail, ok } from "@/server/http";
@@ -13,6 +13,7 @@ const confirmSchema = z.object({
   key: z.string().max(300),
   width: z.number().int().positive().max(8000),
   height: z.number().int().positive().max(8000),
+  kind: z.enum(["take", "extra"]).default("take"),
 });
 
 // After the browser uploads: check the object is ours, is a small JPEG with no EXIF, then record it.
@@ -23,12 +24,19 @@ export async function POST(request: Request) {
 
   const parsed = confirmSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail(400, "bad_request", "Something was off with that upload. Try again.");
-  const { scene_id, key, width, height } = parsed.data;
+  const { scene_id, key, width, height, kind } = parsed.data;
   if (!keyBelongsTo(key, user.id, scene_id)) return fail(403, "forbidden", "That upload doesn't belong to you.");
 
   const db = adminDb();
   const { data: scene } = await db.from("scenes").select("id").eq("id", scene_id).eq("user_id", user.id).maybeSingle();
   if (!scene) return fail(404, "not_found", "We couldn't find that scene.");
+  if (kind === "extra") {
+    const { count } = await db.from("photos").select("id", { count: "exact", head: true }).eq("scene_id", scene_id).eq("user_id", user.id).eq("kind", "extra");
+    if ((count ?? 0) >= EXTRAS_PER_SCENE) {
+      await Promise.all([deleteObject(key), deleteObject(smallKey(key))]).catch(() => undefined);
+      return fail(409, "extras_full", `This scene already has ${EXTRAS_PER_SCENE} extra shots. Remove one to add another.`);
+    }
+  }
 
   // Both the full photo and its small review copy must be JPEGs within size, with no EXIF.
   const small = smallKey(key);
@@ -40,13 +48,14 @@ export async function POST(request: Request) {
 
   const { data: photo, error } = await db
     .from("photos")
-    .insert({ scene_id, user_id: user.id, s3_key: key, width, height, exif_stripped: true })
+    .insert({ scene_id, user_id: user.id, s3_key: key, width, height, exif_stripped: true, kind })
     .select("id")
     .single();
   if (error || !photo) return fail(500, "db_error", "We saved the photo but couldn't record it. Try again.");
-  await db.from("scenes").update({ status: "shot" }).eq("id", scene_id).eq("user_id", user.id);
+  // Only a new take changes the scene (it now needs keeping again); extras don't.
+  if (kind === "take") await db.from("scenes").update({ status: "shot" }).eq("id", scene_id).eq("user_id", user.id);
 
-  return ok({ photo_id: (photo as { id: string }).id, view_url: await presignView(key) });
+  return ok({ photo_id: (photo as { id: string }).id, view_url: await presignView(kind === "extra" ? small : key) });
 }
 
 async function checkJpeg(key: string, maxBytes: number) {

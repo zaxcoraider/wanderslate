@@ -26,6 +26,8 @@ export type NewDiary = z.infer<typeof newDiarySchema>;
 
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
+/** Extra shots: bonus photos per scene, besides the main take. */
+export const EXTRAS_PER_SCENE = 4;
 
 export const uploadRequestSchema = z.object({
   scene_id: z.uuid(),

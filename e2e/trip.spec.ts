@@ -13,7 +13,7 @@ const local = /localhost|127\.0\.0\.1/.test(base);
 const allowed = local || (process.env.E2E_ALLOW_SIGNUP === "1" && /^https:\/\/preview-/.test(base));
 test.skip(!allowed, "creates a guest: local stack, or preview with E2E_ALLOW_SIGNUP=1");
 
-test("a new visitor starts a Kyoto trip, uploads a photo, then deletes the trip, no sign-up", async ({ page }) => {
+test("a new visitor starts a Kyoto trip, uploads a photo and extra shots, then deletes the trip, no sign-up", async ({ page }) => {
   test.setTimeout(120_000);
   const guard = watchPage(page);
 
@@ -43,6 +43,23 @@ test("a new visitor starts a Kyoto trip, uploads a photo, then deletes the trip,
   expect(await shot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   const photoUrl = await shot.getAttribute("src");
 
+  // Extra shots: open once the take is kept; several at once; removable; never replace the main take.
+  await expect(page.getByRole("heading", { name: "Extra shots" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Use this take" }).click();
+  await expect(page.getByText("✓ In the can.")).toBeVisible({ timeout: 15_000 });
+  const fixture = "e2e/fixtures/photo.jpg";
+  await page.locator('input[type="file"][multiple]').setInputFiles([fixture, fixture, fixture]);
+  const extras = page.getByRole("img", { name: /^Extra shot \d$/ });
+  await expect(extras).toHaveCount(3, { timeout: 60_000 });
+  await expect(page.getByText("3 of 4")).toBeVisible();
+  const extraUrl = await extras.first().getAttribute("src");
+  await page.getByRole("button", { name: "Remove extra shot 2" }).click();
+  await expect(extras).toHaveCount(2, { timeout: 15_000 });
+  await page.reload();
+  await expect(page.getByRole("img", { name: /^Extra shot \d$/ })).toHaveCount(2, { timeout: 30_000 });
+  expect(await page.locator('img[src*="amazonaws.com"]').first().getAttribute("alt")).not.toMatch(/^Extra shot/);
+  await expect(page.getByText("✓ In the can.")).toBeVisible();
+
   // Every scene has walking directions to its landmark.
   await page.goto(page.url().replace(/\/shoot\/.*/, ""));
   await expect(page.getByRole("link", { name: /^Walking directions to / }).first()).toHaveAttribute("href", /google\.com\/maps\/dir/);
@@ -52,5 +69,6 @@ test("a new visitor starts a Kyoto trip, uploads a photo, then deletes the trip,
   await page.getByRole("button", { name: "Delete for good" }).click();
   await expect(page).toHaveURL(/\/trips$/);
   expect([403, 404]).toContain((await page.request.get(photoUrl!)).status());
+  expect([403, 404]).toContain((await page.request.get(extraUrl!)).status());
   guard.check();
 });

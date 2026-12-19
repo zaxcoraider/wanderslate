@@ -177,6 +177,15 @@ export function BookPageView({
               )}
               {page.dialogue && <p className="bk-subtitle">{page.dialogue}</p>}
             </div>
+            {page.extras && page.extras.length > 0 && (
+              <ul className="bk-extras" aria-label="Extra shots">
+                {page.extras.map((x, n) => (
+                  <li key={x.url} className="bk-extra">
+                    <Img photo={x} alt={`Extra shot ${n + 1} at ${page.landmark}`} />
+                  </li>
+                ))}
+              </ul>
+            )}
             <p className="bk-caption">{page.caption}</p>
             {page.geo && (
               <p className="bk-maplinks">

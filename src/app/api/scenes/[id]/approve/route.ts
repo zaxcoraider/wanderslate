@@ -22,6 +22,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/scenes/[id]
     .select("id")
     .eq("scene_id", id.data)
     .eq("user_id", user.id)
+    .eq("kind", "take")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();

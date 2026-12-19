@@ -21,6 +21,8 @@ export type PageContent<P> =
       caption: string;
       dialogue: string | null;
       photo: P | null;
+      /** Extra shots for this scene (a small strip under the photo). Missing on books made before Dec 19. */
+      extras?: P[];
       /** Filled in when served: the landmark's AI sticker and its location for map links. */
       sticker?: string | null;
       geo?: [number, number] | null;
