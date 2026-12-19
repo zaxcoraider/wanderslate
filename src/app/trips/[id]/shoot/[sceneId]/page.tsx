@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { CastLine } from "@/components/trip-options";
 import { readPlan, type Preferences } from "@/lib/planner";
 import { ShotCard } from "@/components/shot-card";
+import { CardSkeleton } from "@/components/skeleton";
 import { backend, friendlyError } from "@/lib/backend";
 import { PhotoError, preparePhoto } from "@/lib/prepare-photo";
 import { EXTRAS_PER_SCENE } from "@/lib/schemas";
@@ -147,7 +148,7 @@ function Shoot() {
     }
   }
 
-  if (scene === undefined && phase.kind !== "error") return <p className="mx-auto w-full max-w-3xl pt-4 text-slate">Loading the shot card…</p>;
+  if (scene === undefined && phase.kind !== "error") return <CardSkeleton label="Loading the shot card…" />;
   if (!scene)
     return (
       <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">

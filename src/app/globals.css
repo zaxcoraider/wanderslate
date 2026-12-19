@@ -146,3 +146,30 @@ body {
     }
   }
 }
+
+/* Loading placeholders: storyboard-blue bars with a slow shimmer (still with reduced motion). */
+.skeleton {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-board) 22%, white);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-board) 22%, white) 30%, color-mix(in srgb, var(--color-board) 10%, white) 50%, color-mix(in srgb, var(--color-board) 22%, white) 70%) 0 0 / 300% 100%;
+    animation: skeleton 1.4s ease-in-out infinite;
+  }
+  @keyframes skeleton {
+    to {
+      background-position: -100% 0;
+    }
+  }
+}
+
+/* Phone bottom bar: room for it at the bottom of the page, and the offline strip sits just above it. */
+@media (max-width: 39.99rem) {
+  html.has-bottom-nav {
+    --bottom-nav: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+  html.has-bottom-nav body {
+    padding-bottom: var(--bottom-nav);
+  }
+}

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { fullScreen } from "@/components/bottom-nav";
 import { MiniGlobe } from "@/components/mini-globe";
+import { useCurrentTrip } from "@/lib/current-trip";
 
 export function SiteHeader() {
   const path = usePathname();
@@ -23,10 +25,14 @@ export function SiteHeader() {
     };
   }, [open]);
 
+  const current = useCurrentTrip();
   const links = [
     { href: "/demo", label: "Demo" },
     { href: "/trips", label: "My trips" },
+    ...(current ? [{ href: `/trips/${current.id}`, label: "This trip" }] : []),
   ];
+  // On phones the bottom bar carries the links; the menu button only shows where that bar is hidden.
+  const phoneMenu = fullScreen(path);
   const here = (href: string) => (path === href || path.startsWith(href + "/") ? "page" : undefined);
 
   return (
@@ -51,7 +57,7 @@ export function SiteHeader() {
             Start a trip
           </Link>
 
-          <div ref={menu} className="relative sm:hidden">
+          <div ref={menu} className={`relative sm:hidden ${phoneMenu ? "" : "hidden"}`}>
             <button
               type="button"
               aria-expanded={open}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { forgetTrip } from "@/lib/current-trip";
 import { useState } from "react";
 
 /** "Delete this trip", with an in-page confirm step (no browser dialog). Deletes photos too. */
@@ -19,6 +20,7 @@ export function DeleteTrip({ id, title }: { id: string; title: string }) {
       setStep("confirm");
       return;
     }
+    forgetTrip(id);
     router.push("/trips");
   }
 

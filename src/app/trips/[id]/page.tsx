@@ -11,6 +11,8 @@ import { DeleteTrip } from "@/components/delete-trip";
 import { RequireAuth } from "@/components/require-auth";
 import { RouteMap } from "@/components/route-map";
 import { ShotCard } from "@/components/shot-card";
+import { CardSkeleton } from "@/components/skeleton";
+import { forgetTrip, setCurrentTrip } from "@/lib/current-trip";
 import { backend, friendlyError } from "@/lib/backend";
 import { STYLE_INFO } from "@/lib/schemas";
 import { useTripArt } from "@/lib/use-trip-art";
@@ -56,8 +58,12 @@ function Storyboard() {
         setError(friendlyError(d.error ?? s.error));
         return setState("error");
       }
-      if (!d.data) return setState("missing");
+      if (!d.data) {
+        forgetTrip(id);
+        return setState("missing");
+      }
       setDiary(d.data as DiaryRow);
+      setCurrentTrip({ id, title: (d.data as DiaryRow).title });
       setScenes((s.data ?? []) as SceneRow[]);
       setState("ready");
     })();
@@ -133,7 +139,7 @@ function Storyboard() {
     }
   }
 
-  if (state === "loading") return <p className="mx-auto w-full max-w-3xl pt-4 text-slate">Loading the storyboard…</p>;
+  if (state === "loading") return <CardSkeleton label="Loading the storyboard…" />;
   if (state === "missing")
     return (
       <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
@@ -153,6 +159,9 @@ function Storyboard() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <div>
+        <Link href="/trips" className="mb-3 inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline">
+          ← My trips
+        </Link>
         <p className="text-xs text-slate">
           {STYLE_INFO[diary.style].name} · {diary.place_name}
         </p>

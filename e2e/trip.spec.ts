@@ -51,7 +51,8 @@ test("a new visitor starts a Kyoto trip, uploads a photo and extra shots, then d
   await expect(page.getByRole("button", { name: "Use this take" })).toBeVisible({ timeout: 30_000 });
   const shot = page.locator('img[src*="amazonaws.com"]').first();
   await expect(shot).toBeVisible();
-  expect(await shot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  // Wait for the signed S3 image to finish loading before checking it really decoded.
+  await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth), { timeout: 15_000 }).toBeGreaterThan(0);
   const photoUrl = await shot.getAttribute("src");
 
   // Extra shots: open once the take is kept; several at once; removable; never replace the main take.

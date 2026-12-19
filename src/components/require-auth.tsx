@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { CardSkeleton } from "@/components/skeleton";
 import { ensureGuest } from "@/lib/guest";
 import { useSession, type SessionUser } from "@/lib/use-session";
 
@@ -28,7 +29,7 @@ export function RequireAuth({ children }: { children: (user: SessionUser) => Rea
     );
   }
   if (session.status !== "signed-in") {
-    return <p className="mx-auto w-full max-w-3xl pt-4 text-slate">Getting your trips ready…</p>;
+    return <CardSkeleton label="Getting your trips ready…" />;
   }
   return <>{children(session.user)}</>;
 }

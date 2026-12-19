@@ -1,0 +1,19 @@
+$ aws amplifygen3 deploy --env preview  # Phone bottom bar, current trip shortcut, loading placeholders, back links, via aws-amplify skill, Sat Dec 19 20:40:56 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 5.8s
+
+DeploymentID 0krue9v3y9 created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/0krue9v3y9
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 6.8s (0 applied, 7 skipped)
+  ✓ Built in 20s
+  ✓ Deployed in 9.1s
+  ✓ Deployment succeeded! (38s)
+✓ Backend READY on branch source-upload: no new migrations, 7 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200 after 1s
+The change reaches all visitors in about 5 to 10 seconds.
+  9 passed (21.6s)
+  20 passed (32.3s)

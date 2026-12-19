@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TripListSkeleton } from "@/components/skeleton";
 import { useEffect, useState } from "react";
 import { RequireAuth } from "@/components/require-auth";
 import { backend, friendlyError } from "@/lib/backend";
@@ -40,7 +41,7 @@ function DiaryList() {
           {error}
         </p>
       )}
-      {!error && diaries === null && <p className="text-slate">Loading your trips…</p>}
+      {!error && diaries === null && <TripListSkeleton />}
       {diaries?.length === 0 && (
         <div className="space-y-4 rounded border-2 border-dashed border-board p-8 text-center">
           <p className="title text-lg">Nothing in the can yet.</p>
