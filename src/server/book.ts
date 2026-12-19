@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { generateText, Output } from "ai";
 import { ACT_HEADINGS, actStarts, type Book, type BookPage, type PhotoRef, type SceneLayout, type StoredPage } from "@/lib/book";
 import { EXTRAS_PER_SCENE, type StoryStyle } from "@/lib/schemas";
+import { sceneTitle } from "@/lib/titles";
 import { estimateCost, MODEL_ID, storyModel } from "./ai";
 import { bookArt, stickerKey } from "./art";
 import { AI_TIMEOUT_MS, CAPTION_PROMPT_VERSION } from "./config";
@@ -69,6 +70,49 @@ async function photoRef(p: PhotoRow | undefined): Promise<PhotoRef | null> {
   return { key: p.s3_key, small, width: p.width ?? 4, height: p.height ?? 5 };
 }
 
+/** Main photo per scene = its latest take; extras = its newest EXTRAS_PER_SCENE, oldest first. Rows come newest first. */
+function pickPhotos(rows: PhotoRow[]) {
+  const latest = new Map<string, PhotoRow>();
+  const extras = new Map<string, PhotoRow[]>();
+  for (const p of rows) {
+    if (p.kind === "extra") extras.set(p.scene_id, [...(extras.get(p.scene_id) ?? []), p]);
+    else if (!latest.has(p.scene_id)) latest.set(p.scene_id, p);
+  }
+  for (const [id, list] of extras) extras.set(id, list.slice(0, EXTRAS_PER_SCENE).reverse());
+  return { latest, extras };
+}
+
+/**
+ * True when the saved storybook no longer matches the trip's photos: a scene was shot or retaken, or an extra
+ * was added or removed after the book was made. The viewer then offers "Update storybook".
+ */
+export async function bookIsStale(userId: string, diaryId: string): Promise<boolean> {
+  const db = adminDb();
+  const [{ data: pageRows }, { data: sceneRows }] = await Promise.all([
+    db.from("pages").select("content_json").eq("diary_id", diaryId).eq("user_id", userId).eq("kind", "scene"),
+    db.from("scenes").select("id").eq("diary_id", diaryId).eq("user_id", userId),
+  ]);
+  if (!pageRows || pageRows.length === 0) return false;
+  const saved = new Set<string>();
+  for (const { content_json: p } of pageRows as { content_json: StoredPage }[]) {
+    if (p.kind !== "scene") continue;
+    if (p.photo) saved.add(p.photo.key);
+    for (const x of p.extras ?? []) saved.add(x.key);
+  }
+  const { data: photoRows } = await db
+    .from("photos")
+    .select("scene_id, s3_key, width, height, created_at, kind")
+    .in(
+      "scene_id",
+      ((sceneRows ?? []) as { id: string }[]).map((s) => s.id),
+    )
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+  const { latest, extras } = pickPhotos((photoRows ?? []) as PhotoRow[]);
+  const current = new Set<string>([...latest.values(), ...[...extras.values()].flat()].map((p) => p.s3_key));
+  return current.size !== saved.size || [...current].some((k) => !saved.has(k));
+}
+
 /** Builds and saves the storybook pages for one of the user's diaries. Never fails on AI problems. */
 export async function assembleBook(userId: string, diaryId: string, canUseAi: boolean): Promise<AssembleResult | { error: string }> {
   const db = adminDb();
@@ -94,19 +138,13 @@ export async function assembleBook(userId: string, diaryId: string, canUseAi: bo
     )
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
-  // Main photo = the latest take. Extras keep the order they were added (the query is newest first).
-  const latest = new Map<string, PhotoRow>();
-  const extras = new Map<string, PhotoRow[]>();
-  for (const p of (photoData ?? []) as PhotoRow[]) {
-    if (p.kind === "extra") extras.set(p.scene_id, [...(extras.get(p.scene_id) ?? []), p]);
-    else if (!latest.has(p.scene_id)) latest.set(p.scene_id, p);
-  }
+  const { latest, extras } = pickPhotos((photoData ?? []) as PhotoRow[]);
   if (latest.size === 0) return { error: "no_photos" };
 
   const [{ captions, source, cost }, refs, extraRefs] = await Promise.all([
     writeCaptions(d, scenes, canUseAi),
     Promise.all(scenes.map((s) => photoRef(latest.get(s.id)))),
-    Promise.all(scenes.map(async (s) => (await Promise.all((extras.get(s.id) ?? []).slice(0, EXTRAS_PER_SCENE).reverse().map(photoRef))).filter((r): r is PhotoRef => r !== null))),
+    Promise.all(scenes.map(async (s) => (await Promise.all((extras.get(s.id) ?? []).map(photoRef))).filter((r): r is PhotoRef => r !== null))),
   ]);
 
   // Cover: the first kept take, else the first photo at all.
@@ -133,7 +171,7 @@ export async function assembleBook(userId: string, diaryId: string, canUseAi: bo
       layout,
       scene: i + 1,
       landmark: s.landmark_name,
-      title: s.scene_title,
+      title: sceneTitle(s.scene_title, s.landmark_name),
       caption: captions.captions[i] ?? s.story_beat ?? "",
       dialogue: s.dialogue,
       photo: refs[i] ?? null,

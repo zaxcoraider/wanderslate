@@ -1,3 +1,4 @@
+import { sceneTitle } from "@/lib/titles";
 import "server-only";
 
 import { createHash } from "node:crypto";
@@ -71,7 +72,7 @@ function toScene(i: number, place: Place | undefined, fields: Omit<StoryScene, "
     landmark_lng: place?.position[0] ?? null,
     landmark_lat: place?.position[1] ?? null,
     place_id: place?.id ?? null,
-    scene_title: cap(fields.scene_title),
+    scene_title: cap(sceneTitle(fields.scene_title, place?.name ?? fallbackName)),
     story_beat: cap(fields.story_beat),
     pose: cap(fields.pose),
     angle: cap(fields.angle),

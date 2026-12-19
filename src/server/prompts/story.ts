@@ -60,6 +60,9 @@ export function pickPrompt(style: StoryStyle, placeName: string, candidates: Pla
     instructions: `You are the director of a short travel film shot on a phone. ${STYLE_PACKS[style]}
 Choose the ${count} real places that make the best ${style} story and the most photogenic, recognisable backdrops.
 Prefer famous landmarks, monuments, gardens and museums over shops, restaurants or unclear names.
+Skip anything a visitor would not recognise as a landmark: societies, churches' offices, charities, roads, signs,
+art slogans, and names that are long transliterations of an organisation (for example "... Fojiao Wenhua Xiehui").
+The trip is a walk of about an hour: prefer places close together over hills, reservoirs and trails.
 Pick only from the candidate list, by id. Never invent a place.
 Write the title and logline about "you", the traveller. Never assume their gender (no he, she, him, her).`,
     prompt: `Trip location: ${fence("place", placeName)}
@@ -72,7 +75,7 @@ Return a title, a logline, and exactly ${count} different candidate ids.`,
 // ── Step 2: write one shot card per place, in walking order ─────────────
 export const sceneSchema = z.object({
   landmark_id: z.string().describe("The id of the place this scene is shot at, from the list, in the given order"),
-  scene_title: z.string().min(2).max(60),
+  scene_title: z.string().min(2).max(60).describe("2 to 5 words. Never include the place name: it is printed right above the title"),
   story_beat: z.string().min(10).max(240).describe("What happens in the story here, 1-2 sentences, second person"),
   pose: z.string().min(5).max(160).describe("Exactly how to stand or move"),
   angle: z.string().min(5).max(140).describe("Camera position and framing, with the landmark visible"),

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 export type PickedPlace = { name: string; address: string; lat: number | null; lng: number | null };
 
-type Suggestion = { id: string; name: string; address: string; lat: number; lng: number };
+type Suggestion = { id: string; name: string; address: string; lat: number; lng: number; broad?: boolean };
 
 /** A text box with real place suggestions from Amazon Location. Free text still works if search is down. */
 export function PlacePicker({ id, value, onChange }: { id?: string; value: PickedPlace | null; onChange: (p: PickedPlace | null) => void }) {
@@ -51,6 +51,8 @@ export function PlacePicker({ id, value, onChange }: { id?: string; value: Picke
     setOpen(false);
     setResults([]);
     onChange({ name: s.name, address: s.address, lat: s.lat, lng: s.lng });
+    // A whole country or region is too big for a walk: say where the trip will start.
+    setHint(s.broad ? `${s.name} is a big area, so your walk starts near its main city. For somewhere else, type a neighbourhood or landmark instead.` : null);
   }
 
   return (

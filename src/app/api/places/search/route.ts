@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getServerUser } from "@/server/auth";
 import { fail, ok } from "@/server/http";
-import { geocode, locationConfigured } from "@/server/location";
+import { BROAD_PLACE_TYPES, geocode, locationConfigured, suggestPlaces } from "@/server/location";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +15,15 @@ export async function GET(request: Request) {
   if (!q.success) return ok({ places: [] });
   if (!locationConfigured()) return fail(503, "maps_off", "Place search isn't switched on yet. Type the place name and continue.");
   try {
-    const places = await geocode(q.data);
-    return ok({ places: places.map((p) => ({ id: p.id, name: p.name, address: p.address, lng: p.position[0], lat: p.position[1] })) });
+    // Suggest first (it knows travel places); geocode if Suggest fails or finds nothing.
+    let places = await suggestPlaces(q.data).catch((err: unknown) => {
+      console.error("places/suggest failed, using geocode", err);
+      return [];
+    });
+    if (places.length === 0) places = await geocode(q.data);
+    return ok({
+      places: places.map((p) => ({ id: p.id, name: p.name, address: p.address, lng: p.position[0], lat: p.position[1], broad: BROAD_PLACE_TYPES.has(p.category ?? "") })),
+    });
   } catch (err) {
     console.error("places/search failed", err);
     return fail(502, "maps_error", "Place search didn't answer. Try again, or type the place name and continue.");

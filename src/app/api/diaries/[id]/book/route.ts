@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { getServerUser } from "@/server/auth";
-import { loadBook } from "@/server/book";
+import { bookIsStale, loadBook } from "@/server/book";
 import { adminDb } from "@/server/db";
 import { fail, ok } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/diaries/:id/book → the owner's assembled storybook (null if not assembled yet) + share state.
+// GET /api/diaries/:id/book → the owner's assembled storybook (null if not assembled yet), whether newer photos
+// are missing from it (stale), and share state.
 export async function GET(_request: Request, ctx: RouteContext<"/api/diaries/[id]/book">) {
   const user = await getServerUser();
   if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
@@ -18,6 +19,6 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/diaries/[id
   if (!diary) return fail(404, "not_found", "We couldn't find that trip.");
   const d = diary as { id: string; share_token: string | null; is_public: boolean };
 
-  const book = await loadBook(d.id, `/api/diaries/${d.id}/map`);
-  return ok({ book, share: d.is_public && d.share_token ? { token: d.share_token } : null });
+  const [book, stale] = await Promise.all([loadBook(d.id, `/api/diaries/${d.id}/map`), bookIsStale(user.id, d.id).catch(() => false)]);
+  return ok({ book, stale: !!book && stale, share: d.is_public && d.share_token ? { token: d.share_token } : null });
 }

@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env preview  # stale storybook banner, Suggest place search, short titles, landmark name filter, via aws-amplify skill, Sat Dec 19 16:41:50 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.9s
+
+DeploymentID b42z3fknjb created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/b42z3fknjb
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 7.9s (0 applied, 5 skipped)
+  ✓ Built in 19s
+  ✓ Deployed in 8.8s
+  ✓ Deployment succeeded! (37s)
+✓ Backend READY on branch source-upload: no new migrations, 5 already applied; /health answers 200 after 3s
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200 after 3s
+The change reaches all visitors in about 5 to 10 seconds.

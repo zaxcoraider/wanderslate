@@ -12,7 +12,7 @@ export default function DiaryViewerPage() {
   return <RequireAuth>{() => <Viewer />}</RequireAuth>;
 }
 
-type State = { kind: "loading" } | { kind: "ready"; book: Book | null; share: { token: string } | null } | { kind: "error"; message: string };
+type State = { kind: "loading" } | { kind: "ready"; book: Book | null; stale: boolean; share: { token: string } | null } | { kind: "error"; message: string };
 
 function Viewer() {
   const { id } = useParams<{ id: string }>();
@@ -102,7 +102,7 @@ function Viewer() {
     );
   }
 
-  const { book, share } = state;
+  const { book, share, stale } = state;
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 print:max-w-none print:p-0">
       <div className="flex items-center justify-between gap-3 print:hidden">
@@ -112,6 +112,16 @@ function Viewer() {
         <h1 className="title truncate text-lg">{book.title}</h1>
       </div>
       {status}
+      {stale && !busy && (
+        <div role="status" className="flex flex-col gap-3 rounded border-2 border-tape bg-white p-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
+          <p className="text-sm">
+            <span className="font-bold">You&apos;ve shot new photos since this storybook was made.</span> Update it to put them in.
+          </p>
+          <button type="button" className="btn-primary shrink-0" onClick={assemble}>
+            Update storybook
+          </button>
+        </div>
+      )}
       <Flipbook
         book={book}
         toolbar={
@@ -152,7 +162,7 @@ function Viewer() {
 async function fetchBook(id: string): Promise<State> {
   const res = await fetch(`/api/diaries/${id}/book`).then((r) => r.json()).catch(() => null);
   if (!res?.ok) return { kind: "error", message: res?.message ?? "We couldn't load your storybook. Check your connection and try again." };
-  return { kind: "ready", book: res.book, share: res.share };
+  return { kind: "ready", book: res.book, stale: !!res.stale, share: res.share };
 }
 
 async function post(url: string, body: unknown) {

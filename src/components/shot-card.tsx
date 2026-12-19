@@ -1,3 +1,5 @@
+import { sceneTitle } from "@/lib/titles";
+
 export type ShotCardData = {
   scene: number;
   take?: number;
@@ -34,7 +36,7 @@ export function ShotCard({ card, className = "" }: { card: ShotCardData; classNa
         </dl>
       </header>
       <div className="space-y-2 p-4">
-        <h3 className="title text-lg">{card.title}</h3>
+        <h3 className="title text-lg">{sceneTitle(card.title, card.location)}</h3>
         {card.beat && <p className="text-sm">{card.beat}</p>}
         <dl className="space-y-1 text-sm">
           {rows.map(([label, value]) =>

@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # stale storybook banner, Suggest place search, short titles, landmark name filter, via aws-amplify skill, Sat Dec 19 16:45:17 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.9s
+
+DeploymentID e5f1blpsdp created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/e5f1blpsdp
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 10s (0 applied, 5 skipped)
+  ✓ Built in 20s
+  ✓ Deployed in 8.2s
+  ✓ Deployment succeeded! (41s)
+✓ Backend READY on branch production: no new migrations, 5 already applied; /health answers 200 after 3s
+✓ https://wanderslate.amplify.app answers 200 after 3s
+The change reaches all visitors in about 5 to 10 seconds.

@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 import { fitMap, MAP_SIZES, zoomFor2x, type MapShape } from "@/lib/map-fit";
+import { looksTransliterated, ORGANISATION_NAME, STREET_NAME } from "@/lib/landmark-names";
 import { CANDIDATE_LIMIT, CANDIDATE_RADIUS_M, LOCATION_REGION, LOCATION_TIMEOUT_MS } from "./config";
 
 // Amazon Location Service (Places v2 + Routes v2) through its REST API with a restricted
@@ -64,6 +65,57 @@ export async function geocode(query: string): Promise<Place[]> {
     position: r.Position as LngLat,
     category: r.PlaceType,
   }));
+}
+
+const suggestSchema = z.object({
+  ResultItems: z
+    .array(
+      z.object({
+        SuggestResultItemType: z.string(),
+        Title: z.string(),
+        Place: z
+          .object({
+            PlaceId: z.string(),
+            PlaceType: z.string().optional(),
+            Position: position.optional(),
+            Address: z.object({ Label: z.string().optional() }).partial().optional(),
+          })
+          .optional(),
+      }),
+    )
+    .default([]),
+});
+
+/** Place types that cover a whole country or region: a trip there starts near its main city. */
+export const BROAD_PLACE_TYPES = new Set(["Country", "Region", "SubRegion"]);
+
+/**
+ * Search-box suggestions (Places v2 Suggest). Unlike geocode, which is built for addresses and turns
+ * "Bali" into Paris or "Goa" into a town in the Philippines, Suggest knows places people travel to.
+ */
+export async function suggestPlaces(query: string): Promise<Place[]> {
+  const data = await call("places", "suggest", { QueryText: query, MaxResults: 6, Language: "en", BiasPosition: [0, 20], AdditionalFeatures: ["Core"] }, suggestSchema);
+  const places: Place[] = data.ResultItems.flatMap((r) =>
+    r.SuggestResultItemType === "Place" && r.Place?.Position
+      ? [
+          {
+            id: r.Place.PlaceId,
+            name: r.Title.split(",")[0]!.trim(),
+            address: r.Place.Address?.Label ?? r.Title,
+            position: r.Place.Position as LngLat,
+            category: r.Place.PlaceType,
+          },
+        ]
+      : [],
+  );
+  // Some regions sit at their geographic middle ("Hong Kong SAR" is in the hills). If the results also
+  // hold the region's own city ("Hong Kong, Hong Kong SAR"), start a walk there instead.
+  for (const p of places) {
+    if (!BROAD_PLACE_TYPES.has(p.category ?? "")) continue;
+    const city = places.find((c) => c.category === "Locality" && c.address.toLowerCase().includes(p.name.toLowerCase()));
+    if (city) p.position = city.position;
+  }
+  return places.slice(0, 5);
 }
 
 const nearbySchema = z.object({
@@ -173,7 +225,7 @@ const MARKER_NAME = /\b(former|site of|remains|ruins?|place of origin|explanatio
 const FAMOUS_KIND = /\b(castle|palace|fort|temple|shrine|pagoda|cathedral|basilica|church|mosque|synagogue|gate|gateway|tower|bridge|terminus|museum|fountain|garden|park|market|square|piazza|place|plaza|monastery|abbey|memorial|mahal|mandir|masjid)\b/i;
 
 function isBusiness(name: string, cats: string[]) {
-  if (BUSINESS_NAME.test(name)) return true;
+  if (BUSINESS_NAME.test(name) || ORGANISATION_NAME.test(name)) return true;
   // A business that also calls itself an attraction (tour firms, shops): every category is a business one.
   const strong = cats.filter((c) => !BUSINESS_CATEGORIES.has(c) && c !== "landmark-attraction");
   return cats.length > 0 && strong.length === 0 && cats.some((c) => BUSINESS_CATEGORIES.has(c));
@@ -185,6 +237,8 @@ function landmarkScore(name: string, cats: string[], distanceM = 0) {
   if (FAMOUS_KIND.test(name)) score += 1.5;
   if (MARKER_NAME.test(name)) score -= 3;
   if (!/[a-z]/i.test(name)) score -= 1; // no English name: harder for a visitor to find
+  if (looksTransliterated(name)) score -= 3; // "Baoguo Si Xianggang Fojiao Wenhua Xiehui": an organisation, not a sight
+  if (STREET_NAME.test(name)) score -= 3; // "Hennessy Road" filed as a religious place
   return score - distanceM / 2000; // nearer is a little better: it's a walk
 }
 
