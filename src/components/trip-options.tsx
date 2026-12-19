@@ -48,7 +48,7 @@ export function TripOptions({ plan, onChange }: { plan: Preferences; onChange: (
       </fieldset>
       <details className="rounded border border-board bg-white px-3">
         <summary className="cursor-pointer py-3 font-bold text-sm">Names &amp; roles ({plan.cast.length})</summary>
-        <p className="text-xs text-slate">Optional nicknames stay on your private shot cards. Only roles go to the script writer.</p>
+        <p className="text-xs text-slate">Optional nicknames show only on your own shot cards. The script writer sees roles, never names.</p>
         {plan.cast.map((p, i) => (
           <div key={i} className="my-3 grid grid-cols-2 gap-2">
             <input

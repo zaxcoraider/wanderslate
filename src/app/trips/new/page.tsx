@@ -1,5 +1,6 @@
 "use client";
 
+import { StylePoster } from "@/components/style-poster";
 import { TripOptions } from "@/components/trip-options";
 import { DEFAULT_PLAN, preferenceSchema } from "@/lib/planner";
 import { useRouter } from "next/navigation";
@@ -23,6 +24,28 @@ function NewDiaryForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [placeError, setPlaceError] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
+  const placeName = place?.name.split(",")[0]?.trim() ?? "";
+
+  /** Step 1 must have a place before moving on. Our own message, not the browser's. */
+  function placeProblem() {
+    if (!place?.name.trim() || place.name.trim().length < 2) return "Type where you're going: a city, area or landmark.";
+    if (custom && place.lat == null) return "Pick a place from the suggestions for a custom walk, or choose Quick trip.";
+    return null;
+  }
+  function go(to: number) {
+    if (to > 0 && step === 0) {
+      const problem = placeProblem();
+      if (problem) {
+        setPlaceError(problem);
+        document.getElementById("place")?.focus();
+        return;
+      }
+    }
+    setError(null);
+    setStep(to);
+    requestAnimationFrame(() => document.getElementById("step-heading")?.focus());
+  }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -38,7 +61,7 @@ function NewDiaryForm() {
       const issue = parsed.error.issues[0];
       if (issue?.path[0] === "place_name") {
         setPlaceError(issue.message);
-        document.getElementById("place")?.focus();
+        setStep(0);
         return;
       }
       return setError(issue?.message ?? "Check the form and try again.");
@@ -46,7 +69,7 @@ function NewDiaryForm() {
     const preferences = custom ? preferenceSchema.safeParse(plan) : null;
     if (preferences && !preferences.success) return setError("Please check your cast and walking preferences.");
     if (custom && parsed.data.place_lat == null) {
-      document.getElementById("place")?.focus();
+      setStep(0);
       return setPlaceError("Pick a place from the suggestions for a custom walk, or choose Quick trip.");
     }
     setBusy(true);
@@ -62,120 +85,208 @@ function NewDiaryForm() {
     router.push(`/trips/${(data as { id: string }).id}`);
   }
 
-  return (
-    <form onSubmit={submit} noValidate className="mx-auto w-full max-w-2xl space-y-8">
-      <h1 className="title text-2xl">Start a trip</h1>
+  const steps = ["Where", "Who", "Style", "Ready"];
+  const castNames = plan.cast.map((c) => c.name.trim()).filter(Boolean);
+  const minutes = custom ? plan.minutes : scenes * 10 + 30;
 
-      <div className="space-y-2">
-        <label htmlFor="place" className="title block text-lg">
-          Where are you going?
-        </label>
-        <PlacePicker
-          id="place"
-          value={place}
-          onChange={(p) => {
-            setPlace(p);
-            if (p) setPlaceError(null);
-          }}
-        />
-        {placeError && (
-          <p role="alert" className="border-l-4 border-take pl-3 text-sm text-take">
-            {placeError}
-          </p>
-        )}
+  return (
+    <form
+      onSubmit={(e) => {
+        if (step < 3) {
+          e.preventDefault();
+          return go(step + 1);
+        }
+        return submit(e);
+      }}
+      noValidate
+      className="mx-auto w-full max-w-2xl space-y-7"
+    >
+      <div className="space-y-3">
+        <h1 className="title text-2xl">Start a trip</h1>
+        {/* Progress as a strip of slate tabs. Done steps can be reopened; later ones open with Next. */}
+        <ol className="grid grid-cols-4 gap-1.5" aria-label="Steps">
+          {steps.map((name, i) => (
+            <li key={name}>
+              <button
+                type="button"
+                disabled={i > step}
+                aria-current={i === step ? "step" : undefined}
+                onClick={() => go(i)}
+                className={`w-full border-t-4 pt-1.5 text-left text-xs disabled:cursor-default ${i < step ? "border-ink" : i === step ? "border-tape font-bold" : "border-board/50 text-slate"}`}
+              >
+                {i + 1}. {name}
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
 
-      <section className="space-y-4">
-        <div className="grid grid-cols-2 rounded-md border border-board bg-white p-1">
-          {["Quick trip", "Plan my walk"].map((name, i) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={custom === !!i}
-              className="btn px-2 text-sm aria-pressed:bg-ink aria-pressed:text-paper"
-              onClick={() => {
-                setCustom(!!i);
-                setPlaceError(null);
-              }}
-            >
-              {name}
-            </button>
-          ))}
+      {step === 0 && (
+        <div className="space-y-2">
+          <label htmlFor="place" id="step-heading" tabIndex={-1} className="title block text-xl outline-none">
+            Where are you going?
+          </label>
+          <PlacePicker
+            id="place"
+            value={place}
+            onChange={(p) => {
+              setPlace(p);
+              if (p) setPlaceError(null);
+            }}
+          />
+          {placeError && (
+            <p role="alert" className="border-l-4 border-take pl-3 text-sm text-take">
+              {placeError}
+            </p>
+          )}
+          <p className="text-sm text-slate">A city, a neighbourhood or a landmark. We find real places to film nearby.</p>
         </div>
-        {custom ? (
-          <TripOptions plan={plan} onChange={setPlan} />
-        ) : (
-          <p className="text-sm text-slate">We’ll choose the stops. Pick “Plan my walk” to add people, set a time limit or choose landmarks.</p>
-        )}
-      </section>
-      {custom ? (
-        <label className="block space-y-2">
-          <span className="title block text-lg">Story style</span>
-          <select className="field w-full text-sm" value={style} onChange={(e) => setStyle(e.target.value as StoryStyle)}>
-            {STORY_STYLES.map((s) => (
-              <option value={s} key={s}>
-                {STYLE_INFO[s].name}
-              </option>
-            ))}
-          </select>
-          <span className="block text-sm text-slate">{STYLE_INFO[style].tagline}</span>
-        </label>
-      ) : (
+      )}
+
+      {step === 1 && (
+        <section className="space-y-6" aria-labelledby="step-heading">
+          <h2 id="step-heading" tabIndex={-1} className="title text-xl outline-none">
+            Who&apos;s in the film?
+          </h2>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 rounded-md border border-board bg-white p-1">
+              {["Quick trip", "Plan my walk"].map((name, i) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={custom === !!i}
+                  className="btn px-2 text-sm aria-pressed:bg-ink aria-pressed:text-paper"
+                  onClick={() => {
+                    setCustom(!!i);
+                    setPlaceError(null);
+                  }}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+            {custom ? (
+              <TripOptions plan={plan} onChange={setPlan} />
+            ) : (
+              <p className="text-sm text-slate">We&apos;ll choose the stops. Pick &ldquo;Plan my walk&rdquo; to add people, set a time limit or choose landmarks.</p>
+            )}
+          </div>
+
+          <fieldset className="space-y-3">
+            <legend className="title text-lg">How many scenes?</legend>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                className="btn-secondary w-11 px-0"
+                aria-label="Fewer scenes"
+                disabled={scenes <= SCENE_MIN}
+                onClick={() => setScenes((n) => n - 1)}
+              >
+                −
+              </button>
+              <output className="title w-10 text-center text-2xl" aria-live="polite">
+                {scenes}
+              </output>
+              <button
+                type="button"
+                className="btn-secondary w-11 px-0"
+                aria-label="More scenes"
+                disabled={scenes >= SCENE_MAX}
+                onClick={() => setScenes((n) => n + 1)}
+              >
+                +
+              </button>
+              <span className="text-sm text-slate">
+                {custom && plan.minutes <= scenes * 10 ? "Allow more time for walking." : "About " + scenes * 10 + " min for photos, plus walking."}
+              </span>
+            </div>
+          </fieldset>
+        </section>
+      )}
+
+      {step === 2 && (
         <fieldset className="space-y-3">
-          <legend className="title text-lg">Pick a story style</legend>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <legend id="step-heading" tabIndex={-1} className="title text-xl outline-none">
+            Pick a story style
+          </legend>
+          <p className="text-sm text-slate">Each poster is the cover your storybook will have.</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {STORY_STYLES.map((s) => (
               <label
                 key={s}
-                className={`block cursor-pointer rounded border-2 p-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink ${style === s ? "border-ink bg-white shadow-md" : "border-board/70"}`}
+                className={`group block cursor-pointer rounded-md border-2 bg-white p-1.5 transition-transform has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink motion-reduce:transition-none ${style === s ? "-translate-y-1 border-ink shadow-[0_14px_24px_-14px_rgba(29,43,58,0.6)]" : "border-transparent hover:border-board"}`}
               >
                 <input type="radio" name="style" value={s} checked={style === s} onChange={() => setStyle(s)} className="sr-only" />
-                <span className="title block text-lg">{STYLE_INFO[s].name}</span>
-                <span className="text-sm">{STYLE_INFO[s].tagline}</span>
+                <span className="relative block">
+                  <StylePoster style={s} place={placeName} />
+                  {style === s && (
+                    <span className="tape absolute -right-1 top-3 rotate-6 px-2.5 py-0.5 text-xs font-bold text-ink">✓ Chosen</span>
+                  )}
+                </span>
+                <span className="title mt-2 block px-1 text-lg">{STYLE_INFO[s].name}</span>
+                <span className="block px-1 pb-1 text-xs leading-snug text-slate">{STYLE_INFO[s].tagline}</span>
               </label>
             ))}
           </div>
         </fieldset>
       )}
 
-      <fieldset className="space-y-3">
-        <legend className="title text-lg">How many scenes?</legend>
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            className="btn-secondary w-11 px-0"
-            aria-label="Fewer scenes"
-            disabled={scenes <= SCENE_MIN}
-            onClick={() => setScenes((n) => n - 1)}
-          >
-            −
-          </button>
-          <output className="title w-10 text-center text-2xl" aria-live="polite">
-            {scenes}
-          </output>
-          <button
-            type="button"
-            className="btn-secondary w-11 px-0"
-            aria-label="More scenes"
-            disabled={scenes >= SCENE_MAX}
-            onClick={() => setScenes((n) => n + 1)}
-          >
-            +
-          </button>
-          <span className="text-sm text-slate">
-            {custom && plan.minutes <= scenes * 10 ? "Allow more time for walking." : "About " + scenes * 10 + " min for photos, plus walking."}
-          </span>
-        </div>
-      </fieldset>
+      {step === 3 && (
+        <section className="space-y-4" aria-labelledby="step-heading">
+          <h2 id="step-heading" tabIndex={-1} className="title text-xl outline-none">
+            Ready to roll
+          </h2>
+          {/* The summary as a production slate: everything decided, on one card. */}
+          <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
+            <div className="mx-auto w-40 -rotate-2 shadow-[0_18px_30px_-18px_rgba(29,43,58,0.55)] sm:mx-0">
+              <StylePoster style={style} place={placeName} />
+            </div>
+            <article className="overflow-hidden rounded border border-board bg-white">
+              <header className="flex items-stretch bg-ink text-paper">
+                <div className="slate-stripes w-6 shrink-0" aria-hidden />
+                <p className="title px-3 py-2 text-lg">{STYLE_INFO[style].name} in {placeName}</p>
+              </header>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 p-4 text-sm">
+                <dt className="text-slate">Place</dt>
+                <dd>{place?.address || place?.name}</dd>
+                <dt className="text-slate">Cast</dt>
+                <dd>
+                  {custom ? plan.mode : "Solo"}
+                  {custom && castNames.length > 0 && ": " + castNames.join(", ")}
+                </dd>
+                <dt className="text-slate">Scenes</dt>
+                <dd>{scenes} stops</dd>
+                <dt className="text-slate">Time</dt>
+                <dd>{custom ? `Up to ${minutes} min, ${plan.km} km` : `About ${minutes} min with walking`}</dd>
+                <dt className="text-slate">Stops</dt>
+                <dd>{custom ? "You review and reorder them next." : "We pick real landmarks in walking order."}</dd>
+              </dl>
+            </article>
+          </div>
+        </section>
+      )}
 
       {error && (
         <p role="alert" className="border-l-4 border-take pl-3 text-take">
           {error}
         </p>
       )}
-      <button type="submit" className="btn-primary w-full sm:w-auto" disabled={busy}>
-        {busy ? "Saving…" : custom ? "Review my walk →" : "Create trip"}
-      </button>
+      <div className="flex gap-3">
+        {step > 0 && (
+          <button type="button" className="btn-secondary" onClick={() => go(step - 1)}>
+            ← Back
+          </button>
+        )}
+        {step < 3 ? (
+          <button type="submit" className="btn-primary flex-1 sm:flex-none">
+            Next →
+          </button>
+        ) : (
+          <button type="submit" className="btn-primary flex-1 sm:flex-none" disabled={busy}>
+            {busy ? "Saving…" : custom ? "Review my walk →" : "Create trip"}
+          </button>
+        )}
+      </div>
     </form>
   );
 }

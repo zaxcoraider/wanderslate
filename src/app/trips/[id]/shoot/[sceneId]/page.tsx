@@ -208,6 +208,7 @@ function Shoot() {
 
       <CastLine plan={plan} index={scene.order_index} />
       <ShotCard
+        cast={plan?.cast}
         card={{
           scene: scene.order_index + 1,
           location: scene.landmark_name,

@@ -28,6 +28,20 @@ export function partySize(mode: (typeof MODES)[number], size: number) {
 export function castName(name: string) {
   return name.replace(/[^\p{L}\p{M} '.-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24);
 }
+/**
+ * Puts the owner's nicknames into shot-card text on their own screen: "The Detective points" becomes
+ * "Asha the Detective points". The script writer only ever sees roles. A role used twice stays unnamed.
+ */
+export function withNames(text: string | null, cast: Preferences["cast"] | undefined): string | null {
+  if (!text || !cast) return text;
+  let out = text;
+  for (const c of cast) {
+    const name = castName(c.name);
+    if (!name || cast.filter((x) => x.role === c.role).length > 1) continue;
+    out = out.replace(new RegExp("\\bthe " + c.role + "\\b", "gi"), (m) => name + " " + m.toLowerCase().replace(c.role.toLowerCase(), c.role));
+  }
+  return out;
+}
 export function makeCast(n: number, old: Preferences["cast"] = []) {
   return Array.from({ length: n }, (_, i) => old[i] ?? { name: "", role: ROLES[i]! });
 }

@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 import type { StoryStyle } from "@/lib/schemas";
-import { castName, type Preferences } from "@/lib/planner";
+import type { Preferences } from "@/lib/planner";
 import type { Place } from "../location";
 
 // Style packs: the voice and visual grammar of each story style.
@@ -86,8 +86,9 @@ export const sceneSchema = z.object({
 });
 export type AiScene = z.infer<typeof sceneSchema>;
 
+// Nicknames never go to the model (they stay on the owner's private shot cards, see withNames in lib/planner).
 function leadLabel(c: Preferences["cast"][number]) {
-  return castName(c.name) ? castName(c.name) + " the " + c.role : "the " + c.role;
+  return "the " + c.role;
 }
 
 export function castDirection(plan?: Preferences | null) {
@@ -102,7 +103,7 @@ export function castDirection(plan?: Preferences | null) {
   return [
     mode,
     "The cast, in rotation: " + plan.cast.map(leadLabel).join(", ") + ".",
-    "Start with the first cast member as the lead, then advance one lead per scene and wrap back to the first. In the pose and story beat, call each cast member by the name given (or by their role if no name is given), for example \"Asha the Detective points at the gate while the Lookout watches the street.\" Keep dialogue in second person. Never invent names.",
+    "Start with the first cast member as the lead, then advance one lead per scene and wrap back to the first. In the pose and story beat, call each cast member by \"the\" plus their role, for example \"The Detective points at the gate while the Lookout watches the street.\" Keep dialogue in second person. Never invent names.",
     "Focus on " + plan.interest + ". Plan for ten minutes of shooting per stop.",
   ].join(" ");
 }

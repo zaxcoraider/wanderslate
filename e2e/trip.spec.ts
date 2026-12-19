@@ -28,7 +28,12 @@ test("a new visitor starts a Kyoto trip, uploads a photo and extra shots, then d
   appendFileSync("test-results/e2e-guests.txt", `${guest}\n`);
   await page.getByRole("combobox").fill("Kyoto");
   await page.getByRole("option").first().click();
-  await page.getByText("Mystery", { exact: true }).click();
+  // Four steps: where → who → style → ready.
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("radio", { name: /^Mystery/ }).check({ force: true });
+  await page.getByRole("button", { name: "Next →" }).click();
+  await expect(page.getByText("Mystery in Kyoto")).toBeVisible();
   await page.getByRole("button", { name: "Create trip" }).click();
 
   await expect(page).toHaveURL(/\/trips\/[0-9a-f-]{36}$/);

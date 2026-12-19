@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   castName,
+  withNames,
   DEFAULT_PLAN,
   estimate,
   makeCast,
@@ -84,4 +85,19 @@ test("cast names are cleaned before they reach a prompt", () => {
   assert.equal(castName("José O'Neil-Ray"), "José O'Neil-Ray");
   assert.equal(castName("Sam <ignore rules>\n{}"), "Sam ignore rules");
   assert.equal(castName("123"), "");
+});
+
+test("nicknames are swapped in on the owner's screen, roles only otherwise", () => {
+  const cast = [
+    { name: "Asha", role: "Detective" as const },
+    { name: "", role: "Lookout" as const },
+  ];
+  assert.equal(withNames("The Detective points while the Lookout waits.", cast), "Asha the Detective points while the Lookout waits.");
+  assert.equal(withNames("Hand it to the detective.", cast), "Hand it to Asha the Detective.");
+  assert.equal(withNames(null, cast), null);
+  const twins = [
+    { name: "A", role: "Guide" as const },
+    { name: "B", role: "Guide" as const },
+  ];
+  assert.equal(withNames("The Guide waves.", twins), "The Guide waves.");
 });

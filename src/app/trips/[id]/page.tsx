@@ -166,7 +166,7 @@ function Storyboard() {
       </div>
 
       {live ? (
-        <LiveBoard live={live} total={diary.scene_count} />
+        <LiveBoard live={live} total={diary.scene_count} cast={plan?.cast} />
       ) : scenes.length === 0 && plan ? (
         <WalkEditor key={id} trip={diary} initial={plan} write={writeScript} problem={error} />
       ) : scenes.length === 0 ? (
@@ -206,6 +206,7 @@ function Storyboard() {
                   <CastLine plan={plan} index={s.order_index} />
                 </div>
                 <ShotCard
+                  cast={plan?.cast}
                   card={{
                     scene: s.order_index + 1,
                     location: s.landmark_name,
@@ -316,7 +317,7 @@ function applyEvent(l: LiveScript, e: StreamEvent): LiveScript {
   }
 }
 
-function LiveBoard({ live, total }: { live: LiveScript; total: number }) {
+function LiveBoard({ live, total, cast }: { live: LiveScript; total: number; cast?: Preferences["cast"] }) {
   return (
     <section aria-live="polite" aria-busy="true" className="space-y-5">
       <p className="flex items-center gap-3 text-sm">
@@ -333,6 +334,7 @@ function LiveBoard({ live, total }: { live: LiveScript; total: number }) {
         {live.scenes.map((s) => (
           <li key={s.order_index} className="drop-in">
             <ShotCard
+              cast={cast}
               card={{
                 scene: s.order_index + 1,
                 location: s.landmark_name,

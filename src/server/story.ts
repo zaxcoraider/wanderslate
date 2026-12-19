@@ -1,4 +1,4 @@
-import { castName, estimate, type Preferences } from "@/lib/planner";
+import { estimate, type Preferences } from "@/lib/planner";
 import { sceneTitle } from "@/lib/titles";
 import "server-only";
 
@@ -53,7 +53,7 @@ type Cached = { title: string; logline: string; scenes: StoryScene[]; walk?: { d
 function cacheKey(input: StoryInput, candidates: Place[]) {
   const ids = candidates.map((c) => c.id);
   const { style, count, placeName, plan, locked } = input;
-  const cast = plan?.cast.map((c) => [castName(c.name), c.role]);
+  const cast = plan?.cast.map((c) => c.role);
   return createHash("sha256")
     .update(JSON.stringify([PROMPT_VERSION, MODEL_ID, style, count, placeName, plan?.mode, cast, plan?.interest, !!locked, locked ? ids : ids.sort()]))
     .digest("hex");

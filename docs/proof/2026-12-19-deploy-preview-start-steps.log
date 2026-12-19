@@ -1,0 +1,19 @@
+$ aws amplifygen3 deploy --env preview  # Start a trip in 4 steps, style posters, nicknames kept out of AI prompts, via aws-amplify skill, Sat Dec 19 19:10:37 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.8s
+
+DeploymentID 5jb02sh753 created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/5jb02sh753
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 7.7s (0 applied, 7 skipped)
+  ✓ Built in 21s
+  ✓ Deployed in 8.2s
+  ✓ Deployment succeeded! (40s)
+→ Waiting up to 60s for https://source-upload-fce538--wanderslate.backend.amplify.app/health to answer
+✓ Backend READY on branch source-upload: no new migrations, 7 already applied; /health answers 200 after 7s
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200 after 5s
+The change reaches all visitors in about 5 to 10 seconds.
+E2E preview: 10 passed (preview-only guest counter reset, e2e users cleaned up) Sat Dec 19 19:12:26 IST 2026

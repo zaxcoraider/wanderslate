@@ -1,3 +1,4 @@
+import { withNames, type Preferences } from "@/lib/planner";
 import { sceneTitle } from "@/lib/titles";
 
 export type ShotCardData = {
@@ -15,7 +16,11 @@ export type ShotCardData = {
 };
 
 /** The signature element: an index card with a clapperboard slate header. */
-export function ShotCard({ card, className = "" }: { card: ShotCardData; className?: string }) {
+// `cast` (the owner's own trip only) swaps nicknames into the text on this screen; they never reach the AI or a shared book.
+export function ShotCard({ card: raw, className = "", cast }: { card: ShotCardData; className?: string; cast?: Preferences["cast"] }) {
+  const card = cast
+    ? { ...raw, beat: withNames(raw.beat ?? null, cast), pose: withNames(raw.pose ?? null, cast), angle: withNames(raw.angle ?? null, cast) }
+    : raw;
   const rows: [string, string | null | undefined][] = [
     ["Pose", card.pose],
     ["Angle", card.angle],
