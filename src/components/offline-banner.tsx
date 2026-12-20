@@ -11,7 +11,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-// A strip of gaffer tape along the bottom when the phone loses signal (common on a walk).
+// A slim strip of gaffer tape above the bottom bar when the phone loses signal (common on a walk).
 // Server render and first paint assume "online", so nothing flashes.
 export function OfflineBanner() {
   const online = useSyncExternalStore(
@@ -23,9 +23,13 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-[var(--bottom-nav,0px)] z-50 bg-tape px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_16px_-8px_rgba(29,43,58,0.4)] text-center text-sm text-ink print:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-[var(--bottom-nav,0px)] z-50 flex justify-center px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] print:hidden"
     >
-      You&apos;re offline. Trips saved for offline still open, and new photos wait on this phone until signal returns.
+      {/* One slim line: it must not hide the shot card or the waiting photos. */}
+      <span className="flex max-w-full items-center gap-2 truncate rounded-full border border-ink bg-tape px-3 py-1 text-xs font-bold text-ink shadow">
+        <span aria-hidden className="size-2 shrink-0 rounded-full bg-ink" />
+        Offline · saved trips and new photos still work
+      </span>
     </div>
   );
 }
