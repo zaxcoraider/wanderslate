@@ -1,4 +1,5 @@
 import "server-only";
+import { applyEdits, readEdits } from "@/lib/book-edits";
 
 import { createHash } from "node:crypto";
 import { generateText, Output } from "ai";
@@ -203,10 +204,11 @@ async function viewPhoto(p: PhotoRef | null) {
 }
 
 /** Loads a saved storybook with short-lived photo and art links. The caller has already checked access. */
-export async function loadBook(diaryId: string, mapSrc: string | null): Promise<Book | null> {
+/** forOwner: also list every scene as generated, for the owner's book editor (never on share links). */
+export async function loadBook(diaryId: string, mapSrc: string | null, forOwner = false): Promise<Book | null> {
   const db = adminDb();
   const [{ data: diary }, { data: rows }, { data: sceneRows }, art] = await Promise.all([
-    db.from("diaries").select("title, style, place_name, user_id").eq("id", diaryId).maybeSingle(),
+    db.from("diaries").select("title, style, place_name, user_id, book_edits").eq("id", diaryId).maybeSingle(),
     db.from("pages").select("content_json").eq("diary_id", diaryId).order("order_index"),
     db.from("scenes").select("id, user_id, kept_photo_id, order_index, landmark_lat, landmark_lng").eq("diary_id", diaryId).order("order_index"),
     bookArt(diaryId).catch(() => ({ cover: null, page: null, stickers: {} as Record<string, string> })),
@@ -244,6 +246,24 @@ export async function loadBook(diaryId: string, mapSrc: string | null): Promise<
       return p;
     }),
   );
-  const dd = diary as { title: string; style: StoryStyle; place_name: string };
-  return { title: dd.title, style: dd.style, place: dd.place_name, pages, mapSrc, art: { cover: art.cover, page: art.page } };
+  const dd = diary as { title: string; style: StoryStyle; place_name: string; book_edits: unknown };
+  // The owner's edits go over the generated pages every time, so re-making the book never loses them.
+  const edits = readEdits(dd.book_edits);
+  const sceneOf = (n: number) => pages.find((p) => p.kind === "scene" && p.scene === n);
+  const edited = applyEdits(pages, edits, (n) => {
+    const p = sceneOf(n);
+    return p?.kind === "scene" ? p.photo : null;
+  });
+  const editable = forOwner
+    ? pages.flatMap((p) => (p.kind === "scene" ? [{ scene: p.scene, landmark: p.landmark, caption: p.caption, dialogue: p.dialogue, photo: p.photo }] : []))
+    : undefined;
+  return {
+    title: edits.title || dd.title,
+    style: dd.style,
+    place: dd.place_name,
+    pages: edited,
+    mapSrc,
+    art: { cover: art.cover, page: art.page },
+    ...(editable ? { editable } : {}),
+  };
 }

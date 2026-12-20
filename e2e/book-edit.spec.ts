@@ -1,0 +1,93 @@
+import { expect, test, type Page } from "@playwright/test";
+import { appendFileSync, mkdirSync } from "node:fs";
+
+// Phase 6.1: make the storybook yours. Title, cover photo, dedication, a memory, a hidden scene, an ending;
+// the edits show on the pages and survive "Make it again". One small AI call (captions), local only by default.
+const base = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+const local = /localhost|127\.0\.0\.1/.test(base);
+test.skip(!local && !(process.env.E2E_ALLOW_SIGNUP === "1" && /^https:\/\/preview-/.test(base)), "creates a guest: local stack, or preview with E2E_ALLOW_SIGNUP=1");
+
+async function shootAndKeep(page: Page, n: number) {
+  await page.getByRole("link", { name: /^(Shoot this scene|Review the take|Retake)$/ }).nth(n - 1).click();
+  await page.locator('input[type="file"][accept^="image/jpeg"]').setInputFiles("e2e/fixtures/photo.jpg");
+  await page.getByRole("button", { name: "Use this take" }).click({ timeout: 30_000 });
+  await expect(page.getByText("✓ In the can. This take goes in your storybook.")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("link", { name: "← Storyboard" }).click();
+}
+
+/** Turns pages until the one with this label is on screen. */
+async function turnTo(page: Page, label: string) {
+  for (let i = 0; i < 20; i++) {
+    if (await page.getByRole("region", { name: label, exact: true }).isVisible()) return;
+    await page.getByRole("button", { name: "Next →" }).click();
+  }
+  throw new Error("page not found: " + label);
+}
+
+test("edit the storybook: title, cover, dedication, memory, hidden scene, ending", async ({ page }, info) => {
+  test.setTimeout(180_000);
+  const out = "../screens/phase6/" + (local ? "" : "preview-") + info.project.name;
+  await page.route("**/api/diaries/*/art", (route) => route.fulfill({ json: { ok: true, done: true } }));
+  await page.route("**/api/photos/*/note", (route) => route.fulfill({ json: { ok: true, verdict: "approve", note: "Nice framing." } }));
+  await page.goto("/trips/new");
+  await expect(page.getByRole("heading", { name: "Start a trip" })).toBeVisible({ timeout: 30_000 });
+  const guest = await page.evaluate(() => JSON.parse(localStorage.getItem("wanderslate:guest") ?? "null")?.email as string | undefined);
+  mkdirSync("test-results", { recursive: true });
+  appendFileSync("test-results/e2e-guests.txt", `${guest}\n`);
+  await page.getByRole("combobox").fill("Tsim Sha Tsui");
+  await page.getByRole("option").first().click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("radio", { name: /^Heist/ }).check({ force: true });
+  await page.getByRole("button", { name: "Next →" }).click();
+  await page.getByRole("button", { name: /^(Create trip|Review my walk →)$/ }).click();
+  await page.getByRole("button", { name: "Use a ready-made script" }).last().click();
+  await expect(page.getByText(/^Next up · scene 1$/)).toBeVisible({ timeout: 30_000 });
+  await shootAndKeep(page, 1);
+  await shootAndKeep(page, 2);
+
+  await page.getByRole("link", { name: "Open the storybook" }).last().click();
+  await page.getByRole("button", { name: "Make the storybook" }).click();
+  await expect(page.getByText(/^Page 1 of \d+$/)).toBeVisible({ timeout: 90_000 });
+
+  await expect(page.locator('section[aria-label="Scene 3"]')).toHaveCount(1);
+  await expect(page.locator('section[aria-label="Dedication"]')).toHaveCount(0);
+
+  // Edit.
+  await page.getByRole("button", { name: /Edit book/ }).click();
+  const editor = page.getByRole("region", { name: "Edit your storybook" });
+  await editor.getByLabel("Title").fill("Our Kowloon Caper");
+  await editor.getByRole("button", { name: /^Cover photo: scene 2,/ }).click();
+  await editor.getByLabel(/^Dedication/).fill("For everyone who waited for us at the ferry.");
+  const sceneBox = (n: number) => editor.locator("details").filter({ has: page.getByText(new RegExp(`^Scene ${n}$`)) });
+  await sceneBox(1).locator("summary").click();
+  await sceneBox(1).getByLabel(/^Your memory/).fill("It started raining right after this one.");
+  await sceneBox(3).locator("summary").click();
+  await sceneBox(3).getByLabel("Show this scene in the book").uncheck();
+  await editor.getByLabel(/^Ending message/).fill("Same time next year?");
+  await editor.screenshot({ path: out + "-editor.png" });
+  await editor.getByRole("button", { name: "Save changes" }).click();
+  await expect(editor.getByText("Saved. Your storybook shows your changes.")).toBeVisible({ timeout: 30_000 });
+  await editor.getByRole("button", { name: "Close" }).last().click();
+
+  // The book shows it.
+  await expect(page.getByRole("heading", { level: 1, name: "Our Kowloon Caper" })).toBeVisible();
+  await expect(page.locator('section[aria-label="Scene 3"]')).toHaveCount(0);
+  await turnTo(page, "Dedication");
+  await expect(page.getByText("For everyone who waited for us at the ferry.")).toBeVisible();
+  await page.getByRole("region", { name: "Dedication" }).screenshot({ path: out + "-dedication.png" });
+  await turnTo(page, "Scene 1");
+  await expect(page.getByText("It started raining right after this one.")).toBeVisible();
+  await page.getByRole("region", { name: "Scene 1", exact: true }).screenshot({ path: out + "-memory.png" });
+  await turnTo(page, "End credits");
+  await expect(page.getByText("Same time next year?")).toBeVisible();
+
+  // "Make it again" keeps every change.
+  const remade = page.waitForResponse((r) => r.url().includes("/assemble") && r.request().method() === "POST", { timeout: 90_000 });
+  await page.getByRole("button", { name: "Make it again" }).click();
+  expect((await remade).ok()).toBe(true);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Our Kowloon Caper" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('section[aria-label="Scene 3"]')).toHaveCount(0);
+  await expect(page.locator('section[aria-label="Dedication"]')).toHaveCount(1);
+});

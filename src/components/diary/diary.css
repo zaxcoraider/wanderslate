@@ -508,3 +508,35 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* The owner's own words: a handwritten note on a scene, a dedication, an ending message. */
+.bk-memory {
+  font-family: var(--font-caveat), cursive;
+  font-size: 4.8cqw;
+  line-height: 1.15;
+  color: #1d2b3a;
+  background: rgb(255 250 225 / 0.92);
+  border-left: 1.2cqw solid #f2b400;
+  padding: 1.4cqw 2.4cqw;
+  transform: rotate(-0.8deg);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+.bk-ending {
+  max-width: 88%;
+  margin-inline: auto;
+  text-align: center;
+  border-left: 0;
+  border-top: 1cqw solid #f2b400;
+}
+.bk-dedication {
+  font-family: var(--font-caveat), cursive;
+  font-size: 7.2cqw;
+  line-height: 1.25;
+  max-width: 82%;
+  text-align: center;
+  white-space: pre-line;
+}

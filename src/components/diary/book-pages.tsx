@@ -193,6 +193,17 @@ export function BookPageView({
       );
     }
 
+    case "dedication":
+      return (
+        <Page style={style} art={inside} label="Dedication">
+          <div className="bk-inner bk-center">
+            <div className="bk-rule" aria-hidden />
+            <p className="bk-dedication">{page.text}</p>
+            <div className="bk-rule" aria-hidden />
+          </div>
+        </Page>
+      );
+
     case "chapter":
       return (
         <Page style={style} art={inside} label={`${w.part} ${page.act}`}>
@@ -268,6 +279,12 @@ export function BookPageView({
               </ul>
             )}
             <p className="bk-caption">{page.caption}</p>
+            {page.memory && (
+              <p className="bk-memory">
+                <span className="sr-only">Our memory: </span>
+                {page.memory}
+              </p>
+            )}
             {page.geo && (
               <p className="bk-maplinks">
                 <a
@@ -303,6 +320,7 @@ export function BookPageView({
               {w.end}
             </h2>
             <p style={{ maxWidth: "92%" }}>{page.line}</p>
+            {page.message && <p className="bk-memory bk-ending">{page.message}</p>}
             <div className="bk-rule" aria-hidden />
             <dl style={{ display: "grid", gap: "2.8cqw" }}>
               <div>

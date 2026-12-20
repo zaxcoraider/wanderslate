@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BookEditor } from "@/components/diary/book-editor";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Flipbook } from "@/components/diary/flipbook";
@@ -20,6 +21,7 @@ function Viewer() {
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const load = useCallback(async () => setState(await fetchBook(id)), [id]);
   // Finish any art still being painted, and show each new picture as it lands.
@@ -137,6 +139,9 @@ function Viewer() {
         book={book}
         toolbar={
           <div className="space-y-3">
+            <button type="button" className="btn-primary w-full" onClick={() => setEditing(true)} disabled={!!busy || editing || !book.editable}>
+              ✎ Edit book: title, captions, memories
+            </button>
             <div className="grid gap-3 sm:grid-cols-3">
               {share ? (
                 <button type="button" className="btn-primary" onClick={() => copyLink(share.token)} disabled={!!busy}>
@@ -166,6 +171,11 @@ function Viewer() {
           </div>
         }
       />
+      {editing && book.editable && (
+        <div className="print:hidden">
+          <BookEditor tripId={id} title={book.title} scenes={book.editable} onSaved={load} onClose={() => setEditing(false)} />
+        </div>
+      )}
     </div>
   );
 }

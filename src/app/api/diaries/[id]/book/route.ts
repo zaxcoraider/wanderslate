@@ -19,6 +19,6 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/diaries/[id
   if (!diary) return fail(404, "not_found", "We couldn't find that trip.");
   const d = diary as { id: string; share_token: string | null; is_public: boolean };
 
-  const [book, stale] = await Promise.all([loadBook(d.id, `/api/diaries/${d.id}/map`), bookIsStale(user.id, d.id).catch(() => false)]);
+  const [book, stale] = await Promise.all([loadBook(d.id, `/api/diaries/${d.id}/map`, true), bookIsStale(user.id, d.id).catch(() => false)]);
   return ok({ book, stale: !!book && stale, share: d.is_public && d.share_token ? { token: d.share_token } : null });
 }

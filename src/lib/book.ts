@@ -12,6 +12,8 @@ export type PageContent<P> =
   | { kind: "cover"; title: string; quote: string; place: string; photo: P | null }
   | { kind: "map"; points: [number, number][]; names: string[] }
   | { kind: "chapter"; act: number; heading: string }
+  /** The owner's dedication, right after the cover (only when they wrote one). */
+  | { kind: "dedication"; text: string }
   | {
       kind: "scene";
       layout: SceneLayout;
@@ -26,10 +28,13 @@ export type PageContent<P> =
       /** Filled in when served: the landmark's AI sticker and its location for map links. */
       sticker?: string | null;
       geo?: [number, number] | null;
+      /** The owner's own memory of this stop, as a handwritten note. */
+      memory?: string;
     }
-  | { kind: "end"; line: string; place: string; scenes: number };
+  | { kind: "end"; line: string; place: string; scenes: number; /** The owner's ending message. */ message?: string };
 
 export type StoredPage = PageContent<PhotoRef>;
+export type EditableScene = { scene: number; landmark: string; caption: string; dialogue: string | null; photo: PhotoView | null };
 export type BookPage = PageContent<PhotoView>;
 
 export type Book = {
@@ -43,6 +48,8 @@ export type Book = {
   art: { cover: string | null; page: string | null };
   /** The demo: scenes without photos show their landmark painting where your photo would go. */
   sample?: boolean;
+  /** Owner only: every scene as generated (before their edits), for the book editor. */
+  editable?: EditableScene[];
 };
 
 /** Acts for chapter pages: a three-act film over N scenes. */
