@@ -3,6 +3,11 @@
    Photos are big, straight and never filtered. Pages are A5 sheets sized in container units (cqw),
    so phone, desktop and print look the same. */
 
+/* The slot around each page is the container its base text sizes against: a page's own font-size in cqw
+   can't refer to the page itself, and without this it fell back to the whole screen's width. */
+.book-slot {
+  container-type: inline-size;
+}
 .book-page {
   container-type: inline-size;
   aspect-ratio: 148 / 210;
