@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { directionsUrl } from "@/lib/maps";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ChangeEvent, type TouchEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type TouchEvent } from "react";
 import { distanceLabel, isDone, readSkipped, walkBetween } from "@/lib/trip-progress";
 import { RequireAuth } from "@/components/require-auth";
 import { CastLine } from "@/components/trip-options";
@@ -14,6 +14,10 @@ import { LandmarkPreview, useLandmarkPreviews } from "@/components/landmark-prev
 import { CardSkeleton } from "@/components/skeleton";
 import { backend, friendlyError } from "@/lib/backend";
 import { PhotoError, preparePhoto } from "@/lib/prepare-photo";
+import { postJson, sendPrepared, uploadPhoto, type Prepared } from "@/lib/upload-photo";
+import { addPending } from "@/lib/offline-queue";
+import { PendingUploads } from "@/components/pending-uploads";
+import { isOffline, readOfflineTrip } from "@/lib/offline-trip";
 import { EXTRAS_PER_SCENE } from "@/lib/schemas";
 import type { SceneRow } from "@/lib/types";
 
@@ -55,6 +59,12 @@ function Shoot() {
   const [skipped, setSkipped] = useState<Set<string>>(() => new Set());
   const [viewer, setViewer] = useState<{ url: string; alt: string } | null>(null);
   const [retry, setRetry] = useState<File | null>(null);
+  const [queued, setQueued] = useState<string | null>(null);
+  const [offlineCopy, setOfflineCopy] = useState(false);
+  const afterUpload = useCallback(() => {
+    setQueued(null);
+    setReload((n) => n + 1);
+  }, []);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const [pick, setPick] = useState<{ best: { number: number; photoId: string } | null; why: string } | "busy" | null>(null);
   // Scenery-only (chosen in "How to frame it"): remembered per scene on this phone, sent with the note request.
@@ -70,7 +80,30 @@ function Shoot() {
 
   useEffect(() => {
     void (async () => {
-      const [trip, { data, error }, all] = await Promise.all([
+      /** No signal: the copy of this trip saved on the phone. */
+      const fromPhone = () => {
+        const saved = readOfflineTrip(id);
+        const here = saved?.scenes.find((x) => x.id === sceneId);
+        if (!saved || !here) return false;
+        setPlan(readPlan(saved.diary.preferences));
+        setSiblings(saved.scenes as Sibling[]);
+        setSkipped(readSkipped(id));
+        try {
+          setSceneryState(localStorage.getItem(sceneryKey) === "1");
+        } catch {}
+        setScene(here);
+        const t = saved.takes[sceneId];
+        setExtras(t?.extras ?? []);
+        if (t?.photo) {
+          setHistory(t.history ?? []);
+          setTake({ photoId: t.photo.id, url: t.photo.url, number: t.takes });
+          if (t.note) setNote(t.note);
+        }
+        setOfflineCopy(true);
+        return true;
+      };
+      if (!navigator.onLine && fromPhone()) return;
+      const loaded = await Promise.all([
         backend().from("diaries").select("preferences").eq("id", id).maybeSingle(),
         backend()
           .from("scenes")
@@ -85,7 +118,13 @@ function Shoot() {
           .select("id, order_index, landmark_name, landmark_lat, landmark_lng, status, kept_photo_id")
           .eq("diary_id", id)
           .order("order_index"),
-      ]);
+      ]).catch(() => null);
+      if (!loaded || loaded[1].error) {
+        if (isOffline() && fromPhone()) return;
+        if (!loaded) return setPhase({ kind: "error", message: "No signal, and this trip isn't saved on this phone. Try again when you have signal." });
+      }
+      const [trip, { data, error }, all] = loaded;
+      setOfflineCopy(false);
       setPlan(readPlan(trip.data?.preferences));
       setSiblings((all.data ?? []) as Sibling[]);
       setSkipped(readSkipped(id));
@@ -146,8 +185,28 @@ function Shoot() {
   /** Uploads one take and asks for a note. On a failed upload the photo stays here so "Try again" can resend it. */
   async function sendTake(file: File) {
     setRetry(null);
+    let prepared: Prepared;
     try {
-      const saved = await uploadPhoto(sceneId, file, "take", (label) => setPhase({ kind: "working", label }));
+      setPhase({ kind: "working", label: "Preparing your photo…" });
+      prepared = await preparePhoto(file);
+    } catch (err) {
+      return setPhase({ kind: "error", message: err instanceof PhotoError ? err.message : "That photo couldn't be read. Try another." });
+    }
+    /** No signal: the photo waits on this phone and uploads by itself later. */
+    const keepForLater = async () => {
+      try {
+        await addPending(id, sceneId, prepared);
+        setPhase({ kind: "idle" });
+        setQueued("No signal. Your photo is saved on this phone and uploads by itself when signal returns. Keep shooting!");
+      } catch {
+        setRetry(file);
+        setPhase({ kind: "error", message: "No signal, and this phone couldn't keep the photo. Try again when you have signal." });
+      }
+    };
+    if (!navigator.onLine) return keepForLater();
+    setQueued(null);
+    try {
+      const saved = await sendPrepared(sceneId, prepared, "take", (label) => setPhase({ kind: "working", label }));
       const added = {
         photoId: saved.photo_id,
         url: saved.view_url,
@@ -200,6 +259,7 @@ function Shoot() {
       );
       setPhase({ kind: "idle" });
     } catch (err) {
+      if (isOffline(err) || (err instanceof PhotoError && err.retryable && !navigator.onLine)) return keepForLater();
       if (!(err instanceof PhotoError) || err.retryable) setRetry(file);
       setPhase({
         kind: "error",
@@ -705,6 +765,19 @@ function Shoot() {
         </section>
       )}
 
+      {offlineCopy && (
+        <p role="status" className="border-l-4 border-tape pl-3 text-sm">
+          <span className="font-bold">No signal: this is the copy saved on your phone.</span> Shoot as normal. Photos wait here and upload
+          when signal returns; the director&apos;s note comes after that.
+        </p>
+      )}
+      {queued && (
+        <p role="status" className="border-l-4 border-tape pl-3 text-sm">
+          {queued}
+        </p>
+      )}
+      <PendingUploads tripId={id} sceneId={sceneId} onUploaded={afterUpload} />
+
       <div className="sticky bottom-0 -mx-5 flex flex-col gap-3 border-t border-board/60 bg-paper/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:flex-row">
         <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFile} />
         <input ref={galleryInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onFile} />
@@ -771,63 +844,6 @@ function PhotoViewer({ url, alt, onClose }: { url: string; alt: string; onClose:
       </button>
     </div>
   );
-}
-
-/** Prepares (JPEG, no EXIF), uploads both copies, then records the photo. Throws PhotoError with a sentence for people. */
-async function uploadPhoto(sceneId: string, file: File, kind: "take" | "extra", progress: (label: string) => void) {
-  progress("Preparing your photo…");
-  const prepared = await preparePhoto(file);
-  progress("Uploading…");
-  const link = await postJson("/api/photos/upload-url", {
-    scene_id: sceneId,
-    content_type: "image/jpeg",
-    size: prepared.blob.size,
-  });
-  const total = prepared.blob.size + prepared.small.size;
-  const sent = [0, 0];
-  const tick = () => progress(`Uploading… ${Math.min(99, Math.round(((sent[0]! + sent[1]!) / total) * 100))}%`);
-  const puts = await Promise.all([
-    putWithProgress(link.url, prepared.blob, (n) => ((sent[0] = n), tick())),
-    putWithProgress(link.small_url, prepared.small, (n) => ((sent[1] = n), tick())),
-  ]);
-  if (puts.some((okay) => !okay)) throw new PhotoError("The upload didn't finish. Check your connection and try again.", true);
-  progress("Saving…");
-  return postJson("/api/photos/confirm", {
-    scene_id: sceneId,
-    key: link.key,
-    width: prepared.width,
-    height: prepared.height,
-    kind,
-  }) as Promise<{
-    photo_id: string;
-    kept?: boolean;
-    view_url: string;
-  }>;
-}
-
-/** PUT to a signed S3 link with byte progress (fetch can't report upload progress). Resolves false on failure. */
-function putWithProgress(url: string, body: Blob, onBytes: (n: number) => void) {
-  return new Promise<boolean>((resolve) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("PUT", url);
-    xhr.setRequestHeader("content-type", "image/jpeg");
-    xhr.upload.onprogress = (e) => onBytes(e.loaded);
-    xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300);
-    xhr.onerror = xhr.onabort = xhr.ontimeout = () => resolve(false);
-    xhr.timeout = 120_000;
-    xhr.send(body);
-  });
-}
-
-async function postJson(url: string, body: unknown) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const json = await res.json().catch(() => null);
-  if (!res.ok || !json?.ok) throw new PhotoError(json?.message ?? "Something went wrong. Try again.");
-  return json;
 }
 
 function StickFigure() {

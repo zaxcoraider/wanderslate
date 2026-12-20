@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { directionsUrl } from "@/lib/maps";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readPlan, type Preferences } from "@/lib/planner";
 import { WalkEditor } from "@/components/walk-editor";
 import { CastLine } from "@/components/trip-options";
@@ -18,6 +18,9 @@ import { STYLE_INFO } from "@/lib/schemas";
 import { useTripArt } from "@/lib/use-trip-art";
 import { TripStrip } from "@/components/trip-strip";
 import { LandmarkPreview, useLandmarkPreviews } from "@/components/landmark-preview";
+import { OfflineSave } from "@/components/offline-save";
+import { PendingUploads } from "@/components/pending-uploads";
+import { isOffline, readOfflineTrip, refreshOfflineTrip } from "@/lib/offline-trip";
 import { distanceLabel, nextScene, readSkipped, walkBetween, writeSkipped } from "@/lib/trip-progress";
 import type { DiaryRow, SceneRow } from "@/lib/types";
 
@@ -42,6 +45,9 @@ function Storyboard() {
   const started = useRef(false);
   const art = useTripArt(id, state === "ready" && scenes.length > 0 && live === null);
   const [photos, setPhotos] = useState<Record<string, string>>({});
+  const afterUpload = useCallback(() => setVersion((v) => v + 1), []);
+  // Set when there's no signal and this page shows the copy saved on the phone (its save time).
+  const [offlineSince, setOfflineSince] = useState<string | null>(null);
   const previews = useLandmarkPreviews(id, state === "ready" && scenes.length > 0 && live === null);
   const [skipped, setSkippedState] = useState<Set<string>>(() => new Set());
   function toggleSkip(sceneId: string) {
@@ -55,6 +61,18 @@ function Storyboard() {
     let alive = true;
     void (async () => {
       const db = backend();
+      /** No signal: show the copy saved on this phone, if there is one. */
+      const fromPhone = () => {
+        const saved = readOfflineTrip(id);
+        if (!saved) return false;
+        setDiary(saved.diary);
+        setScenes(saved.scenes);
+        setPhotos(saved.photos);
+        setSkippedState(readSkipped(id));
+        setOfflineSince(saved.savedAt);
+        setState("ready");
+        return true;
+      };
       const [d, s] = await Promise.all([
         db
           .from("diaries")
@@ -68,8 +86,16 @@ function Storyboard() {
           )
           .eq("diary_id", id)
           .order("order_index"),
-      ]);
+      ]).catch((err: unknown) => {
+        if (!isOffline(err)) throw err;
+        return [{ data: null, error: { code: "offline" } }, { data: null, error: { code: "offline" } }] as const;
+      });
       if (!alive) return;
+      if ((d.error || s.error) && isOffline() && fromPhone()) return;
+      if ((d.error || s.error) && (d.error?.code === "offline" || s.error?.code === "offline")) {
+        setError("No signal, and this trip isn't saved on this phone. Try again when you have signal.");
+        return setState("error");
+      }
       if (d.error || s.error) {
         setError(friendlyError(d.error ?? s.error));
         return setState("error");
@@ -81,6 +107,8 @@ function Storyboard() {
       setDiary(d.data as DiaryRow);
       setCurrentTrip({ id, title: (d.data as DiaryRow).title });
       setScenes((s.data ?? []) as SceneRow[]);
+      setOfflineSince(null);
+      refreshOfflineTrip(id, { diary: d.data as DiaryRow, scenes: (s.data ?? []) as SceneRow[] });
       setSkippedState(readSkipped(id));
       setState("ready");
       if ((s.data ?? []).some((row) => (row as SceneRow).kept_photo_id)) {
@@ -237,7 +265,16 @@ function Storyboard() {
             diaryId={diary.id}
             points={scenes.filter((s) => s.landmark_lat != null && s.landmark_lng != null).map((s) => [s.landmark_lng!, s.landmark_lat!])}
           />
+          {offlineSince && (
+            <p role="status" className="border-l-4 border-tape pl-3 text-sm">
+              <span className="font-bold">No signal: showing the copy saved on this phone</span> (
+              {new Date(offlineSince).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" })}). Shot cards and
+              pictures work. Photos you take wait here and upload when signal returns.
+            </p>
+          )}
           <TripStrip tripId={diary.id} scenes={scenes} photos={photos} previews={previews} skipped={skipped} />
+          <PendingUploads tripId={diary.id} onUploaded={afterUpload} />
+          <OfflineSave diary={diary} scenes={scenes} offline={!!offlineSince} />
           <ArtProgress art={art} />
           <ol className="space-y-5">
             {scenes.map((s, i) => {

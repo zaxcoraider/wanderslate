@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { forgetTrip } from "@/lib/current-trip";
+import { removeOfflineTrip } from "@/lib/offline-trip";
+import { listPending, removePending } from "@/lib/offline-queue";
 import { useState } from "react";
 
 /** "Delete this trip", with an in-page confirm step (no browser dialog). Deletes photos too. */
@@ -29,6 +31,9 @@ export function DeleteTrip({ id, title }: { id: string; title: string }) {
       return;
     }
     forgetTrip(id);
+    // Nothing of a deleted trip stays on the phone: its offline copy and any photos still waiting for signal.
+    await removeOfflineTrip(id).catch(() => {});
+    for (const p of await listPending(id).catch(() => [])) await removePending(p.id).catch(() => {});
     router.push("/trips");
   }
 

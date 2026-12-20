@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { readOfflineTrip } from "@/lib/offline-trip";
 
 export type Preview = { photo: { url: string; credit: string; licence: string; source: string } } | { map: true };
 
@@ -13,7 +14,8 @@ export function useLandmarkPreviews(tripId: string, enabled: boolean) {
     fetch(`/api/diaries/${tripId}/previews`)
       .then((r) => r.json())
       .then((json) => alive && json?.ok && setPreviews(json.previews ?? {}))
-      .catch(() => {});
+      // No signal: the pictures saved with the trip for offline, if any.
+      .catch(() => alive && setPreviews(readOfflineTrip(tripId)?.previews ?? {}));
     return () => {
       alive = false;
     };
