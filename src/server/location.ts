@@ -79,6 +79,7 @@ const suggestSchema = z.object({
             PlaceType: z.string().optional(),
             Position: position.optional(),
             Address: z.object({ Label: z.string().optional() }).partial().optional(),
+            Categories: z.array(z.object({ Id: z.string() })).optional(),
           })
           .optional(),
       }),
@@ -243,6 +244,32 @@ function landmarkScore(name: string, cats: string[], distanceM = 0) {
   if (looksTransliterated(name)) score -= 3; // "Baoguo Si Xianggang Fojiao Wenhua Xiehui": an organisation, not a sight
   if (STREET_NAME.test(name)) score -= 3; // "Hennessy Road" filed as a religious place
   return score - distanceM / 2000; // nearer is a little better: it's a walk
+}
+
+/**
+ * A traveller's own landmark search, limited to a circle around the trip so it can only find nearby places.
+ * Uses Suggest (the key already allows it); the same query returns the same places, so a chosen ID can be
+ * checked by searching again.
+ */
+export async function searchNear(query: string, center: LngLat, radiusM: number): Promise<Place[]> {
+  const data = await call(
+    "places",
+    "suggest",
+    { QueryText: query, MaxResults: 6, Language: "en", AdditionalFeatures: ["Core"], Filter: { Circle: { Center: center, Radius: radiusM } } },
+    suggestSchema,
+  );
+  return data.ResultItems.flatMap((r) =>
+    r.SuggestResultItemType === "Place" && r.Place?.Position
+      ? [{ id: r.Place.PlaceId, name: r.Title.split(",")[0]!.trim(), address: r.Place.Address?.Label ?? r.Title, position: r.Place.Position as LngLat, category: r.Place.Categories?.[0]?.Id }]
+      : [],
+  ).slice(0, 5);
+}
+
+/** Straight-line metres between two points. */
+export function metresBetween([a, b]: LngLat, [c, d]: LngLat) {
+  const rad = Math.PI / 180;
+  const h = Math.sin(((d - b) * rad) / 2) ** 2 + Math.cos(b * rad) * Math.cos(d * rad) * Math.sin(((c - a) * rad) / 2) ** 2;
+  return 12742000 * Math.asin(Math.sqrt(Math.min(1, h)));
 }
 
 const optimizeSchema = z.object({

@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # Phase 3 planner essentials: legs, pinned start/finish, remove stop, add landmark, Maps links, sunset tip, via aws-amplify skill, Sun Dec 20 11:42:58 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 1.1s
+
+DeploymentID 41n7txh002 created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/41n7txh002
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 6.8s (0 applied, 7 skipped)
+  ✓ Built in 22s
+  ✓ Deployed in 8.5s
+  ✓ Deployment succeeded! (39s)
+✓ Backend READY on branch production: no new migrations, 7 already applied; /health answers 200
+✓ https://wanderslate.amplify.app answers 200 after 1s
+The change reaches all visitors in about 5 to 10 seconds.

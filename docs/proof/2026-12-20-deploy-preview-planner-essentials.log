@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env preview  # Phase 3 planner essentials: legs, pinned start/finish, remove stop, add landmark, Maps links, sunset tip, via aws-amplify skill, Sun Dec 20 11:36:59 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 1.0s
+
+DeploymentID v0wy2ykjp2 created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/v0wy2ykjp2
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 9.8s (0 applied, 7 skipped)
+  ✓ Built in 19s
+  ✓ Deployed in 8.1s
+  ✓ Deployment succeeded! (40s)
+✓ Backend READY on branch source-upload: no new migrations, 7 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200 after 1s
+The change reaches all visitors in about 5 to 10 seconds.

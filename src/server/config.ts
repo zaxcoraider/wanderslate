@@ -44,6 +44,8 @@ export const LOCATION_TIMEOUT_MS = 6_000;
 /** How many nearby places the AI chooses from, and how far to look (metres). */
 export const CANDIDATE_LIMIT = 20;
 export const CANDIDATE_RADIUS_M = 3_000;
+/** How far from the trip centre a traveller may add their own landmark. */
+export const ADD_RADIUS_M = 5_000;
 
 /** Director's notes: bump to re-check photos when the rubric changes. */
 export const NOTE_PROMPT_VERSION = "note-v2";

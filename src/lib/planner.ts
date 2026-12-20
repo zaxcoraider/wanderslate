@@ -83,18 +83,36 @@ export function estimate(stops: Stop[]) {
   return { metres, walk, minutes: walk + stops.length * 10 };
 }
 
-/** Shortest open walk through up to eight stops. Subsets keep work bounded even on a phone. */
-export function shorterWalk(stops: Stop[]) {
+/** Each leg between neighbouring stops: rough metres and walking minutes (same allowance as estimate). */
+export function legs(stops: Stop[]) {
+  return stops.slice(1).map((p, i) => {
+    const metres = leg(stops[i]!, p);
+    return { metres, minutes: Math.max(1, Math.ceil(metres / 70)) };
+  });
+}
+
+/** Which ends of the walk the traveller pinned in place. */
+export type Ends = { start?: boolean; end?: boolean };
+
+/**
+ * Shortest open walk through up to eight stops. Subsets keep work bounded even on a phone.
+ * A pinned start stays first and a pinned end stays last; the stops between are reordered.
+ */
+export function shorterWalk(stops: Stop[], ends: Ends = {}) {
   const n = stops.length;
-  if (n < 3 || n > 8) return stops;
+  if (n < 3 || n > 8 || (n === 3 && ends.start && ends.end)) return stops;
+  const last = n - 1;
   const paths = new Map<number, { cost: number; order: number[] }>();
   for (let mask = 1; mask < 1 << n; mask++) {
+    if (ends.start && !(mask & 1)) continue;
     for (let end = 0; end < n; end++) {
       if (!(mask & (1 << end))) continue;
       const prev = mask ^ (1 << end);
+      if (ends.end && end === last && prev !== (1 << n) - 1 - (1 << last)) continue;
       const key = mask * n + end;
-      if (!prev) paths.set(key, { cost: 0, order: [end] });
-      else
+      if (!prev) {
+        if (!ends.start || end === 0) paths.set(key, { cost: 0, order: [end] });
+      } else
         for (let j = 0; j < n; j++) {
           const path = paths.get(prev * n + j);
           if (!path) continue;
@@ -103,9 +121,27 @@ export function shorterWalk(stops: Stop[]) {
         }
     }
   }
-  const best = stops.map((_, i) => paths.get(((1 << n) - 1) * n + i)!).sort((a, b) => a.cost - b.cost)[0]!;
-  if (best.cost >= estimate(stops).metres - 1) return stops;
+  const full = (1 << n) - 1;
+  const finals = ends.end ? [last] : stops.map((_, i) => i);
+  const best = finals
+    .map((i) => paths.get(full * n + i))
+    .filter((p) => !!p)
+    .sort((a, b) => a.cost - b.cost)[0];
+  if (!best || best.cost >= estimate(stops).metres - 1) return stops;
   return best.order.map((i) => stops[i]!);
+}
+
+/**
+ * Takes stop i off the walk and puts the unused landmark that fits best between its neighbours in its place.
+ * Places in `skip` (removed earlier) are never brought back. Returns null when nothing is left to swap in.
+ */
+export function withoutStop(pool: Stop[], route: Stop[], i: number, skip: Set<string>) {
+  const spare = pool.filter((p) => !skip.has(p.id) && !route.some((q) => q.id === p.id));
+  if (!spare.length) return null;
+  const near = [route[i - 1], route[i + 1]].filter((p): p is Stop => !!p);
+  const cost = (p: Stop) => near.reduce((sum, q) => sum + leg(p, q), 0) + pool.indexOf(p) * 35;
+  const best = [...spare].sort((a, b) => cost(a) - cost(b))[0]!;
+  return route.map((p, j) => (j === i ? best : p));
 }
 const interests = {
   Highlights: null,
@@ -113,7 +149,8 @@ const interests = {
   "Art & culture": /gallery|museum|art|theat(re|er)|cultur|temple|shrine/i,
   History: /historic|fort|monument|castle|arch|palace|memorial|ancient|heritage/i,
 };
-export function recommend(pool: Stop[], count: number, plan: Preferences) {
+export function recommend(pool: Stop[], count: number, plan: Preferences, skip: Set<string> = new Set()) {
+  pool = pool.filter((p) => !skip.has(p.id));
   const match = interests[plan.interest];
   const ranked = pool.map((p, i) => ({ p, rank: i - (match?.test(p.name + " " + p.category) ? 9 : 0) })).sort((a, b) => a.rank - b.rank);
   const allowed = Math.min(plan.km * 1000, Math.max(0, plan.minutes - count * 10) * 70);

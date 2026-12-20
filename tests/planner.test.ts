@@ -12,8 +12,12 @@ import {
   recommend,
   selectedStops,
   shorterWalk,
+  legs,
+  withoutStop,
   type Stop,
 } from "../src/lib/planner";
+import { routeUrl } from "../src/lib/maps";
+import { otherTimeZone, sunTimes } from "../src/lib/sun";
 import { pickPhotos, type BookPhoto } from "../src/lib/kept-photos";
 
 const places: Stop[] = Array.from({ length: 10 }, (_, i) => ({ id: String(i), name: "Stop " + i, address: "", position: [114 + i * 0.001, 22] }));
@@ -100,4 +104,44 @@ test("nicknames are swapped in on the owner's screen, roles only otherwise", () 
     { name: "B", role: "Guide" as const },
   ];
   assert.equal(withNames("The Guide waves.", twins), "The Guide waves.");
+});
+
+test("pinned start and end stay in place while the stops between get shorter", () => {
+  const zigzag = [places[2]!, places[0]!, places[3]!, places[1]!, places[4]!];
+  const start = shorterWalk(zigzag, { start: true });
+  assert.equal(start[0], places[2]);
+  assert.ok(estimate(start).metres <= estimate(zigzag).metres);
+  const both = shorterWalk(zigzag, { start: true, end: true });
+  assert.equal(both[0], places[2]);
+  assert.equal(both.at(-1), places[4]);
+  assert.deepEqual(new Set(both), new Set(zigzag));
+  const end = shorterWalk([places[4]!, places[0]!, places[2]!, places[1]!], { end: true });
+  assert.equal(end.at(-1), places[1]);
+});
+test("legs add up to the estimate, and a removed stop is swapped for an unused nearby one", () => {
+  const route = [places[0]!, places[1]!, places[2]!, places[3]!];
+  const parts = legs(route);
+  assert.equal(parts.length, 3);
+  assert.ok(Math.abs(parts.reduce((s, l) => s + l.metres, 0) - estimate(route).metres) < 1e-6);
+  const next = withoutStop(places, route, 1, new Set(["4"]))!;
+  assert.equal(next.length, 4);
+  assert.ok(!next.includes(places[1]!));
+  assert.ok(!next.some((p) => p.id === "4"));
+  assert.equal(new Set(next.map((p) => p.id)).size, 4);
+  assert.equal(withoutStop(route, route, 0, new Set()), null);
+  assert.ok(!recommend(places, 4, DEFAULT_PLAN, new Set(["0", "1"])).some((p) => p.id === "0" || p.id === "1"));
+});
+test("the whole-route link lists every stop in order", () => {
+  const url = routeUrl([places[0]!, places[1]!, places[2]!])!;
+  assert.match(url, /origin=22%2C114&destination=22%2C114\.002&waypoints=22%2C114\.001$/);
+  assert.equal(routeUrl([]), null);
+});
+test("sunrise and sunset match known times", () => {
+  // Hong Kong, 20 Dec 2026: sunrise about 07:00, sunset about 17:46 (UTC+8).
+  const hk = sunTimes(new Date(Date.UTC(2026, 11, 20, 4)), 22.3, 114.17)!;
+  const hkt = (d: Date) => ((d.getUTCHours() + 8) % 24) * 60 + d.getUTCMinutes();
+  assert.ok(Math.abs(hkt(hk.sunrise) - (7 * 60 + 0)) <= 6, "sunrise " + hk.sunrise.toISOString());
+  assert.ok(Math.abs(hkt(hk.sunset) - (17 * 60 + 46)) <= 6, "sunset " + hk.sunset.toISOString());
+  assert.equal(sunTimes(new Date(Date.UTC(2026, 11, 20)), 78, 15), null); // polar night
+  assert.equal(otherTimeZone(new Date(), 0) === otherTimeZone(new Date(), 0), true);
 });
