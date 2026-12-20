@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # Phase 4.2 how-to-frame-it guide: pose diagrams, phone height, camera-shy/seated/solo, via aws-amplify skill, Sun Dec 20 11:59:43 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.7s
+
+DeploymentID g7s7mb5oow created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/g7s7mb5oow
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 4.4s (0 applied, 7 skipped)
+  ✓ Built in 18s
+  ✓ Deployed in 7.7s
+  ✓ Deployment succeeded! (32s)
+✓ Backend READY on branch production: no new migrations, 7 already applied; /health answers 200 after 3s
+✓ https://wanderslate.amplify.app answers 200 after 4s
+The change reaches all visitors in about 5 to 10 seconds.

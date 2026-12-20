@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { CastLine } from "@/components/trip-options";
 import { readPlan, type Preferences } from "@/lib/planner";
 import { ShotCard } from "@/components/shot-card";
+import { FrameGuide } from "@/components/frame-guide";
 import { CardSkeleton } from "@/components/skeleton";
 import { backend, friendlyError } from "@/lib/backend";
 import { PhotoError, preparePhoto } from "@/lib/prepare-photo";
@@ -224,6 +225,15 @@ function Shoot() {
           note: note?.note,
         }}
       />
+
+      {take ? (
+        <details className="rounded border border-board bg-white">
+          <summary className="title cursor-pointer px-4 py-3 text-md">How to frame it</summary>
+          <FrameGuide card={scene} landmark={scene.landmark_name} />
+        </details>
+      ) : (
+        <FrameGuide card={scene} landmark={scene.landmark_name} />
+      )}
 
       {!take && frame}
       {take && (

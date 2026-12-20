@@ -47,6 +47,15 @@ test("a new visitor starts a Kyoto trip, uploads a photo and extra shots, then d
     .click();
   await expect(page).toHaveURL(/\/shoot\//);
 
+  // Pose and framing guide before the first take: a labelled diagram and easier alternatives.
+  const guide = page.getByRole("region", { name: "How to frame it" });
+  await expect(guide.getByRole("img")).toHaveAttribute("aria-label", /phone/i);
+  for (const mode of ["Camera-shy", "Seated", "Solo"]) {
+    await guide.getByRole("button", { name: mode, exact: true }).click();
+    await expect(guide.getByRole("button", { name: mode, exact: true })).toHaveAttribute("aria-pressed", "true");
+  }
+  if (local) await page.screenshot({ path: "../screens/phase4/shoot-page.png", fullPage: true });
+
   await page.locator('input[type="file"][accept^="image/jpeg"]').setInputFiles("e2e/fixtures/photo.jpg");
   await expect(page.getByRole("button", { name: "Use this take" })).toBeVisible({ timeout: 30_000 });
   const shot = page.locator('img[src*="amazonaws.com"]').first();
