@@ -3,7 +3,7 @@ import "server-only";
 import { generateText, Output } from "ai";
 import { estimateCost, storyModel } from "./ai";
 import { AI_TIMEOUT_MS } from "./config";
-import { noteFromChecks, noteIsSafe, tidyNote, notePrompt, noteSchema, verdictFrom, type NoteChecks, type NoteOptions, type ShotCardForNote, type Verdict } from "./prompts/note";
+import { comparePrompt, compareSchema, noteFromChecks, noteIsSafe, tidyNote, tidyWhy, notePrompt, noteSchema, verdictFrom, type NoteChecks, type NoteOptions, type ShotCardForNote, type Verdict } from "./prompts/note";
 
 export type DirectorNote = {
   verdict: Verdict | null;
@@ -38,7 +38,7 @@ export async function reviewPhoto(card: ShotCardForNote, jpeg: Uint8Array, optio
         ],
         output: Output.object({ schema: noteSchema }),
         temperature: attempt === 1 ? 0.4 : 0.1,
-        maxOutputTokens: 300,
+        maxOutputTokens: 450,
         timeout: { totalMs: AI_TIMEOUT_MS },
       });
       cost += estimateCost(res.usage);
@@ -57,4 +57,49 @@ export async function reviewPhoto(card: ShotCardForNote, jpeg: Uint8Array, optio
     }
   }
   return { verdict: null, note: FALLBACK_NOTE, checks: null, source: "fallback", costEstimate: cost };
+}
+
+export type TakeImage = { number: number; jpeg: Uint8Array };
+export type Comparison = { best: number; why: string; costEstimate: number } | { best: null; why: string; costEstimate: number };
+
+/** Compares two to four takes of one scene. Never throws; on failure returns no pick and a friendly line. */
+export async function compareTakes(card: ShotCardForNote, takes: TakeImage[]): Promise<Comparison> {
+  const numbers = takes.map((t) => t.number);
+  const p = comparePrompt(card, numbers);
+  let cost = 0;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await generateText({
+        model: storyModel,
+        instructions: p.instructions,
+        messages: [
+          {
+            role: "user",
+            content: [
+              ...takes.flatMap((t) => [
+                { type: "text" as const, text: `Take ${t.number}:` },
+                { type: "file" as const, mediaType: "image/jpeg", data: t.jpeg },
+              ]),
+              { type: "text", text: p.prompt },
+            ],
+          },
+        ],
+        output: Output.object({ schema: compareSchema(numbers) }),
+        temperature: attempt === 1 ? 0.3 : 0.1,
+        maxOutputTokens: 300,
+        timeout: { totalMs: AI_TIMEOUT_MS },
+      });
+      cost += estimateCost(res.usage);
+      const why = tidyWhy(res.output.why);
+      if (!noteIsSafe(why)) {
+        if (attempt === 1) continue;
+        return { best: res.output.best, why: `Take ${res.output.best} follows the shot card most closely.`, costEstimate: cost };
+      }
+      return { best: res.output.best, why, costEstimate: cost };
+    } catch (err) {
+      console.error(`compare: attempt ${attempt} failed`, err instanceof Error ? err.message : err);
+      if (err instanceof Error && /timeout|abort/i.test(err.name + err.message)) break;
+    }
+  }
+  return { best: null, why: "The director couldn't compare these right now. Look at them side by side and keep your favourite.", costEstimate: cost };
 }

@@ -30,6 +30,15 @@ test("group frame guide screenshots", async ({ page }, info) => {
   const scenes = page.getByRole("link", { name: /shoot|take|scene/i });
   await expect(scenes.first()).toBeVisible({ timeout: 30_000 });
   await scenes.first().click();
+  // "Can't do this shot here?" swaps in a different shot at the same landmark (one AI call, local only).
+  if (local) {
+    const before = await page.getByRole("heading", { level: 3 }).first().textContent();
+    await page.getByRole("button", { name: "Can't do this shot here? Get a different one" }).click();
+    await expect(page.getByText(/^Here's a (new shot|ready-made alternative) for this spot/)).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => page.getByRole("heading", { level: 3 }).first().textContent(), { timeout: 15_000 }).not.toBe(before);
+    await page.getByRole("button", { name: "Can't do this shot here? Get a different one" }).click();
+    await expect(page.getByText(/already swapped once/)).toBeVisible({ timeout: 15_000 });
+  }
   const guide = page.getByRole("region", { name: "How to frame it" });
   await expect(guide.getByText(/^3 in the frame/)).toBeVisible();
   await expect(guide.getByRole("button", { name: "Timer", exact: true })).toBeVisible();

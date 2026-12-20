@@ -48,7 +48,7 @@ export const CANDIDATE_RADIUS_M = 3_000;
 export const ADD_RADIUS_M = 5_000;
 
 /** Director's notes: bump to re-check photos when the rubric changes. */
-export const NOTE_PROMPT_VERSION = "note-v2";
+export const NOTE_PROMPT_VERSION = "note-v3";
 /** Vision gets the small review copy (rules.md 4.2), never the full photo. */
 export const REVIEW_MAX_BYTES = 2 * 1024 * 1024;
 /** Diary captions: bump to rewrite cached captions when the prompt changes. */

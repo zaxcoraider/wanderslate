@@ -22,7 +22,7 @@ export default function ShootPage() {
 type Phase = { kind: "idle" } | { kind: "working"; label: string } | { kind: "error"; message: string };
 
 /** The director's answer for the current take. verdict null = no verdict (paused, limit, fallback). */
-type Note = { verdict: "approve" | "retake" | null; note: string };
+type Note = { verdict: "approve" | "retake" | null; note: string; score?: number | null; tips?: string[] };
 type Take = { photoId: string; url: string; number: number };
 type Extra = { id: string; url: string };
 
@@ -38,6 +38,9 @@ function Shoot() {
   const galleryInput = useRef<HTMLInputElement>(null);
   const extrasInput = useRef<HTMLInputElement>(null);
   const [extras, setExtras] = useState<Extra[]>([]);
+  const [reload, setReload] = useState(0);
+  const [swap, setSwap] = useState<string | null>(null);
+  const [pick, setPick] = useState<{ best: { number: number; photoId: string } | null; why: string } | "busy" | null>(null);
   // Scenery-only (chosen in "How to frame it"): remembered per scene on this phone, sent with the note request.
   const sceneryKey = "wanderslate:scenery:" + sceneId;
   const [scenery, setSceneryState] = useState(false);
@@ -79,7 +82,25 @@ function Shoot() {
         if (res.note) setNote(res.note);
       }
     })();
-  }, [id, sceneId, sceneryKey]);
+  }, [id, sceneId, sceneryKey, reload]);
+
+  /** A different shot at the same landmark, for when this one can't be done here (closed, crowded, not allowed). */
+  async function differentShot() {
+    setSwap("The director is rethinking this shot…");
+    let res: { fallback?: boolean };
+    try {
+      res = await postJson(`/api/scenes/${sceneId}/rewrite`, { restore: false });
+    } catch (err) {
+      const why = err instanceof Error ? err.message : "";
+      return setSwap(
+        /restore/i.test(why)
+          ? "This shot was already swapped once. Restore the original from the storyboard to try again."
+          : why || "Couldn't change the shot. Check your connection and try again.",
+      );
+    }
+    setSwap(res.fallback ? "Here's a ready-made alternative for this spot." : "Here's a new shot for this spot. The original is saved on the storyboard.");
+    setReload((n) => n + 1);
+  }
 
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -91,13 +112,14 @@ function Shoot() {
       setTake(added);
       setHistory((rows) => [added, ...rows].slice(0, 12));
       setNote(null);
+      setPick(null);
       setScene((sc) => (sc ? { ...sc, status: "shot", kept_photo_id: saved.kept ? saved.photo_id : sc.kept_photo_id } : sc));
 
       setPhase({ kind: "working", label: "The director is looking at your take…" });
       const res = await postJson(`/api/photos/${saved.photo_id}/note`, { scenery }).catch(() => null);
       setNote(
         res
-          ? { verdict: res.verdict, note: res.note }
+          ? { verdict: res.verdict, note: res.note, score: res.score, tips: res.tips }
           : { verdict: null, note: "The director stepped out for a moment. Compare your shot with the card, and keep it if you like it." },
       );
       setPhase({ kind: "idle" });
@@ -142,11 +164,18 @@ function Shoot() {
     setPhase({ kind: "idle" });
   }
 
+  /** The director compares the latest takes and recommends one. The traveller still chooses. */
+  async function compare() {
+    setPick("busy");
+    const res = await postJson(`/api/scenes/${sceneId}/compare`, {}).catch(() => null);
+    setPick(res ? { best: res.best ?? null, why: res.why } : { best: null, why: "The director couldn't compare these right now. Try again in a minute." });
+  }
+
   async function askDirector() {
     if (!take) return;
     setPhase({ kind: "working", label: "The director is looking at your take…" });
     const res = await postJson(`/api/photos/${take.photoId}/note`, { scenery }).catch(() => null);
-    setNote(res ? { verdict: res.verdict, note: res.note } : { verdict: null, note: "The director stepped out for a moment. Try again in a minute." });
+    setNote(res ? { verdict: res.verdict, note: res.note, score: res.score, tips: res.tips } : { verdict: null, note: "The director stepped out for a moment. Try again in a minute." });
     setPhase({ kind: "idle" });
   }
 
@@ -239,6 +268,18 @@ function Shoot() {
         }}
       />
 
+      {!take && scene.status === "todo" && (
+        <p className="text-sm">
+          <button type="button" className="btn px-0 text-sm underline underline-offset-4" disabled={swap === "The director is rethinking this shot…"} onClick={differentShot}>
+            Can&apos;t do this shot here? Get a different one
+          </button>
+          {swap && (
+            <span role="status" className="block text-slate">
+              {swap}
+            </span>
+          )}
+        </p>
+      )}
       {take ? (
         <details className="rounded border border-board bg-white">
           <summary className="title cursor-pointer px-4 py-3 text-md">How to frame it</summary>
@@ -293,6 +334,7 @@ function Shoot() {
                   <button
                     type="button"
                     key={row.photoId}
+                    data-photo={row.photoId}
                     className="rounded border border-board bg-white p-2 text-sm aria-pressed:border-ink aria-pressed:shadow-[inset_0_-4px_var(--color-tape)]"
                     disabled={busy || scene.kept_photo_id === row.photoId}
                     aria-pressed={scene.kept_photo_id === row.photoId}
@@ -305,6 +347,29 @@ function Shoot() {
                 ))}
               </div>
               {take.number > history.length && <p className="text-xs text-slate">Showing the most recent {history.length} takes.</p>}
+              {pick && pick !== "busy" ? (
+                <div className="space-y-2 rounded border-l-4 border-tape bg-white p-3 text-sm" role="status">
+                  {pick.best && <p className="title text-md">The director&apos;s pick: take {pick.best.number}</p>}
+                  <p>{pick.why}</p>
+                  {pick.best &&
+                    (() => {
+                      const row = history.find((h) => h.photoId === pick.best!.photoId);
+                      if (!row) return null;
+                      return scene.kept_photo_id === row.photoId ? (
+                        <p className="font-bold">✓ That&apos;s the take you kept.</p>
+                      ) : (
+                        <button type="button" className="btn-secondary w-full" disabled={busy} onClick={() => keepTake(row)}>
+                          Use take {row.number}
+                        </button>
+                      );
+                    })()}
+                  <p className="text-xs text-slate">It&apos;s advice only. Keep whichever take you like.</p>
+                </div>
+              ) : (
+                <button type="button" className="btn-secondary w-full" disabled={busy || pick === "busy"} onClick={compare}>
+                  {pick === "busy" ? "The director is comparing your takes…" : "Ask the director to compare takes"}
+                </button>
+              )}
             </>
           )}
         </section>
@@ -323,6 +388,27 @@ function Shoot() {
             <span className="font-bold text-take">The director suggests a retake.</span> You can still keep this one if you like it.
           </p>
         )}
+        {phase.kind !== "working" && note && (note.score || note.tips?.length) ? (
+          <div className="rounded border border-board/60 bg-white p-3 text-sm">
+            {note.score ? (
+              <p>
+                <span className="font-bold">Matches the card:</span>{" "}
+                <span aria-hidden="true" className="tracking-widest">
+                  {"●".repeat(note.score)}
+                  <span className="text-board">{"●".repeat(5 - note.score)}</span>
+                </span>{" "}
+                <span className="text-slate">{note.score} of 5</span>
+              </p>
+            ) : null}
+            {note.tips?.length ? (
+              <ul className="mt-1 list-disc space-y-1 pl-5">
+                {note.tips.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
         {phase.kind === "error" && (
           <p role="alert" className="border-l-4 border-take pl-3 text-take">
             {phase.message}

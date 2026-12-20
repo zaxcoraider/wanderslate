@@ -6,7 +6,7 @@ import { reviewPhoto } from "@/server/director";
 import { MODEL_ID } from "@/server/ai";
 import { fail, ok } from "@/server/http";
 import { checkLimit, recordUsage } from "@/server/limits";
-import type { ShotCardForNote } from "@/server/prompts/note";
+import { noteExtras, type ShotCardForNote } from "@/server/prompts/note";
 import { headObject, readObject, smallKey, storageConfigured } from "@/server/storage";
 
 export const dynamic = "force-dynamic";
@@ -32,13 +32,16 @@ export async function POST(request: Request, ctx: RouteContext<"/api/photos/[id]
   // One note per photo: asking again costs nothing.
   const { data: saved } = await db
     .from("director_notes")
-    .select("verdict, note")
+    .select("verdict, note, checks_json")
     .eq("photo_id", p.id)
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (saved) return ok({ ...(saved as { verdict: string; note: string }), source: "saved" });
+  if (saved) {
+    const s = saved as { verdict: string; note: string; checks_json: unknown };
+    return ok({ verdict: s.verdict, note: s.note, ...noteExtras(s.checks_json), source: "saved" });
+  }
 
   const { data: scene } = await db
     .from("scenes")
@@ -76,5 +79,5 @@ export async function POST(request: Request, ctx: RouteContext<"/api/photos/[id]
   }
   if (result.source === "ai") await recordUsage(user.id, "note", result.costEstimate).catch(() => undefined);
 
-  return ok({ verdict: result.verdict, note: result.note, source: result.source });
+  return ok({ verdict: result.verdict, note: result.note, ...noteExtras(result.checks), source: result.source });
 }

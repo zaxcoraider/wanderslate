@@ -1,3 +1,4 @@
+import { noteExtras } from "@/server/prompts/note";
 import { z } from "zod";
 import { getServerUser } from "@/server/auth";
 import { adminDb } from "@/server/db";
@@ -35,7 +36,7 @@ export async function GET(request: Request) {
   const [note, url] = await Promise.all([
     adminDb()
       .from("director_notes")
-      .select("verdict, note")
+      .select("verdict, note, checks_json")
       .eq("photo_id", p.id)
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
@@ -53,7 +54,11 @@ export async function GET(request: Request) {
       })),
     ),
     takes: count,
-    note: (note.data as { verdict: "approve" | "retake"; note: string } | null) ?? null,
+    note: note.data
+      ? (({ verdict, note: text, checks_json }: { verdict: "approve" | "retake"; note: string; checks_json: unknown }) => ({ verdict, note: text, ...noteExtras(checks_json) }))(
+          note.data as { verdict: "approve" | "retake"; note: string; checks_json: unknown },
+        )
+      : null,
     extras,
   });
 }

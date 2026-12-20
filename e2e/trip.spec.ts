@@ -97,6 +97,18 @@ test("a new visitor starts a Kyoto trip, uploads a photo and extra shots, then d
   await page.getByRole("button", { name: /Use take 1/ }).click();
   await expect(page.getByRole("button", { name: /Take 1.*Kept/ })).toBeVisible();
 
+  // Compare takes: advice only. The pick is shown with its reason, and keeping it is the owner's tap.
+  await page.route("**/api/scenes/*/compare", async (route) => {
+    const take2 = await page.getByRole("img", { name: "Take 2" }).evaluate((img) => img.closest("button")?.getAttribute("data-photo"));
+    await route.fulfill({ json: { ok: true, best: { number: 2, photoId: take2 }, why: "Take 2 keeps the gate fully in frame." } });
+  });
+  await page.getByRole("button", { name: "Ask the director to compare takes" }).click();
+  await expect(page.getByText("The director's pick: take 2")).toBeVisible();
+  await expect(page.getByText("Take 2 keeps the gate fully in frame.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Take 1.*Kept/ })).toBeVisible(); // nothing changed by itself
+  await page.getByRole("button", { name: "Use take 2", exact: true }).click();
+  await expect(page.getByRole("button", { name: /Take 2.*Kept/ })).toBeVisible();
+
   // Every scene has walking directions to its landmark.
   await page.goto(page.url().replace(/\/shoot\/.*/, ""));
   await expect(page.getByRole("link", { name: /^Walking directions to / }).first()).toHaveAttribute("href", /google\.com\/maps\/dir/);
