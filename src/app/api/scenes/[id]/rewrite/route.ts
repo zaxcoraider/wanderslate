@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import { readPlan } from "@/lib/planner";
+import { readStory } from "@/lib/story-options";
 import { sceneTitle } from "@/lib/titles";
 import { STORY_STYLES } from "@/lib/schemas";
 import { getServerUser } from "@/server/auth";
@@ -66,6 +67,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/scenes/[id]
       scene.order_index,
       scenes.map((s, i) => i + 1 + ". " + s.landmark_name + " — " + s.story_beat),
       JSON.stringify(current),
+      readStory(trip.preferences),
     );
     const hash = createHash("sha256")
       .update(JSON.stringify(["rewrite", PROMPT_VERSION, MODEL_ID, prompt]))

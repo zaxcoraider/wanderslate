@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 import { PlacePicker, type PickedPlace } from "@/components/place-picker";
 import { RequireAuth } from "@/components/require-auth";
 import { backend, friendlyError } from "@/lib/backend";
+import { CONCEPTS, INTENSITIES, OCCASIONS, TONES, conceptFor, storyLabel, withStory, type StoryOptions } from "@/lib/story-options";
 import { newDiarySchema, SCENE_MAX, SCENE_MIN, STORY_STYLES, STYLE_INFO, type StoryStyle } from "@/lib/schemas";
 
 export default function NewDiaryPage() {
@@ -21,6 +22,7 @@ function NewDiaryForm() {
   const [scenes, setScenes] = useState(6);
   const [custom, setCustom] = useState(false);
   const [plan, setPlan] = useState(DEFAULT_PLAN);
+  const [story, setStory] = useState<StoryOptions>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [placeError, setPlaceError] = useState<string | null>(null);
@@ -77,7 +79,7 @@ function NewDiaryForm() {
     const title = `${STYLE_INFO[style].name} in ${parsed.data.place_name}`.slice(0, 120);
     const { data, error } = await backend()
       .from("diaries")
-      .insert({ ...parsed.data, title, preferences: preferences?.data ?? null })
+      .insert({ ...parsed.data, title, preferences: withStory(preferences?.data ?? null, story) })
       .select("id")
       .single();
     setBusy(false);
@@ -216,7 +218,17 @@ function NewDiaryForm() {
                 key={s}
                 className={`group block cursor-pointer rounded-md border-2 bg-white p-1.5 transition-transform has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink motion-reduce:transition-none ${style === s ? "-translate-y-1 border-ink shadow-[0_14px_24px_-14px_rgba(29,43,58,0.6)]" : "border-transparent hover:border-board"}`}
               >
-                <input type="radio" name="style" value={s} checked={style === s} onChange={() => setStyle(s)} className="sr-only" />
+                <input
+                  type="radio"
+                  name="style"
+                  value={s}
+                  checked={style === s}
+                  onChange={() => {
+                    setStyle(s);
+                    setStory((o) => ({ ...o, concept: undefined }));
+                  }}
+                  className="sr-only"
+                />
                 <span className="relative block">
                   <StylePoster style={s} place={placeName} />
                   {style === s && (
@@ -228,6 +240,7 @@ function NewDiaryForm() {
               </label>
             ))}
           </div>
+          <StoryChoices style={style} story={story} onChange={setStory} />
         </fieldset>
       )}
 
@@ -254,6 +267,8 @@ function NewDiaryForm() {
                   {custom ? plan.mode : "Solo"}
                   {custom && castNames.length > 0 && ": " + castNames.join(", ")}
                 </dd>
+                <dt className="text-slate">Story</dt>
+                <dd>{storyLabel(style, story)}</dd>
                 <dt className="text-slate">Scenes</dt>
                 <dd>{scenes} stops</dd>
                 <dt className="text-slate">Time</dt>
@@ -288,5 +303,66 @@ function NewDiaryForm() {
         )}
       </div>
     </form>
+  );
+}
+
+/** Story idea, tone, intensity and occasion. Everything is optional; the defaults are the style's classic story. */
+function StoryChoices({ style, story, onChange }: { style: StoryStyle; story: StoryOptions; onChange: (s: StoryOptions) => void }) {
+  const concept = conceptFor(style, story.concept);
+  return (
+    <div className="space-y-4 pt-2">
+      <fieldset>
+        <legend className="title text-lg">Story idea</legend>
+        <div className="mt-2 space-y-2">
+          {CONCEPTS[style].map((c) => (
+            <label
+              key={c.id}
+              className="block cursor-pointer rounded-md border-2 border-board/50 bg-white p-3 has-[input:checked]:border-ink has-[input:checked]:bg-tape/15 has-[input:checked]:shadow-[inset_4px_0_var(--color-tape)] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ink"
+            >
+              <input
+                type="radio"
+                name="concept"
+                className="sr-only"
+                checked={concept.id === c.id}
+                onChange={() => onChange({ ...story, concept: c.id })}
+              />
+              <span className="title block text-md">
+                {c.name}
+                {concept.id === c.id && <span className="ml-2 text-sm font-bold text-ink">✓</span>}
+              </span>
+              <span className="block text-sm text-slate">{c.premise}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <details className="rounded-md border border-board bg-white p-3">
+        <summary className="cursor-pointer text-sm font-bold">
+          Tone, intensity and occasion <span className="font-normal text-slate">(optional)</span>
+        </summary>
+        <div className="mt-3 space-y-4">
+          <Choice label="Tone" options={TONES} value={story.tone} set={(tone) => onChange({ ...story, tone })} />
+          <Choice label="Intensity" options={INTENSITIES} value={story.intensity} set={(intensity) => onChange({ ...story, intensity })} />
+          <p className="-mt-2 text-xs text-slate">Light: easy poses for busy places. Full: bigger acting and a real plot twist.</p>
+          <Choice label="Special occasion" options={OCCASIONS} value={story.occasion} set={(occasion) => onChange({ ...story, occasion })} />
+        </div>
+      </details>
+    </div>
+  );
+}
+
+const CHIP = "btn min-h-10 flex-1 border border-board bg-white px-2 text-sm aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper";
+/** A row of toggle chips; tapping the chosen one again clears it. */
+function Choice<T extends string>({ label, options, value, set }: { label: string; options: readonly T[]; value?: T; set: (v?: T) => void }) {
+  return (
+    <div role="group" aria-label={label}>
+      <p className="mb-1 text-sm font-bold">{label}</p>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <button key={o} type="button" aria-pressed={value === o} className={CHIP} onClick={() => set(value === o ? undefined : o)}>
+            {o}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

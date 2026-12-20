@@ -1,6 +1,7 @@
 import { estimate, type Preferences } from "@/lib/planner";
 import { sceneTitle } from "@/lib/titles";
 import "server-only";
+import type { StoryOptions } from "@/lib/story-options";
 
 import { createHash } from "node:crypto";
 import { generateText, Output, streamText } from "ai";
@@ -46,16 +47,17 @@ export type StoryResult = {
   walk?: { distanceM?: number; durationS?: number };
 };
 
-type StoryInput = { plan?: Preferences | null; locked?: boolean; style: StoryStyle; count: number; placeName: string; center: LngLat | null };
+type StoryInput = { plan?: Preferences | null; story?: StoryOptions; locked?: boolean; style: StoryStyle; count: number; placeName: string; center: LngLat | null };
 
 type Cached = { title: string; logline: string; scenes: StoryScene[]; walk?: { distanceM?: number; durationS?: number } };
 
 function cacheKey(input: StoryInput, candidates: Place[]) {
   const ids = candidates.map((c) => c.id);
-  const { style, count, placeName, plan, locked } = input;
+  const { style, count, placeName, plan, locked, story = {} } = input;
   const cast = plan?.cast.map((c) => c.role);
+  const choices = [story.concept ?? "", story.tone ?? "", story.intensity ?? "", story.occasion ?? ""];
   return createHash("sha256")
-    .update(JSON.stringify([PROMPT_VERSION, MODEL_ID, style, count, placeName, plan?.mode, cast, plan?.interest, !!locked, locked ? ids : ids.sort()]))
+    .update(JSON.stringify([PROMPT_VERSION, MODEL_ID, style, count, placeName, plan?.mode, cast, plan?.interest, !!locked, locked ? ids : ids.sort(), choices]))
     .digest("hex");
 }
 
@@ -159,7 +161,7 @@ export async function writeStory(
   let title = "";
   let logline = "";
   let picked: Place[] = input.locked ? candidates : byLandmarkness(candidates).slice(0, input.count);
-  const p = pickPrompt(input.style, input.placeName, candidates, input.count);
+  const p = pickPrompt(input.style, input.placeName, candidates, input.count, input.story);
   for (let attempt = 1; attempt <= 2 && !title; attempt++) {
     try {
       const res = await generateText({
@@ -210,7 +212,7 @@ export async function writeStory(
   emit({ type: "status", message: "Writing your script…" });
   const scenes: StoryScene[] = [];
   try {
-    const w = writePrompt(input.style, input.placeName, title, logline, ordered, input.plan);
+    const w = writePrompt(input.style, input.placeName, title, logline, ordered, input.plan, input.story);
     // One JSON object per line streams card by card (structured output arrives all at once on Bedrock).
     const result = streamText({
       model: storyModel,

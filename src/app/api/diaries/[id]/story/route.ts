@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readStory, withStory } from "@/lib/story-options";
 import { preferenceSchema, readPlan, scoutSchema, selectedStops } from "@/lib/planner";
 import type { StoryStyle } from "@/lib/schemas";
 import { getServerUser } from "@/server/auth";
@@ -84,7 +85,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id
 
       try {
         const center = mapsAllowed && d.place_lat != null && d.place_lng != null ? ([d.place_lng, d.place_lat] as [number, number]) : null;
-        const result = await writeStory({ plan, locked: !!chosen, style: d.style, count: d.scene_count, placeName: d.place_name, center }, send, {
+        const result = await writeStory({ plan, story: readStory(d.preferences), locked: !!chosen, style: d.style, count: d.scene_count, placeName: d.place_name, center }, send, {
           canUseAi: limit.ok,
           readyMade,
           candidates: chosen ?? undefined,
@@ -103,7 +104,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id
         const { error: saveError } = await db
           .from("diaries")
           .update({
-            preferences: plan,
+            // Keep the story choices next to the (possibly edited) walk plan.
+            preferences: withStory(plan, readStory(d.preferences)),
             title: result.title.slice(0, 120),
             cover_quote: result.logline.slice(0, 300),
             status: "shooting",

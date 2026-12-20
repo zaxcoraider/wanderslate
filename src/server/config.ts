@@ -37,7 +37,7 @@ export const AI_STORY_TOTAL_MS = 40_000;
 export const AI_PRICE_PER_1K = { input: 0.0003, output: 0.0025 } as const;
 
 /** Bump to invalidate cached scripts when prompts change. */
-export const PROMPT_VERSION = "story-v7";
+export const PROMPT_VERSION = "story-v9";
 
 export const LOCATION_REGION = process.env.LOCATION_REGION ?? "ap-south-1";
 export const LOCATION_TIMEOUT_MS = 6_000;

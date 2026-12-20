@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env preview  # Phase 4.1 story idea, tone, intensity, occasion + story spine (clue, twist, payoff), via aws-amplify skill, Sun Dec 20 12:27:08 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 1.0s
+
+DeploymentID 5uf1t70pgm created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/5uf1t70pgm
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 22s (0 applied, 7 skipped)
+  ✓ Built in 15s
+  ✓ Deployed in 7.9s
+  ✓ Deployment succeeded! (47s)
+✓ Backend READY on branch source-upload: no new migrations, 7 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
