@@ -56,7 +56,7 @@ test("edit the storybook: title, cover, dedication, memory, hidden scene, ending
   // Edit.
   await page.getByRole("button", { name: /Edit book/ }).click();
   const editor = page.getByRole("region", { name: "Edit your storybook" });
-  await editor.getByLabel("Title").fill("Our Kowloon Caper");
+  await editor.getByLabel("Title", { exact: true }).fill("Our Kowloon Caper");
   await editor.getByRole("button", { name: /^Cover photo: scene 2,/ }).click();
   await editor.getByLabel(/^Dedication/).fill("For everyone who waited for us at the ferry.");
   const sceneBox = (n: number) => editor.locator("details").filter({ has: page.getByText(new RegExp(`^Scene ${n}$`)) });
@@ -65,12 +65,15 @@ test("edit the storybook: title, cover, dedication, memory, hidden scene, ending
   await sceneBox(3).locator("summary").click();
   await sceneBox(3).getByLabel("Show this scene in the book").uncheck();
   await editor.getByLabel(/^Ending message/).fill("Same time next year?");
+  await editor.getByText("Scrapbook", { exact: true }).click();
   await editor.screenshot({ path: out + "-editor.png" });
   await editor.getByRole("button", { name: "Save changes" }).click();
   await expect(editor.getByText("Saved. Your storybook shows your changes.")).toBeVisible({ timeout: 30_000 });
   await editor.getByRole("button", { name: "Close" }).last().click();
 
   // The book shows it.
+  await expect(page.locator('section.design-scrapbook[aria-label="Scene 1"]')).toHaveCount(1);
+  await expect(page.locator('section.design-scrapbook[aria-label="Cover"]')).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1, name: "Our Kowloon Caper" })).toBeVisible();
   await expect(page.locator('section[aria-label="Scene 3"]')).toHaveCount(0);
   await turnTo(page, "Dedication");

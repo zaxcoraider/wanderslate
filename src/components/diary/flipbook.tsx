@@ -136,7 +136,7 @@ export function Flipbook({ book, toolbar, placeKey }: { book: Book; toolbar?: Re
                 style={on && drag && !two ? { transform: `translateX(${drag}px) rotate(${drag / 60}deg)` } : undefined}
                 aria-hidden={!on}
               >
-                <BookPageView page={page} style={book.style} mapSrc={book.mapSrc} locations={locations} art={book.art} sample={!!book.sample} />
+                <BookPageView page={page} style={book.style} mapSrc={book.mapSrc} locations={locations} art={book.art} sample={!!book.sample} design={book.design} />
                 {on && two && shown.length === 2 && <div aria-hidden className={`book-gutter ${i === shown[0] ? "book-gutter-left" : "book-gutter-right"} print:hidden`} />}
               </div>
             );

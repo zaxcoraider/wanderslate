@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { BookEdits } from "@/lib/book-edits";
-import type { EditableScene } from "@/lib/book";
+import { PAGE_DESIGNS, type EditableScene } from "@/lib/book";
 
 type SceneEdit = NonNullable<BookEdits["scenes"]>[string];
 
@@ -111,6 +111,26 @@ export function BookEditor({
           </div>
         </fieldset>
       )}
+
+      <fieldset className="min-w-0 space-y-2 text-sm">
+        <legend className="font-bold">Page design</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {PAGE_DESIGNS.map((d) => {
+            const on = (edits.design ?? "classic") === d.id;
+            return (
+              <label
+                key={d.id}
+                className={`cursor-pointer rounded border-2 bg-white p-2 ${on ? "border-ink shadow-[0_0_0_3px_var(--color-tape)]" : "border-board/50"}`}
+              >
+                <input type="radio" name="page-design" className="sr-only" checked={on} onChange={() => set({ design: d.id })} />
+                <span className={`design-swatch design-swatch-${d.id}`} aria-hidden />
+                <span className="mt-1 block font-bold">{d.name}</span>
+                <span className="block text-xs text-slate">{d.hint}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <label className="block space-y-1 text-sm">
         <span className="font-bold">Dedication</span> <span className="text-slate">(a page after the cover)</span>

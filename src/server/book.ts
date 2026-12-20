@@ -264,6 +264,7 @@ export async function loadBook(diaryId: string, mapSrc: string | null, forOwner 
     pages: edited,
     mapSrc,
     art: { cover: art.cover, page: art.page },
+    ...(edits.design ? { design: edits.design } : {}),
     ...(editable ? { editable } : {}),
   };
 }

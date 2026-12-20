@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Flipbook } from "@/components/diary/flipbook";
+import { DemoBook } from "@/components/demo-book";
 import { demoBook } from "@/lib/demo-book";
 
 export const metadata: Metadata = { title: "Sample storybook" };
@@ -14,14 +13,7 @@ export default function DemoPage() {
         <p className="text-xs text-slate">Mystery · Kyoto · sample storybook</p>
         <h1 className="title text-2xl">{book.title}</h1>
       </div>
-      <Flipbook placeKey="demo"
-        book={book}
-        toolbar={
-          <Link href="/trips/new" className="btn-primary w-full">
-            Start your own trip
-          </Link>
-        }
-      />
+      <DemoBook book={book} />
     </div>
   );
 }

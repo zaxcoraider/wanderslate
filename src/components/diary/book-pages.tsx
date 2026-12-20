@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { Book, BookPage, PhotoView } from "@/lib/book";
+import type { Book, BookPage, PageDesign, PhotoView } from "@/lib/book";
 import { fitMap, MAP_SIZES } from "@/lib/map-fit";
 import type { StoryStyle } from "@/lib/schemas";
 
@@ -31,16 +31,21 @@ function Page({
   style,
   art,
   label,
+  design = "classic",
+  extra = "",
   children,
 }: {
   style: StoryStyle;
   art: string | null;
   label: string;
+  /** The inside-page design (never set on the cover). */
+  design?: PageDesign;
+  extra?: string;
   children: ReactNode;
 }) {
   return (
     <section
-      className={`book-page theme-${style} ${art ? "bk-art" : "bk-noart"}`}
+      className={`book-page theme-${style} design-${design} ${extra} ${art ? "bk-art" : "bk-noart"}`}
       style={
         art ? ({ "--bk-art": `url("${art}")` } as CSSProperties) : undefined
       }
@@ -72,6 +77,7 @@ export function BookPageView({
   locations,
   art,
   sample = false,
+  design = "classic",
 }: {
   page: BookPage;
   style: StoryStyle;
@@ -79,6 +85,7 @@ export function BookPageView({
   locations: string[];
   art: Book["art"];
   sample?: boolean;
+  design?: PageDesign;
 }) {
   const w = WORDS[style];
   const inside = art.page;
@@ -130,7 +137,7 @@ export function BookPageView({
       const fit = fitMap(page.points, mw, mh);
       const v = `3-${fit.zoom}-${fit.center[0].toFixed(5)}-${fit.center[1].toFixed(5)}`;
       return (
-        <Page style={style} art={inside} label="Locations">
+        <Page style={style} art={inside} design={design} label="Locations">
           <div className="bk-inner">
             <p className="bk-kicker">The locations</p>
             <h2 className="bk-title" style={{ fontSize: "8cqw" }}>
@@ -195,7 +202,7 @@ export function BookPageView({
 
     case "dedication":
       return (
-        <Page style={style} art={inside} label="Dedication">
+        <Page style={style} art={inside} design={design} label="Dedication">
           <div className="bk-inner bk-center">
             <div className="bk-rule" aria-hidden />
             <p className="bk-dedication">{page.text}</p>
@@ -206,7 +213,7 @@ export function BookPageView({
 
     case "chapter":
       return (
-        <Page style={style} art={inside} label={`${w.part} ${page.act}`}>
+        <Page style={style} art={inside} design={design} label={`${w.part} ${page.act}`}>
           <div className="bk-inner bk-center">
             <p className="bk-kicker" style={{ fontSize: "4.4cqw" }}>
               {w.part} {ROMAN[page.act - 1]}
@@ -224,7 +231,7 @@ export function BookPageView({
       const painting =
         sample && !page.photo && page.sticker ? page.sticker : null;
       return (
-        <Page style={style} art={inside} label={`Scene ${page.scene}`}>
+        <Page style={style} art={inside} design={design} extra={`bk-kind-scene ${page.scene % 2 ? "" : "bk-alt"}`} label={`Scene ${page.scene}`}>
           <div className="bk-inner">
             <header className="bk-scene-head">
               <div>
@@ -279,6 +286,12 @@ export function BookPageView({
               </ul>
             )}
             <p className="bk-caption">{page.caption}</p>
+            {/* Scrapbook design only: a passport-style stamp for the stop (hidden in the other designs). */}
+            <span className="bk-stamp" aria-hidden>
+              <span>Visited</span>
+              <strong>{page.landmark}</strong>
+              <span>Scene {page.scene}</span>
+            </span>
             {page.memory && (
               <p className="bk-memory">
                 <span className="sr-only">Our memory: </span>
@@ -311,7 +324,7 @@ export function BookPageView({
 
     case "end":
       return (
-        <Page style={style} art={inside} label="End credits">
+        <Page style={style} art={inside} design={design} label="End credits">
           <div
             className="bk-inner bk-center bk-credits"
             style={{ gap: "3.4cqw" }}

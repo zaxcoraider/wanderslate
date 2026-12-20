@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PageContent } from "./book";
+import { PAGE_DESIGNS, type PageContent, type PageDesign } from "./book";
 
 // The owner's own changes to a storybook. Stored apart from the generated pages (diaries.book_edits) and laid
 // over them every time the book is served, so "Update storybook" (new photos, new captions) never wipes them.
@@ -28,6 +28,7 @@ export const bookEditsSchema = z.object({
   /** Leave out every scene that has no photo. */
   hideEmpty: z.boolean().optional(),
   scenes: z.record(z.string().regex(/^\d{1,2}$/), sceneEditSchema).optional(),
+  design: z.enum(PAGE_DESIGNS.map((d) => d.id) as [PageDesign, ...PageDesign[]]).optional(),
 });
 export type BookEdits = z.infer<typeof bookEditsSchema>;
 
@@ -45,6 +46,7 @@ export function tidyEdits(e: BookEdits): BookEdits {
   if (e.ending) out.ending = e.ending;
   if (e.hidden?.length) out.hidden = [...new Set(e.hidden)].sort((a, b) => a - b);
   if (e.hideEmpty) out.hideEmpty = true;
+  if (e.design && e.design !== "classic") out.design = e.design;
   const scenes = Object.entries(e.scenes ?? {}).flatMap(([n, s]) => {
     const kept = Object.fromEntries(Object.entries(s).filter(([, v]) => v));
     return Object.keys(kept).length ? [[n, kept] as const] : [];

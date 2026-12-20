@@ -34,6 +34,17 @@ export type PageContent<P> =
   | { kind: "end"; line: string; place: string; scenes: number; /** The owner's ending message. */ message?: string };
 
 export type StoredPage = PageContent<PhotoRef>;
+
+/** How the inside pages look. The cover always keeps the style's own art. */
+export const PAGE_DESIGNS = [
+  { id: "classic", name: "Classic", hint: "Painted frames, photos with a thin line" },
+  { id: "photo", name: "Big photos", hint: "Your photo fills the page, words on top" },
+  { id: "polaroid", name: "Polaroid", hint: "Tilted instant photos, handwritten line" },
+  { id: "scrapbook", name: "Scrapbook", hint: "Kraft paper, tape, ticket stubs and stamps" },
+  { id: "cinematic", name: "Cinematic", hint: "Dark pages, widescreen photos, subtitles" },
+  { id: "comic", name: "Comic", hint: "Bold panels, speech bubbles, caption boxes" },
+] as const;
+export type PageDesign = (typeof PAGE_DESIGNS)[number]["id"];
 export type EditableScene = { scene: number; landmark: string; caption: string; dialogue: string | null; photo: PhotoView | null };
 export type BookPage = PageContent<PhotoView>;
 
@@ -48,6 +59,8 @@ export type Book = {
   art: { cover: string | null; page: string | null };
   /** The demo: scenes without photos show their landmark painting where your photo would go. */
   sample?: boolean;
+  /** The owner's chosen page design (missing = classic). */
+  design?: PageDesign;
   /** Owner only: every scene as generated (before their edits), for the book editor. */
   editable?: EditableScene[];
 };

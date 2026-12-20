@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Flipbook } from "@/components/diary/flipbook";
+import { PAGE_DESIGNS, type Book, type PageDesign } from "@/lib/book";
+
+/** The demo storybook with the page designs to try (owners pick theirs in the book editor). */
+export function DemoBook({ book }: { book: Book }) {
+  const [design, setDesign] = useState<PageDesign>("classic");
+  return (
+    <>
+      <div role="radiogroup" aria-label="Page design" className="flex items-center gap-2 overflow-x-auto pb-1 print:hidden">
+        <span className="shrink-0 text-xs text-slate">Page design:</span>
+        {PAGE_DESIGNS.map((d) => (
+          <button
+            key={d.id}
+            type="button"
+            role="radio"
+            aria-checked={design === d.id}
+            title={d.hint}
+            onClick={() => setDesign(d.id)}
+            className={`shrink-0 rounded-full border-2 px-3 py-1 text-sm font-bold ${design === d.id ? "border-ink bg-tape" : "border-board/60 bg-white"}`}
+          >
+            {d.name}
+          </button>
+        ))}
+      </div>
+      <Flipbook
+        placeKey="demo"
+        book={{ ...book, design }}
+        toolbar={
+          <Link href="/trips/new" className="btn-primary w-full">
+            Start your own trip
+          </Link>
+        }
+      />
+    </>
+  );
+}

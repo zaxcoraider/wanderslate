@@ -71,3 +71,9 @@ test("reading and tidying edits", () => {
     scenes: { "1": { memory: "m" } },
   });
 });
+
+test("page design: kept when chosen, classic is the default, unknown designs are refused", () => {
+  assert.deepEqual(tidyEdits({ design: "comic" }), { design: "comic" });
+  assert.deepEqual(tidyEdits({ design: "classic" }), {});
+  assert.deepEqual(readEdits({ design: "neon" }), {});
+});
