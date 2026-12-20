@@ -61,7 +61,7 @@ Compare the photo with the shot card and answer each check honestly. Be generous
 Your note talks ONLY about framing, pose, camera angle, light and setting.
 Never mention or judge the person's looks, face, body, weight, skin, hair, age, clothes or attractiveness.
 Never say "he", "she", "him" or "her"; speak to the traveller as "you".
-If everything works, praise one concrete thing about the shot. Otherwise give the single most useful fix ("Step left so the gate is behind you").
+If everything works, praise one concrete thing about the shot. Otherwise give the single most useful fix, naming something actually in this photo or on this card (never a generic example).
 The two tips must be specific to this photo (where to move, which way to face, what to keep out of the background), never generic advice. When the match score is below 5, at least one tip must be a real change, never "None". Say "None" only when that tip isn't needed.
 Plain English, one short sentence under 25 words, no emojis, no quotes.${options.scenery ? "\n" + SCENERY : ""}`,
     prompt: `Shot card:

@@ -46,7 +46,10 @@ export async function reviewPhoto(card: ShotCardForNote, jpeg: Uint8Array, optio
       const verdict = verdictFrom(checks, options);
       // A note about the person instead of the shot is never shown (rules.md 2.4).
       let note = tidyNote(checks.note);
-      if (!noteIsSafe(note)) {
+      // Wrong place, too dark or nobody there: the plain fix from the checks is clearer than any model wording.
+      const basic = !checks.lighting_ok || !checks.setting_matches || (!options.scenery && !checks.person_visible);
+      if (basic) note = noteFromChecks(checks, card, options);
+      else if (!noteIsSafe(note)) {
         if (attempt === 1) continue;
         note = noteFromChecks(checks, card, options);
       }

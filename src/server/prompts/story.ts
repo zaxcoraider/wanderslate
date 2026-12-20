@@ -31,7 +31,7 @@ Mood: wide-eyed, futuristic, gently funny. Props are everyday objects treated as
 
 const SAFETY = `Rules for every scene:
 - Poses must be safe, legal and polite in public: no climbing on monuments or railings, no entering closed areas, no blocking traffic.
-- At places of worship or memorials, keep the scene calm and respectful (quiet reflection, never "crime" acting there).
+- At places of worship or memorials, keep the scene calm and respectful (quiet reflection, never "crime" acting there). Shoot from outside or a public area, never touch, open or search anything there.
 - Describe only pose, angle, expression, prop and setting. Never comment on the person's looks, body, age, skin or clothes.
 - The person is real and the photo will be real: no costumes, makeup, or anything that requires editing the photo.
 - Describe only what a phone can really capture: no portals, holograms, glows, flickers, blur effects or anything imagined in the frame. Sci-fi and magic come from how ordinary things are used and from the dialogue.
@@ -68,7 +68,7 @@ export function storyDirection(style: StoryStyle, story: StoryOptions = {}) {
   const concept = conceptFor(style, story.concept);
   return [
     `Premise for this trip: ${concept.premise}`,
-    "Story spine: build the story around the traveller as a character with a clear goal. Introduce one object or clue in the first scene that returns in a later scene and pays off in the last scene. " +
+    "Story spine: give the main character a clear goal (the traveller, or with a cast, the cast members in their roles, never \"the Traveller\" as a name). Introduce one object or clue in the first scene that returns in a later scene and pays off in the last scene. " +
       (story.intensity === "Light" ? "Keep any surprise gentle. " : "Put one plot twist about two thirds of the way through. ") +
       "The last scene resolves the goal and calls back to the first scene, so the ending means something.",
     story.tone && TONE_WORDS[story.tone],

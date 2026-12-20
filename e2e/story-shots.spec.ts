@@ -19,6 +19,9 @@ test("story choices shape a real script", async ({ page }, info) => {
   await page.getByRole("combobox").fill("Tsim Sha Tsui");
   await page.getByRole("option").first().click();
   await page.getByRole("button", { name: "Next →" }).click();
+  // A group of three must keep their roles: every card names the roles, never "the Traveller".
+  await page.getByRole("button", { name: "Plan my walk" }).click();
+  await page.getByRole("button", { name: "Friends", exact: true }).click();
   await page.getByRole("button", { name: "Next →" }).click();
   await page.getByRole("radio", { name: /^Sci-fi/ }).check({ force: true });
   await page.getByText("The time loop").click();
@@ -30,9 +33,12 @@ test("story choices shape a real script", async ({ page }, info) => {
   await page.getByRole("button", { name: "Next →" }).click();
   await expect(page.getByText("The time loop · Dramatic · Full · Birthday")).toBeVisible();
   await page.screenshot({ path: out + "story-ready.png", fullPage: true });
-  await page.getByRole("button", { name: "Create trip" }).click();
-  await page.getByRole("button", { name: "Write the script" }).click();
+  await page.getByRole("button", { name: "Review my walk →" }).click();
+  await page.getByRole("button", { name: "Write my script →" }).click();
   await expect(page.getByRole("link", { name: /shoot|take|scene/i }).first()).toBeVisible({ timeout: 120_000 });
   await page.screenshot({ path: out + "story-script.png", fullPage: true });
-  writeFileSync(out + "story-script.txt", await page.locator("main").innerText());
+  const text = await page.locator("main").innerText();
+  writeFileSync(out + "story-script.txt", text);
+  expect(text).not.toMatch(/\bthe Traveller\b/i);
+  expect(text).toMatch(/\bthe (Detective|Lookout|Witness)\b/);
 });
