@@ -39,10 +39,10 @@ test("a new visitor starts a Kyoto trip, uploads a photo and extra shots, then d
   await expect(page).toHaveURL(/\/trips\/[0-9a-f-]{36}$/);
   await page.getByRole("button", { name: "Use a ready-made script" }).click();
   // Ready-made scripts still walk real landmarks (Amazon Location), never "Spot 1, Spot 2…".
-  await expect(page.getByRole("link", { name: /shoot|take|scene/i }).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("link", { name: /^(Shoot this scene|Review the take|Retake)$/ }).first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/^Spot \d+$/)).toHaveCount(0);
   await page
-    .getByRole("link", { name: /shoot|take|scene/i })
+    .getByRole("link", { name: /^(Shoot this scene|Review the take|Retake)$/ })
     .first()
     .click();
   await expect(page).toHaveURL(/\/shoot\//);

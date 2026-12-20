@@ -16,6 +16,14 @@ import { forgetTrip, setCurrentTrip } from "@/lib/current-trip";
 import { backend, friendlyError } from "@/lib/backend";
 import { STYLE_INFO } from "@/lib/schemas";
 import { useTripArt } from "@/lib/use-trip-art";
+import { TripStrip } from "@/components/trip-strip";
+import {
+  distanceLabel,
+  nextScene,
+  readSkipped,
+  walkBetween,
+  writeSkipped,
+} from "@/lib/trip-progress";
 import type { DiaryRow, SceneRow } from "@/lib/types";
 
 export default function StoryboardPage() {
@@ -26,14 +34,34 @@ function Storyboard() {
   const { id } = useParams<{ id: string }>();
   const [diary, setDiary] = useState<DiaryRow | null>(null);
   const [scenes, setScenes] = useState<SceneRow[]>([]);
-  const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "missing" | "error">(
+    "loading",
+  );
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0); // bump to reload
   const [live, setLive] = useState<LiveScript | null>(null);
-  const plan = useMemo(() => readPlan(diary?.preferences), [diary?.preferences]);
-  const [change, setChange] = useState<{ id: string; busy: boolean; message: string } | null>(null);
+  const plan = useMemo(
+    () => readPlan(diary?.preferences),
+    [diary?.preferences],
+  );
+  const [change, setChange] = useState<{
+    id: string;
+    busy: boolean;
+    message: string;
+  } | null>(null);
   const started = useRef(false);
-  const art = useTripArt(id, state === "ready" && scenes.length > 0 && live === null);
+  const art = useTripArt(
+    id,
+    state === "ready" && scenes.length > 0 && live === null,
+  );
+  const [photos, setPhotos] = useState<Record<string, string>>({});
+  const [skipped, setSkippedState] = useState<Set<string>>(() => new Set());
+  function toggleSkip(sceneId: string) {
+    const nextSet = new Set(skipped);
+    if (!nextSet.delete(sceneId)) nextSet.add(sceneId);
+    setSkippedState(nextSet);
+    writeSkipped(id, nextSet);
+  }
 
   useEffect(() => {
     let alive = true;
@@ -42,7 +70,9 @@ function Storyboard() {
       const [d, s] = await Promise.all([
         db
           .from("diaries")
-          .select("id, title, place_name, style, scene_count, status, cover_quote, place_lat, created_at, preferences")
+          .select(
+            "id, title, place_name, style, scene_count, status, cover_quote, place_lat, created_at, preferences",
+          )
           .eq("id", id)
           .maybeSingle(),
         db
@@ -65,7 +95,14 @@ function Storyboard() {
       setDiary(d.data as DiaryRow);
       setCurrentTrip({ id, title: (d.data as DiaryRow).title });
       setScenes((s.data ?? []) as SceneRow[]);
+      setSkippedState(readSkipped(id));
       setState("ready");
+      if ((s.data ?? []).some((row) => (row as SceneRow).kept_photo_id)) {
+        const kept = await fetch(`/api/diaries/${id}/kept`)
+          .then((r) => r.json())
+          .catch(() => null);
+        if (alive && kept?.ok) setPhotos(kept.photos ?? {});
+      }
     })();
     return () => {
       alive = false;
@@ -75,7 +112,11 @@ function Storyboard() {
   async function rewrite(scene: SceneRow) {
     if (change?.busy) return;
     const restore = !!scene.original_card;
-    setChange({ id: scene.id, busy: true, message: restore ? "Restoring…" : "Rewriting this scene…" });
+    setChange({
+      id: scene.id,
+      busy: true,
+      message: restore ? "Restoring…" : "Rewriting this scene…",
+    });
     const result = await fetch("/api/scenes/" + scene.id + "/rewrite", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -95,11 +136,19 @@ function Storyboard() {
   }
 
   /** Streams a script from the server. readyMade = no AI: ready-made beats on real landmarks in walking order. */
-  async function writeScript(readyMade = false, order?: string[], preferences?: Preferences) {
+  async function writeScript(
+    readyMade = false,
+    order?: string[],
+    preferences?: Preferences,
+  ) {
     if (!diary || started.current) return;
     started.current = true;
     setError(null);
-    setLive({ status: readyMade ? "Setting the scenes…" : "Calling the writers' room…", scenes: [], notices: [] });
+    setLive({
+      status: readyMade ? "Setting the scenes…" : "Calling the writers' room…",
+      scenes: [],
+      notices: [],
+    });
     try {
       const res = await fetch(`/api/diaries/${diary.id}/story`, {
         method: "POST",
@@ -127,23 +176,34 @@ function Storyboard() {
           setLive((l) => (l ? applyEvent(l, e) : l));
         }
       }
-      if (!done) throw new Error("The connection dropped before the script was saved. Refresh to check, or try again.");
+      if (!done)
+        throw new Error(
+          "The connection dropped before the script was saved. Refresh to check, or try again.",
+        );
       setState("loading");
       setLive(null);
       setVersion((v) => v + 1);
     } catch (err) {
       setLive(null);
-      setError(err instanceof Error ? err.message : "The script didn't finish. Try again.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "The script didn't finish. Try again.",
+      );
       started.current = false;
       setVersion((v) => v + 1);
     }
   }
 
-  if (state === "loading") return <CardSkeleton label="Loading the storyboard…" />;
+  if (state === "loading")
+    return <CardSkeleton label="Loading the storyboard…" />;
   if (state === "missing")
     return (
       <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
-        <p>We couldn&apos;t find that trip. It may have been deleted, or it belongs to another account.</p>
+        <p>
+          We couldn&apos;t find that trip. It may have been deleted, or it
+          belongs to another account.
+        </p>
         <Link href="/trips" className="btn-secondary">
           Back to my trips
         </Link>
@@ -159,25 +219,46 @@ function Storyboard() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <div>
-        <Link href="/trips" className="mb-3 inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline">
+        <Link
+          href="/trips"
+          className="mb-3 inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline"
+        >
           ← My trips
         </Link>
         <p className="text-xs text-slate">
           {STYLE_INFO[diary.style].name} · {diary.place_name}
         </p>
-        <h1 className="title text-2xl wrap-anywhere">{live?.title ?? diary.title}</h1>
+        <h1 className="title text-2xl wrap-anywhere">
+          {live?.title ?? diary.title}
+        </h1>
         {plan && scenes.length > 0 && (
           <p className="mt-2 text-sm text-slate wrap-anywhere">
-            {plan.mode} · {plan.cast.map((c, i) => (c.name || "Traveller " + (i + 1)) + " (" + c.role + ")").join(" · ")}
+            {plan.mode} ·{" "}
+            {plan.cast
+              .map(
+                (c, i) =>
+                  (c.name || "Traveller " + (i + 1)) + " (" + c.role + ")",
+              )
+              .join(" · ")}
           </p>
         )}
-        {(live?.logline ?? diary.cover_quote) && <p className="mt-2 max-w-prose italic">{live?.logline ?? diary.cover_quote}</p>}
+        {(live?.logline ?? diary.cover_quote) && (
+          <p className="mt-2 max-w-prose italic">
+            {live?.logline ?? diary.cover_quote}
+          </p>
+        )}
       </div>
 
       {live ? (
         <LiveBoard live={live} total={diary.scene_count} cast={plan?.cast} />
       ) : scenes.length === 0 && plan ? (
-        <WalkEditor key={id} trip={diary} initial={plan} write={writeScript} problem={error} />
+        <WalkEditor
+          key={id}
+          trip={diary}
+          initial={plan}
+          write={writeScript}
+          problem={error}
+        />
       ) : scenes.length === 0 ? (
         <section className="space-y-4 rounded border-2 border-dashed border-board p-6">
           <h2 className="title text-lg">The script isn&apos;t written yet</h2>
@@ -192,10 +273,20 @@ function Storyboard() {
             </p>
           )}
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="btn-primary" onClick={() => writeScript()} disabled={live !== null}>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => writeScript()}
+              disabled={live !== null}
+            >
               Write the script
             </button>
-            <button type="button" className="btn-secondary" onClick={() => writeScript(true)} disabled={live !== null}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => writeScript(true)}
+              disabled={live !== null}
+            >
               Use a ready-made script
             </button>
           </div>
@@ -204,80 +295,154 @@ function Storyboard() {
         <>
           <RouteMap
             diaryId={diary.id}
-            points={scenes.filter((s) => s.landmark_lat != null && s.landmark_lng != null).map((s) => [s.landmark_lng!, s.landmark_lat!])}
+            points={scenes
+              .filter((s) => s.landmark_lat != null && s.landmark_lng != null)
+              .map((s) => [s.landmark_lng!, s.landmark_lat!])}
           />
-          <ShootProgress scenes={scenes} />
+          <TripStrip
+            tripId={diary.id}
+            scenes={scenes}
+            photos={photos}
+            skipped={skipped}
+          />
           <ArtProgress art={art} />
           <ol className="space-y-5">
-            {scenes.map((s, i) => (
-              <li key={s.id} className="drop-in" style={{ animationDelay: `${i * 90}ms` }}>
-                <div className="mb-2">
-                  <CastLine plan={plan} index={s.order_index} />
-                </div>
-                <ShotCard
-                  cast={plan?.cast}
-                  card={{
-                    scene: s.order_index + 1,
-                    location: s.landmark_name,
-                    title: s.scene_title,
-                    beat: s.story_beat,
-                    pose: s.pose,
-                    angle: s.angle,
-                    expression: s.expression,
-                    prop: s.prop,
-                    dialogue: s.dialogue,
-                  }}
-                />
-                {s.status === "todo" && diary.status !== "assembled" && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button type="button" disabled={change?.busy} onClick={() => rewrite(s)} className="btn px-0 text-sm underline underline-offset-4">
-                      {s.original_card ? "Restore scene" : "Rewrite this scene"}
-                    </button>
-                    {change?.id === s.id && (
-                      <span role="status" className="text-xs text-slate">
-                        {change.message}
+            {scenes.map((s, i) => {
+              const walk = walkBetween(scenes[i - 1], s);
+              const isNext = nextScene(scenes, skipped)?.id === s.id;
+              const isSkipped = skipped.has(s.id) && !s.kept_photo_id;
+              return (
+                <li
+                  key={s.id}
+                  id={`scene-${s.order_index + 1}`}
+                  className="drop-in scroll-mt-20"
+                  style={{ animationDelay: `${i * 90}ms` }}
+                >
+                  {walk && (
+                    <p className="-mt-2 mb-3 ml-4 border-l-2 border-dashed border-board py-1 pl-4 text-xs text-slate">
+                      ↓ ~{distanceLabel(walk.metres)} · {walk.minutes} min walk
+                    </p>
+                  )}
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <CastLine plan={plan} index={s.order_index} />
+                    {isNext && (
+                      <span className="rounded-sm bg-tape px-2 py-0.5 text-xs font-bold">
+                        Next up
+                      </span>
+                    )}
+                    {isSkipped && (
+                      <span className="rounded-sm border border-board px-2 py-0.5 text-xs text-slate">
+                        Skipped
                       </span>
                     )}
                   </div>
-                )}
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                  <span className={`text-xs ${s.status === "approved" ? "font-bold text-ink" : "text-slate"}`}>
-                    {s.status === "todo"
-                      ? "Not shot yet"
-                      : s.status === "shot"
-                        ? s.kept_photo_id
-                          ? "Kept · new take private"
-                          : "Shot, not kept yet"
-                        : "✓ In the can"}
-                  </span>
-                  <span className="flex items-center gap-2">
-                    {s.landmark_lat != null && s.landmark_lng != null && (
-                      <a
-                        href={directionsUrl(s.landmark_lat, s.landmark_lng)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-secondary min-h-10 px-3 text-sm"
-                        aria-label={`Walking directions to ${s.landmark_name} (opens maps)`}
+                  <div
+                    className={`${isNext ? "rounded shadow-[0_0_0_4px_var(--color-tape)]" : ""} ${isSkipped ? "opacity-60" : ""}`}
+                  >
+                    <ShotCard
+                      cast={plan?.cast}
+                      card={{
+                        scene: s.order_index + 1,
+                        location: s.landmark_name,
+                        title: s.scene_title,
+                        beat: s.story_beat,
+                        pose: s.pose,
+                        angle: s.angle,
+                        expression: s.expression,
+                        prop: s.prop,
+                        dialogue: s.dialogue,
+                      }}
+                    />
+                  </div>
+                  {s.status === "todo" && diary.status !== "assembled" && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={change?.busy}
+                        onClick={() => rewrite(s)}
+                        className="btn px-0 text-sm underline underline-offset-4"
                       >
-                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                          <path
-                            d="M8 1.5c-2.5 0-4.5 2-4.5 4.4C3.5 9.3 8 14.5 8 14.5s4.5-5.2 4.5-8.6c0-2.4-2-4.4-4.5-4.4Z"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                          />
-                          <circle cx="8" cy="6" r="1.6" fill="currentColor" />
-                        </svg>
-                        Directions
-                      </a>
-                    )}
-                    <Link href={`/trips/${diary.id}/shoot/${s.id}`} className={`${s.status === "todo" ? "btn-primary" : "btn-secondary"} text-sm`}>
-                      {s.status === "todo" ? "Shoot this scene" : s.status === "shot" ? "Review the take" : "Retake"}
-                    </Link>
-                  </span>
-                </div>
-              </li>
-            ))}
+                        {s.original_card
+                          ? "Restore scene"
+                          : "Rewrite this scene"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleSkip(s.id)}
+                        className="btn px-0 text-sm underline underline-offset-4"
+                      >
+                        {isSkipped ? "Unskip" : "Skip this scene"}
+                      </button>
+                      {change?.id === s.id && (
+                        <span role="status" className="text-xs text-slate">
+                          {change.message}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`flex items-center gap-2 text-xs ${s.status === "approved" ? "font-bold text-ink" : "text-slate"}`}
+                    >
+                      {photos[s.id] && (
+                        // eslint-disable-next-line @next/next/no-img-element -- short-lived signed owner-only photo
+                        <img
+                          src={photos[s.id]}
+                          alt={`Your kept take for scene ${s.order_index + 1}`}
+                          className="size-12 rounded border border-ink object-cover"
+                        />
+                      )}
+                      {isSkipped
+                        ? "Skipped · the storybook shows a drawn page here"
+                        : s.status === "todo"
+                          ? "Not shot yet"
+                          : s.status === "shot"
+                            ? s.kept_photo_id
+                              ? "Kept · new take private"
+                              : "Shot, not kept yet"
+                            : "✓ In the can"}
+                    </span>
+                    <span className="flex items-center gap-2">
+                      {s.landmark_lat != null && s.landmark_lng != null && (
+                        <a
+                          href={directionsUrl(s.landmark_lat, s.landmark_lng)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-secondary min-h-10 px-3 text-sm"
+                          aria-label={`Walking directions to ${s.landmark_name} (opens maps)`}
+                        >
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M8 1.5c-2.5 0-4.5 2-4.5 4.4C3.5 9.3 8 14.5 8 14.5s4.5-5.2 4.5-8.6c0-2.4-2-4.4-4.5-4.4Z"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.6"
+                            />
+                            <circle cx="8" cy="6" r="1.6" fill="currentColor" />
+                          </svg>
+                          Directions
+                        </a>
+                      )}
+                      <Link
+                        href={`/trips/${diary.id}/shoot/${s.id}`}
+                        className={`${s.status === "todo" ? "btn-primary" : "btn-secondary"} text-sm`}
+                      >
+                        {s.status === "todo"
+                          ? "Shoot this scene"
+                          : s.status === "shot"
+                            ? "Review the take"
+                            : "Retake"}
+                      </Link>
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
           </ol>
           <Link href={`/trips/${diary.id}/view`} className="btn-primary w-full">
             Open the storybook
@@ -300,10 +465,23 @@ type LiveScene = {
   prop: string;
   dialogue: string;
 };
-type LiveScript = { status: string; title?: string; logline?: string; scenes: LiveScene[]; notices: string[]; walkMin?: number };
+type LiveScript = {
+  status: string;
+  title?: string;
+  logline?: string;
+  scenes: LiveScene[];
+  notices: string[];
+  walkMin?: number;
+};
 type StreamEvent =
   | { type: "status"; message: string }
-  | { type: "meta"; title: string; logline: string; source: string; walk?: { distanceM?: number; durationS?: number } }
+  | {
+      type: "meta";
+      title: string;
+      logline: string;
+      source: string;
+      walk?: { distanceM?: number; durationS?: number };
+    }
   | { type: "scene"; scene: LiveScene }
   | { type: "notice"; message: string }
   | { type: "done" }
@@ -314,9 +492,20 @@ function applyEvent(l: LiveScript, e: StreamEvent): LiveScript {
     case "status":
       return { ...l, status: e.message };
     case "meta":
-      return { ...l, title: e.title, logline: e.logline, walkMin: e.walk?.durationS ? Math.round(e.walk.durationS / 60) : undefined };
+      return {
+        ...l,
+        title: e.title,
+        logline: e.logline,
+        walkMin: e.walk?.durationS
+          ? Math.round(e.walk.durationS / 60)
+          : undefined,
+      };
     case "scene":
-      return { ...l, status: "Writing your script…", scenes: [...l.scenes, e.scene] };
+      return {
+        ...l,
+        status: "Writing your script…",
+        scenes: [...l.scenes, e.scene],
+      };
     case "notice":
       return { ...l, notices: [...l.notices, e.message] };
     case "done":
@@ -326,12 +515,24 @@ function applyEvent(l: LiveScript, e: StreamEvent): LiveScript {
   }
 }
 
-function LiveBoard({ live, total, cast }: { live: LiveScript; total: number; cast?: Preferences["cast"] }) {
+function LiveBoard({
+  live,
+  total,
+  cast,
+}: {
+  live: LiveScript;
+  total: number;
+  cast?: Preferences["cast"];
+}) {
   return (
     <section aria-live="polite" aria-busy="true" className="space-y-5">
       <p className="flex items-center gap-3 text-sm">
-        <span className="inline-block size-3 animate-pulse rounded-full bg-tape motion-reduce:animate-none" aria-hidden />
-        {live.status} {live.scenes.length > 0 && `(${live.scenes.length} of ${total})`}
+        <span
+          className="inline-block size-3 animate-pulse rounded-full bg-tape motion-reduce:animate-none"
+          aria-hidden
+        />
+        {live.status}{" "}
+        {live.scenes.length > 0 && `(${live.scenes.length} of ${total})`}
         {live.walkMin ? ` · about ${live.walkMin} min on foot` : ""}
       </p>
       {live.notices.map((n) => (
@@ -358,33 +559,16 @@ function LiveBoard({ live, total, cast }: { live: LiveScript; total: number; cas
             />
           </li>
         ))}
-        {Array.from({ length: Math.max(0, total - live.scenes.length) }, (_, i) => (
-          <li key={`empty-${i}`} className="h-40 rounded border-2 border-dashed border-board/60" aria-hidden />
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-/** Scenes kept / shot / total, as a strip of film frames. */
-function ShootProgress({ scenes }: { scenes: SceneRow[] }) {
-  const kept = scenes.filter((s) => s.kept_photo_id).length;
-  const shot = scenes.filter((s) => s.status !== "todo").length;
-  return (
-    <section aria-label="Shoot progress" className="space-y-2">
-      <p className="text-sm">
-        <span className="font-bold">
-          {kept} of {scenes.length} scenes in the can
-        </span>
-        {shot > kept && <span className="text-slate"> · {shot - kept} shot, waiting for you to keep a take</span>}
-      </p>
-      <ol className="flex gap-1" aria-hidden>
-        {scenes.map((s) => (
-          <li
-            key={s.id}
-            className={`h-3 flex-1 rounded-sm border border-ink ${s.kept_photo_id ? "bg-ink" : s.status === "shot" ? "bg-tape" : "bg-white"}`}
-          />
-        ))}
+        {Array.from(
+          { length: Math.max(0, total - live.scenes.length) },
+          (_, i) => (
+            <li
+              key={`empty-${i}`}
+              className="h-40 rounded border-2 border-dashed border-board/60"
+              aria-hidden
+            />
+          ),
+        )}
       </ol>
     </section>
   );

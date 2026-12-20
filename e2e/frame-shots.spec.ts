@@ -27,7 +27,7 @@ test("group frame guide screenshots", async ({ page }, info) => {
   await page.getByRole("button", { name: "Review my walk →" }).click();
   await expect(page.getByRole("heading", { name: "Review your walk" })).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Use a ready-made script" }).last().click();
-  const scenes = page.getByRole("link", { name: /shoot|take|scene/i });
+  const scenes = page.getByRole("link", { name: /^(Shoot this scene|Review the take|Retake)$/ });
   await expect(scenes.first()).toBeVisible({ timeout: 30_000 });
   await scenes.first().click();
   const guide = page.getByRole("region", { name: "How to frame it" });

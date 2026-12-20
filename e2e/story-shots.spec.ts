@@ -35,7 +35,7 @@ test("story choices shape a real script", async ({ page }, info) => {
   await page.screenshot({ path: out + "story-ready.png", fullPage: true });
   await page.getByRole("button", { name: "Review my walk →" }).click();
   await page.getByRole("button", { name: "Write my script →" }).click();
-  await expect(page.getByRole("link", { name: /shoot|take|scene/i }).first()).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByRole("link", { name: /^(Shoot this scene|Review the take|Retake)$/ }).first()).toBeVisible({ timeout: 120_000 });
   await page.screenshot({ path: out + "story-script.png", fullPage: true });
   const text = await page.locator("main").innerText();
   writeFileSync(out + "story-script.txt", text);
