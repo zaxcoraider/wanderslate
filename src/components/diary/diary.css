@@ -695,6 +695,10 @@
   transform: rotate(0.8deg);
   box-shadow: 0 1cqw 2.4cqw rgb(60 40 10 / 0.35);
 }
+/* Room under the photo so the corner tape never covers the caption. */
+.design-scrapbook.bk-kind-scene .bk-photo {
+  margin-bottom: 2.5cqw;
+}
 .design-scrapbook.bk-kind-scene.bk-alt .bk-photo {
   transform: rotate(-1deg);
 }
@@ -786,11 +790,22 @@
 }
 .design-cinematic.bk-kind-scene .bk-photo {
   flex: none;
-  aspect-ratio: 2.39 / 1;
+  aspect-ratio: 2 / 1;
   margin-inline: -6cqw;
   border: 0;
   border-radius: 0;
   box-shadow: 0 0 0 2.5cqw #000;
+}
+/* The demo painting fills the widescreen frame instead of floating small in it. */
+.design-cinematic.bk-kind-scene .bk-painting,
+.design-polaroid.bk-kind-scene .bk-painting {
+  padding: 2cqw;
+}
+.design-cinematic.bk-kind-scene .bk-painting img {
+  object-fit: cover;
+}
+.design-cinematic.bk-kind-scene .bk-title {
+  font-size: 9cqw !important;
 }
 .design-cinematic.bk-kind-scene .bk-subtitle {
   font-size: 3.6cqw;
