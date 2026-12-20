@@ -20,7 +20,7 @@ import { TripStrip } from "@/components/trip-strip";
 import { LandmarkPreview, useLandmarkPreviews } from "@/components/landmark-preview";
 import { OfflineSave } from "@/components/offline-save";
 import { PendingUploads } from "@/components/pending-uploads";
-import { isOffline, readOfflineTrip, refreshOfflineTrip } from "@/lib/offline-trip";
+import { isOffline, reachable, readOfflineTrip, refreshOfflineTrip } from "@/lib/offline-trip";
 import { distanceLabel, nextScene, readSkipped, walkBetween, writeSkipped } from "@/lib/trip-progress";
 import type { DiaryRow, SceneRow } from "@/lib/types";
 
@@ -91,7 +91,10 @@ function Storyboard() {
         return [{ data: null, error: { code: "offline" } }, { data: null, error: { code: "offline" } }] as const;
       });
       if (!alive) return;
-      if ((d.error || s.error) && isOffline() && fromPhone()) return;
+      if ((d.error || s.error) && readOfflineTrip(id) && (isOffline() || !(await reachable()))) {
+        if (alive && fromPhone()) return;
+      }
+      if (!alive) return;
       if ((d.error || s.error) && (d.error?.code === "offline" || s.error?.code === "offline")) {
         setError("No signal, and this trip isn't saved on this phone. Try again when you have signal.");
         return setState("error");

@@ -61,6 +61,20 @@ export function refreshOfflineTrip(id: string, change: Partial<Pick<OfflineTrip,
   } catch {}
 }
 
+/**
+ * Does our site answer right now? Phones and laptops often say "online" with no real connection (weak signal,
+ * a hotel Wi-Fi login page, a VPN), so a failure is double-checked with a tiny request before showing the copy
+ * saved on the phone.
+ */
+export async function reachable(): Promise<boolean> {
+  try {
+    await fetch(`/sw.js?ping=${Date.now()}`, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(4000) });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** True when the request failed for lack of signal (not a server answer). */
 export function isOffline(err?: unknown) {
   return (typeof navigator !== "undefined" && !navigator.onLine) || err instanceof TypeError;
@@ -90,6 +104,9 @@ export async function saveTripOffline(diary: DiaryRow, scenes: SceneRow[], progr
   });
 
   const pages = [`/trips/${id}`, ...scenes.map((s) => `/trips/${id}/shoot/${s.id}`)];
+  // My trips opens offline too (it then lists the trips saved on this phone). Shared by all saved trips, so it
+  // isn't in this trip's "cached" list and stays when one trip is removed.
+  const list = await fetch("/trips", { credentials: "same-origin" }).catch(() => null);
   const pictures = new Set<string>();
   for (const s of scenes) {
     const p = previews?.previews[s.id];
@@ -103,6 +120,7 @@ export async function saveTripOffline(diary: DiaryRow, scenes: SceneRow[], progr
 
   const old = readOfflineTrip(id);
   const trips = await caches.open(TRIPS_CACHE);
+  if (list?.ok) await trips.put("/trips", list);
   const statics = await caches.open(STATIC_CACHE);
   for (const url of old?.cached ?? []) await trips.delete(url, { ignoreSearch: true });
 

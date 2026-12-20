@@ -17,7 +17,7 @@ import { PhotoError, preparePhoto } from "@/lib/prepare-photo";
 import { postJson, sendPrepared, uploadPhoto, type Prepared } from "@/lib/upload-photo";
 import { addPending } from "@/lib/offline-queue";
 import { PendingUploads } from "@/components/pending-uploads";
-import { isOffline, readOfflineTrip } from "@/lib/offline-trip";
+import { isOffline, reachable, readOfflineTrip } from "@/lib/offline-trip";
 import { EXTRAS_PER_SCENE } from "@/lib/schemas";
 import type { SceneRow } from "@/lib/types";
 
@@ -120,7 +120,7 @@ function Shoot() {
           .order("order_index"),
       ]).catch(() => null);
       if (!loaded || loaded[1].error) {
-        if (isOffline() && fromPhone()) return;
+        if (readOfflineTrip(id) && (isOffline() || !(await reachable())) && fromPhone()) return;
         if (!loaded) return setPhase({ kind: "error", message: "No signal, and this trip isn't saved on this phone. Try again when you have signal." });
       }
       const [trip, { data, error }, all] = loaded;
@@ -259,7 +259,7 @@ function Shoot() {
       );
       setPhase({ kind: "idle" });
     } catch (err) {
-      if (isOffline(err) || (err instanceof PhotoError && err.retryable && !navigator.onLine)) return keepForLater();
+      if (isOffline(err) || (err instanceof PhotoError && err.retryable && !(await reachable()))) return keepForLater();
       if (!(err instanceof PhotoError) || err.retryable) setRetry(file);
       setPhase({
         kind: "error",

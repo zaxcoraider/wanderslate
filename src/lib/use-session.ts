@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { backend, onAuthChange } from "./backend";
-import { offlineIndex } from "./offline-trip";
+import { offlineIndex, reachable } from "./offline-trip";
 
 // The last signed-in user on this phone, so trips saved for offline still open with no signal.
 const LAST_USER = "wanderslate:last-user";
@@ -36,11 +36,13 @@ export function useSession(): SessionState {
         return offline();
       }
       if (!alive) return;
-      // Offline, the session check can answer "nobody" instead of failing: don't treat that as signed out.
-      if (!user && !navigator.onLine) return offline();
+      // Offline, the session check can answer "nobody" instead of failing, even while the device claims to be
+      // online. With a trip saved for offline, check that the site really answers before treating it as signed out.
+      if (!user && offlineIndex().length && readLastUser() && (!navigator.onLine || !(await reachable()))) return offline();
+      if (!alive) return;
+      // Remember the user for offline use. Never forget them on an unconfirmed "nobody": that may just be no signal.
       try {
         if (user) localStorage.setItem(LAST_USER, JSON.stringify({ id: user.id, email: user.email ?? "", name: user.name }));
-        else localStorage.removeItem(LAST_USER);
       } catch {}
       setState(user ? { status: "signed-in", user: { id: user.id, email: user.email ?? "", name: user.name } } : { status: "signed-out" });
     };
