@@ -2,12 +2,32 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
-export type PickedPlace = { name: string; address: string; lat: number | null; lng: number | null };
+export type PickedPlace = {
+  name: string;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+};
 
-type Suggestion = { id: string; name: string; address: string; lat: number; lng: number; broad?: boolean };
+type Suggestion = {
+  id: string;
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  broad?: boolean;
+};
 
 /** A text box with real place suggestions from Amazon Location. Free text still works if search is down. */
-export function PlacePicker({ id, value, onChange }: { id?: string; value: PickedPlace | null; onChange: (p: PickedPlace | null) => void }) {
+export function PlacePicker({
+  id,
+  value,
+  onChange,
+}: {
+  id?: string;
+  value: PickedPlace | null;
+  onChange: (p: PickedPlace | null) => void;
+}) {
   const [text, setText] = useState(value?.address ?? "");
   const [results, setResults] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
@@ -21,7 +41,7 @@ export function PlacePicker({ id, value, onChange }: { id?: string; value: Picke
 
   function search(q: string) {
     clearTimeout(timer.current);
-    lastQuery.current=q;
+    lastQuery.current = q;
     setActive(-1);
     setResults([]);
     if (q.trim().length < 2) {
@@ -30,11 +50,16 @@ export function PlacePicker({ id, value, onChange }: { id?: string; value: Picke
     }
     timer.current = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/places/search?q=${encodeURIComponent(q)}`);
+        const res = await fetch(
+          `/api/places/search?q=${encodeURIComponent(q)}`,
+        );
         const json = await res.json();
         if (lastQuery.current !== q) return; // a newer search is on its way
         if (!res.ok || !json.ok) {
-          setHint(json?.message ?? "Place search didn't answer. You can still type the place and continue.");
+          setHint(
+            json?.message ??
+              "Place search didn't answer. You can still type the place and continue.",
+          );
           setResults([]);
           return;
         }
@@ -43,21 +68,27 @@ export function PlacePicker({ id, value, onChange }: { id?: string; value: Picke
         setOpen(true);
         setActive(-1);
       } catch {
-        if(lastQuery.current!==q)return;
-        setHint("You seem to be offline. You can still type the place and continue.");
+        if (lastQuery.current !== q) return;
+        setHint(
+          "You seem to be offline. You can still type the place and continue.",
+        );
       }
     }, 350);
   }
 
   function choose(s: Suggestion) {
     clearTimeout(timer.current);
-    lastQuery.current="";
+    lastQuery.current = "";
     setText(s.address);
     setOpen(false);
     setResults([]);
     onChange({ name: s.name, address: s.address, lat: s.lat, lng: s.lng });
     // A whole country or region is too big for a walk: say where the trip will start.
-    setHint(s.broad ? `${s.name} is a big area, so your walk starts near its main city. For somewhere else, type a neighbourhood or landmark instead.` : null);
+    setHint(
+      s.broad
+        ? `${s.name} is a big area, so your walk starts near its main city. For somewhere else, type a neighbourhood or landmark instead.`
+        : null,
+    );
   }
 
   return (
@@ -79,7 +110,16 @@ export function PlacePicker({ id, value, onChange }: { id?: string; value: Picke
         value={text}
         onChange={(e) => {
           setText(e.target.value);
-          onChange(e.target.value.trim().length >= 2 ? { name: e.target.value.trim(), address: e.target.value.trim(), lat: null, lng: null } : null);
+          onChange(
+            e.target.value.trim().length >= 2
+              ? {
+                  name: e.target.value.trim(),
+                  address: e.target.value.trim(),
+                  lat: null,
+                  lng: null,
+                }
+              : null,
+          );
           search(e.target.value);
         }}
         onKeyDown={(e) => {
@@ -101,7 +141,11 @@ export function PlacePicker({ id, value, onChange }: { id?: string; value: Picke
         onFocus={() => results.length > 0 && setOpen(true)}
       />
       {open && results.length > 0 && (
-        <ul id={listId} role="listbox" className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border-2 border-ink bg-white shadow-lg">
+        <ul
+          id={listId}
+          role="listbox"
+          className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border-2 border-ink bg-white shadow-lg"
+        >
           {results.map((s, i) => (
             <li
               key={s.id}
@@ -121,7 +165,10 @@ export function PlacePicker({ id, value, onChange }: { id?: string; value: Picke
         </ul>
       )}
       <p className="mt-1 text-xs text-slate" aria-live="polite">
-        {hint ?? (value?.lat != null ? "Real landmarks around this place will be used." : "Pick a suggestion so we can find real landmarks nearby.")}
+        {hint ??
+          (value?.lat != null
+            ? "Real landmarks around this place will be used."
+            : "Pick a suggestion so we can find real landmarks nearby.")}
       </p>
     </div>
   );

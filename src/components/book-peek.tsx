@@ -20,7 +20,9 @@ export function BookPeek({ book }: { book: Book }) {
   ].filter((i) => i >= 0);
   const [at, setAt] = useState(0);
   const page = book.pages[pick[at]!]!;
-  const locations = book.pages.flatMap((p) => (p.kind === "scene" ? [p.landmark] : []));
+  const locations = book.pages.flatMap((p) =>
+    p.kind === "scene" ? [p.landmark] : [],
+  );
   const names = ["Cover", "The route", "A scene", "The end"];
 
   return (
@@ -28,14 +30,34 @@ export function BookPeek({ book }: { book: Book }) {
       {/* Not a link itself: some pages (the route map) carry their own links. */}
       <div className="-rotate-2 shadow-[0_22px_40px_-20px_rgba(29,43,58,0.55)]">
         <div key={at} className="peek-page">
-          <BookPageView page={page} style={book.style} mapSrc={book.mapSrc} locations={locations} art={book.art} sample />
+          <BookPageView
+            page={page}
+            style={book.style}
+            mapSrc={book.mapSrc}
+            locations={locations}
+            art={book.art}
+            sample
+          />
         </div>
       </div>
-      <div className="mt-5 flex items-center justify-center gap-3" role="group" aria-label="Flip through the sample storybook">
-        <button type="button" className="btn-secondary size-11 px-0" aria-label="Previous page" disabled={at === 0} onClick={() => setAt((n) => n - 1)}>
+      <div
+        className="mt-5 flex items-center justify-center gap-3"
+        role="group"
+        aria-label="Flip through the sample storybook"
+      >
+        <button
+          type="button"
+          className="btn-secondary size-11 px-0"
+          aria-label="Previous page"
+          disabled={at === 0}
+          onClick={() => setAt((n) => n - 1)}
+        >
           ←
         </button>
-        <p className="min-w-28 text-center text-xs text-slate" aria-live="polite">
+        <p
+          className="min-w-28 text-center text-xs text-slate"
+          aria-live="polite"
+        >
           {names[at]} · {at + 1} of {pick.length}
         </p>
         <button

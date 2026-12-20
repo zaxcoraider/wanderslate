@@ -5,11 +5,25 @@ import "./splash.css";
 // overlay: the first-visit screen in the root layout, hidden by CSS once the page has loaded (see SPLASH_SCRIPT).
 export function Splash({ overlay = false }: { overlay?: boolean }) {
   return (
-    <div id={overlay ? "ws-splash" : undefined} className={overlay ? "ws-splash ws-splash-overlay" : "ws-splash"} role="status">
-      <Link href="/" className="ws-splash-logo no-underline" aria-label="Wanderslate home">
+    <div
+      id={overlay ? "ws-splash" : undefined}
+      className={overlay ? "ws-splash ws-splash-overlay" : "ws-splash"}
+      role="status"
+    >
+      <Link
+        href="/"
+        className="ws-splash-logo no-underline"
+        aria-label="Wanderslate home"
+      >
         <span className="ws-splash-globe">
           {/* eslint-disable-next-line @next/next/no-img-element -- static poster, needed before any script */}
-          <img src="/globe/poster.webp" alt="" width={560} height={560} fetchPriority="high" />
+          <img
+            src="/globe/poster.webp"
+            alt=""
+            width={560}
+            height={560}
+            fetchPriority="high"
+          />
           <span className="ws-splash-orbit" aria-hidden="true">
             <svg viewBox="-8 -8 16 16">
               <path

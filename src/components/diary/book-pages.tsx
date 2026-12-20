@@ -7,14 +7,19 @@ import type { StoryStyle } from "@/lib/schemas";
 // Cover = the trip name big in the middle; then the locations, title cards, one page per scene, and credits.
 // Photos are always big, straight and unfiltered.
 
-const WORDS: Record<StoryStyle, { genre: string; part: string; end: string }> = {
-  adventure: { genre: "An adventure", part: "Part", end: "Quest complete" },
-  heist: { genre: "A heist film", part: "Part", end: "Case closed" },
-  romance: { genre: "A love story", part: "Chapter", end: "Fin" },
-  mystery: { genre: "A mystery", part: "Part", end: "The end" },
-  comedy: { genre: "A comedy", part: "Part", end: "That's a wrap" },
-  scifi: { genre: "A sci-fi story", part: "Part", end: "End of transmission" },
-};
+const WORDS: Record<StoryStyle, { genre: string; part: string; end: string }> =
+  {
+    adventure: { genre: "An adventure", part: "Part", end: "Quest complete" },
+    heist: { genre: "A heist film", part: "Part", end: "Case closed" },
+    romance: { genre: "A love story", part: "Chapter", end: "Fin" },
+    mystery: { genre: "A mystery", part: "Part", end: "The end" },
+    comedy: { genre: "A comedy", part: "Part", end: "That's a wrap" },
+    scifi: {
+      genre: "A sci-fi story",
+      part: "Part",
+      end: "End of transmission",
+    },
+  };
 const ROMAN = ["I", "II", "III", "IV", "V"];
 
 function Img({ photo, alt }: { photo: PhotoView; alt: string }) {
@@ -22,17 +27,35 @@ function Img({ photo, alt }: { photo: PhotoView; alt: string }) {
   return <img src={photo.url} alt={alt} loading="eager" decoding="async" />;
 }
 
-function Page({ style, art, label, children }: { style: StoryStyle; art: string | null; label: string; children: ReactNode }) {
+function Page({
+  style,
+  art,
+  label,
+  children,
+}: {
+  style: StoryStyle;
+  art: string | null;
+  label: string;
+  children: ReactNode;
+}) {
   return (
-    <section className={`book-page theme-${style} ${art ? "bk-art" : "bk-noart"}`} style={art ? ({ "--bk-art": `url("${art}")` } as CSSProperties) : undefined} aria-label={label}>
+    <section
+      className={`book-page theme-${style} ${art ? "bk-art" : "bk-noart"}`}
+      style={
+        art ? ({ "--bk-art": `url("${art}")` } as CSSProperties) : undefined
+      }
+      aria-label={label}
+    >
       {children}
     </section>
   );
 }
 
 /** Map links: open the place (or the whole walk) in the phone's map app. */
-const googlePlace = ([lat, lng]: [number, number]) => `https://www.google.com/maps/search/?api=1&query=${lat}%2C${lng}`;
-const applePlace = ([lat, lng]: [number, number], name: string) => `https://maps.apple.com/?q=${encodeURIComponent(name)}&ll=${lat},${lng}`;
+const googlePlace = ([lat, lng]: [number, number]) =>
+  `https://www.google.com/maps/search/?api=1&query=${lat}%2C${lng}`;
+const applePlace = ([lat, lng]: [number, number], name: string) =>
+  `https://maps.apple.com/?q=${encodeURIComponent(name)}&ll=${lat},${lng}`;
 function googleRoute(points: [number, number][]) {
   const p = points.map(([lng, lat]) => `${lat},${lng}`);
   const mid = p.slice(1, -1).join("|");
@@ -62,16 +85,31 @@ export function BookPageView({
   switch (page.kind) {
     case "cover": {
       const name = shortPlace(page.place);
-      const size = name.length <= 6 ? "17cqw" : name.length <= 10 ? "13cqw" : name.length <= 16 ? "9.5cqw" : "7.5cqw";
+      const size =
+        name.length <= 6
+          ? "17cqw"
+          : name.length <= 10
+            ? "13cqw"
+            : name.length <= 16
+              ? "9.5cqw"
+              : "7.5cqw";
       return (
         <Page style={style} art={art.cover} label="Cover">
           <div className={`bk-cover-inner ${art.cover ? "bk-cover-art" : ""}`}>
             <p className="bk-kicker">{w.genre}</p>
-            <h2 className="bk-place" style={{ fontSize: size, "--bk-place-size": size } as CSSProperties}>
+            <h2
+              className="bk-place"
+              style={
+                { fontSize: size, "--bk-place-size": size } as CSSProperties
+              }
+            >
               {name}
             </h2>
             <div className="bk-rule" aria-hidden />
-            <p className="bk-title" style={{ fontSize: page.title.length > 26 ? "5.2cqw" : "6.4cqw" }}>
+            <p
+              className="bk-title"
+              style={{ fontSize: page.title.length > 26 ? "5.2cqw" : "6.4cqw" }}
+            >
               {page.title}
             </p>
             {page.photo && (
@@ -101,24 +139,51 @@ export function BookPageView({
             <div className="bk-map" style={{ aspectRatio: `${mw} / ${mh}` }}>
               {mapSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element -- server-drawn map PNG from our own API
-                <img src={`${mapSrc}?shape=page&v=${v}`} alt={`Map of the ${page.points.length} locations in walking order`} loading="eager" />
+                <img
+                  src={`${mapSrc}?shape=page&v=${v}`}
+                  alt={`Map of the ${page.points.length} locations in walking order`}
+                  loading="eager"
+                />
               ) : (
                 <div className="bk-empty">Map</div>
               )}
               {fit.pins.map((p, i) => (
-                <span key={i} className="bk-pin" style={{ left: `${p.left.toFixed(3)}%`, top: `${p.top.toFixed(3)}%` }} aria-hidden>
+                <span
+                  key={i}
+                  className="bk-pin"
+                  style={{
+                    left: `${p.left.toFixed(3)}%`,
+                    top: `${p.top.toFixed(3)}%`,
+                  }}
+                  aria-hidden
+                >
                   {i + 1}
                 </span>
               ))}
             </div>
             {page.points.length >= 2 && (
               <p className="bk-maplinks">
-                <a href={googleRoute(page.points)} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={googleRoute(page.points)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Walk the whole route in Google Maps
                 </a>
               </p>
             )}
-            <ol className="bk-stops" style={page.names.length > 5 ? { gridTemplateColumns: "1fr 1fr", fontSize: "3.3cqw", columnGap: "3cqw" } : undefined}>
+            <ol
+              className="bk-stops"
+              style={
+                page.names.length > 5
+                  ? {
+                      gridTemplateColumns: "1fr 1fr",
+                      fontSize: "3.3cqw",
+                      columnGap: "3cqw",
+                    }
+                  : undefined
+              }
+            >
               {page.names.map((n, i) => (
                 <li key={i}>{n}</li>
               ))}
@@ -145,7 +210,8 @@ export function BookPageView({
 
     case "scene": {
       // In the demo, the landmark painting stands in for the visitor's own photo.
-      const painting = sample && !page.photo && page.sticker ? page.sticker : null;
+      const painting =
+        sample && !page.photo && page.sticker ? page.sticker : null;
       return (
         <Page style={style} art={inside} label={`Scene ${page.scene}`}>
           <div className="bk-inner">
@@ -160,16 +226,28 @@ export function BookPageView({
               </div>
               {page.sticker && !painting && (
                 // eslint-disable-next-line @next/next/no-img-element -- AI sticker from our own S3 (places only, checked by Nova)
-                <img className="bk-sticker" src={page.sticker} alt={`Sticker of ${page.landmark}`} loading="eager" />
+                <img
+                  className="bk-sticker"
+                  src={page.sticker}
+                  alt={`Sticker of ${page.landmark}`}
+                  loading="eager"
+                />
               )}
             </header>
             <div className="bk-photo">
               {page.photo ? (
-                <Img photo={page.photo} alt={`${page.title} at ${page.landmark}`} />
+                <Img
+                  photo={page.photo}
+                  alt={`${page.title} at ${page.landmark}`}
+                />
               ) : painting ? (
                 <div className="bk-painting">
                   {/* eslint-disable-next-line @next/next/no-img-element -- static demo art */}
-                  <img src={painting} alt={`Painting of ${page.landmark}`} loading="eager" />
+                  <img
+                    src={painting}
+                    alt={`Painting of ${page.landmark}`}
+                    loading="eager"
+                  />
                   <span>Your photo goes here</span>
                 </div>
               ) : (
@@ -181,7 +259,10 @@ export function BookPageView({
               <ul className="bk-extras" aria-label="Extra shots">
                 {page.extras.map((x, n) => (
                   <li key={x.url} className="bk-extra">
-                    <Img photo={x} alt={`Extra shot ${n + 1} at ${page.landmark}`} />
+                    <Img
+                      photo={x}
+                      alt={`Extra shot ${n + 1} at ${page.landmark}`}
+                    />
                   </li>
                 ))}
               </ul>
@@ -189,11 +270,19 @@ export function BookPageView({
             <p className="bk-caption">{page.caption}</p>
             {page.geo && (
               <p className="bk-maplinks">
-                <a href={googlePlace(page.geo)} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={googlePlace(page.geo)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Open in Google Maps
                 </a>
                 <span aria-hidden> · </span>
-                <a href={applePlace(page.geo, page.landmark)} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={applePlace(page.geo, page.landmark)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Apple Maps
                 </a>
               </p>
@@ -206,7 +295,10 @@ export function BookPageView({
     case "end":
       return (
         <Page style={style} art={inside} label="End credits">
-          <div className="bk-inner bk-center bk-credits" style={{ gap: "3.4cqw" }}>
+          <div
+            className="bk-inner bk-center bk-credits"
+            style={{ gap: "3.4cqw" }}
+          >
             <h2 className="bk-title" style={{ fontSize: "11cqw" }}>
               {w.end}
             </h2>
@@ -220,7 +312,13 @@ export function BookPageView({
               {locations.length > 0 && (
                 <div>
                   <dt>Locations</dt>
-                  <dd style={{ fontSize: locations.length > 5 ? "3.1cqw" : "3.5cqw" }}>{locations.join(" · ")}</dd>
+                  <dd
+                    style={{
+                      fontSize: locations.length > 5 ? "3.1cqw" : "3.5cqw",
+                    }}
+                  >
+                    {locations.join(" · ")}
+                  </dd>
                 </div>
               )}
               <div>

@@ -7,16 +7,30 @@ import { useCurrentTrip } from "@/lib/current-trip";
 
 /** Screens that need the whole phone: shooting, reading a storybook, a shared book. */
 export function fullScreen(path: string) {
-  return /^\/trips\/[^/]+\/(shoot|view)(\/|$)/.test(path) || path.startsWith("/d/");
+  return (
+    /^\/trips\/[^/]+\/(shoot|view)(\/|$)/.test(path) || path.startsWith("/d/")
+  );
 }
 
 const icon = (d: ReactNode) => (
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg
+    viewBox="0 0 24 24"
+    width="22"
+    height="22"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
     {d}
   </svg>
 );
 const ICONS = {
-  home: icon(<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />),
+  home: icon(
+    <path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
+  ),
   demo: icon(
     <>
       <path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5C9.5 18 6.5 18 4 19z" />
@@ -51,12 +65,33 @@ export function BottomNav() {
   if (hidden) return null;
 
   const tripHref = current ? `/trips/${current.id}` : null;
-  const items: { href: string; label: string; icon: ReactNode; active: boolean }[] = [
+  const items: {
+    href: string;
+    label: string;
+    icon: ReactNode;
+    active: boolean;
+  }[] = [
     { href: "/", label: "Home", icon: ICONS.home, active: path === "/" },
-    { href: "/demo", label: "Demo", icon: ICONS.demo, active: path === "/demo" },
-    { href: "/trips", label: "My trips", icon: ICONS.trips, active: path === "/trips" },
+    {
+      href: "/demo",
+      label: "Demo",
+      icon: ICONS.demo,
+      active: path === "/demo",
+    },
+    {
+      href: "/trips",
+      label: "My trips",
+      icon: ICONS.trips,
+      active: path === "/trips",
+    },
   ];
-  if (tripHref) items.push({ href: tripHref, label: "This trip", icon: ICONS.trip, active: path === tripHref || path.startsWith(tripHref + "/") });
+  if (tripHref)
+    items.push({
+      href: tripHref,
+      label: "This trip",
+      icon: ICONS.trip,
+      active: path === tripHref || path.startsWith(tripHref + "/"),
+    });
 
   const link = (it: (typeof items)[number]) => (
     <li key={it.href} className="flex-1">
@@ -86,7 +121,12 @@ export function BottomNav() {
             className="mx-auto -mt-5 mb-1 flex size-14 flex-col items-center justify-center rounded-full border-2 border-ink bg-tape text-[0.7rem] font-bold text-ink no-underline shadow-[0_8px_16px_-8px_rgba(29,43,58,0.6)]"
           >
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
-              <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
             </svg>
             Start
           </Link>

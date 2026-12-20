@@ -1,7 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { estimate, legs, recommend, scoutSchema, selectedStops, shorterWalk, withoutStop, type Ends, type Stop, type Preferences } from "@/lib/planner";
+import {
+  estimate,
+  legs,
+  recommend,
+  scoutSchema,
+  selectedStops,
+  shorterWalk,
+  withoutStop,
+  type Ends,
+  type Stop,
+  type Preferences,
+} from "@/lib/planner";
 import { fitMap } from "@/lib/map-fit";
 import { directionsUrl, routeUrl } from "@/lib/maps";
 import { TripOptions } from "./trip-options";
@@ -12,7 +23,11 @@ import type { DiaryRow } from "@/lib/types";
 type Props = {
   trip: DiaryRow;
   initial: Preferences;
-  write: (readyMade: boolean, order?: string[], preferences?: Preferences) => void;
+  write: (
+    readyMade: boolean,
+    order?: string[],
+    preferences?: Preferences,
+  ) => void;
   problem: string | null;
 };
 
@@ -27,12 +42,19 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
   const [ends, setEnds] = useState<Ends>({});
   const [skip, setSkip] = useState<Set<string>>(new Set());
   const [added, setAdded] = useState<Stop | null>(null);
-  const request = useRef<Promise<{ ok: boolean; message?: string; places?: unknown }> | null>(null);
+  const request = useRef<Promise<{
+    ok: boolean;
+    message?: string;
+    places?: unknown;
+  }> | null>(null);
   const key = "wanderslate:walk:" + trip.id;
 
   useEffect(() => {
     let live = true;
-    const response = (request.current ??= fetch("/api/diaries/" + trip.id + "/scout", { method: "POST" }).then((res) => res.json()));
+    const response = (request.current ??= fetch(
+      "/api/diaries/" + trip.id + "/scout",
+      { method: "POST" },
+    ).then((res) => res.json()));
     void response
       .then((body) => {
         if (!live) return;
@@ -42,7 +64,11 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
         }
         const places = scoutSchema.parse(body.places);
         if (places.length < trip.scene_count) {
-          setError("Only " + places.length + " stops nearby. Try a larger area or a ready-made script.");
+          setError(
+            "Only " +
+              places.length +
+              " stops nearby. Try a larger area or a ready-made script.",
+          );
           return;
         }
         setPool(places);
@@ -50,40 +76,64 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
         let removed = new Set<string>();
         try {
           const ids = JSON.parse(sessionStorage.getItem(key) ?? "null");
-          if (Array.isArray(ids)) saved = selectedStops(places, ids, trip.scene_count);
-          const extra = JSON.parse(sessionStorage.getItem(key + ":extra") ?? "null");
-          if (extra && Array.isArray(extra.skip)) removed = new Set(extra.skip.filter((x: unknown) => typeof x === "string"));
-          if (saved && extra?.ends) setEnds({ start: !!extra.ends.start, end: !!extra.ends.end });
+          if (Array.isArray(ids))
+            saved = selectedStops(places, ids, trip.scene_count);
+          const extra = JSON.parse(
+            sessionStorage.getItem(key + ":extra") ?? "null",
+          );
+          if (extra && Array.isArray(extra.skip))
+            removed = new Set(
+              extra.skip.filter((x: unknown) => typeof x === "string"),
+            );
+          if (saved && extra?.ends)
+            setEnds({ start: !!extra.ends.start, end: !!extra.ends.end });
         } catch {
           /* Private browsing may not have storage. */
         }
         // Never hide so many places that a full walk can't be made.
-        if (places.filter((p) => !removed.has(p.id)).length < trip.scene_count) removed = new Set();
+        if (places.filter((p) => !removed.has(p.id)).length < trip.scene_count)
+          removed = new Set();
         setSkip(removed);
-        setRoute(saved ?? recommend(places, trip.scene_count, initial, removed));
+        setRoute(
+          saved ?? recommend(places, trip.scene_count, initial, removed),
+        );
       })
       .catch(() => {
-        if (live) setError("Could not scout the area. Check your connection and try again.");
+        if (live)
+          setError(
+            "Could not scout the area. Check your connection and try again.",
+          );
       });
     return () => {
       live = false;
     };
   }, [trip.id, trip.scene_count, key, attempt, initial]);
 
-  function apply(next: Stop[], msg: string, nextEnds: Ends = ends, nextSkip: Set<string> = skip) {
+  function apply(
+    next: Stop[],
+    msg: string,
+    nextEnds: Ends = ends,
+    nextSkip: Set<string> = skip,
+  ) {
     setRoute(next);
     setEnds(nextEnds);
     setSkip(nextSkip);
     setNotice(msg);
     try {
       sessionStorage.setItem(key, JSON.stringify(next.map((p) => p.id)));
-      sessionStorage.setItem(key + ":extra", JSON.stringify({ ends: nextEnds, skip: [...nextSkip] }));
+      sessionStorage.setItem(
+        key + ":extra",
+        JSON.stringify({ ends: nextEnds, skip: [...nextSkip] }),
+      );
     } catch {}
   }
   /** Moving a stop into or out of a pinned end unpins that end. */
   function unpinned(i: number, j: number): Ends {
     const last = route.length - 1;
-    return { start: ends.start && i !== 0 && j !== 0, end: ends.end && i !== last && j !== last };
+    return {
+      start: ends.start && i !== 0 && j !== 0,
+      end: ends.end && i !== last && j !== last,
+    };
   }
   function move(i: number, j: number) {
     const next = [...route];
@@ -99,22 +149,42 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
     // Pinning a stop that was the other pinned end frees that end.
     if (at === "start" && i === route.length - 1) nextEnds.end = false;
     if (at === "end" && i === 0) nextEnds.start = false;
-    apply(next, route[i]!.name + (at === "start" ? " is now where you start." : " is now where you finish."), nextEnds);
+    apply(
+      next,
+      route[i]!.name +
+        (at === "start"
+          ? " is now where you start."
+          : " is now where you finish."),
+      nextEnds,
+    );
     setEdit(at === "start" ? 0 : next.length - 1);
   }
   function unpin(at: "start" | "end") {
-    apply(route, at === "start" ? "Your start is free to change again." : "Your finish is free to change again.", { ...ends, [at]: false });
+    apply(
+      route,
+      at === "start"
+        ? "Your start is free to change again."
+        : "Your finish is free to change again.",
+      { ...ends, [at]: false },
+    );
   }
   function remove(i: number) {
     const gone = route[i]!;
     const nextSkip = new Set(skip).add(gone.id);
     const next = withoutStop(pool, route, i, nextSkip);
     if (!next) {
-      setNotice("There are no other nearby landmarks to swap in. Add one below first.");
+      setNotice(
+        "There are no other nearby landmarks to swap in. Add one below first.",
+      );
       return;
     }
     const last = route.length - 1;
-    apply(next, "Removed " + gone.name + ". " + next[i]!.name + " takes its place.", { start: ends.start && i !== 0, end: ends.end && i !== last }, nextSkip);
+    apply(
+      next,
+      "Removed " + gone.name + ". " + next[i]!.name + " takes its place.",
+      { start: ends.start && i !== 0, end: ends.end && i !== last },
+      nextSkip,
+    );
     setEdit(null);
   }
 
@@ -134,7 +204,11 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
           >
             Try again
           </button>
-          <button type="button" className="btn-primary" onClick={() => write(true)}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => write(true)}
+          >
             Use a ready-made script
           </button>
         </div>
@@ -162,18 +236,32 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
             ~{(e.metres / 1000).toFixed(1)} km · {e.minutes} min
           </p>
           <p className="text-sm text-slate">
-            Estimate · {e.walk} min walking + {route.length * 10} min shooting. Check paths and access in Maps.
+            Estimate · {e.walk} min walking + {route.length * 10} min shooting.
+            Check paths and access in Maps.
           </p>
           {over && (
             <p className="mt-2 border-l-4 border-tape pl-3 text-sm">
-              Over your {e.metres > plan.km * 1000 ? "walking" : "time"} limit. Swap a stop or change your plan.
+              Over your {e.metres > plan.km * 1000 ? "walking" : "time"} limit.
+              Swap a stop or change your plan.
             </p>
           )}
         </div>
-        <div className="relative rounded bg-board/15" style={{ aspectRatio: "400/150" }}>
-          <svg viewBox="0 0 400 150" className="absolute inset-0 w-full" aria-hidden>
+        <div
+          className="relative rounded bg-board/15"
+          style={{ aspectRatio: "400/150" }}
+        >
+          <svg
+            viewBox="0 0 400 150"
+            className="absolute inset-0 w-full"
+            aria-hidden
+          >
             <defs>
-              <pattern id="squares" width="18" height="18" patternUnits="userSpaceOnUse">
+              <pattern
+                id="squares"
+                width="18"
+                height="18"
+                patternUnits="userSpaceOnUse"
+              >
                 <path d="M18 0H0V18" className="stroke-board/40" fill="none" />
               </pattern>
             </defs>
@@ -200,9 +288,16 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
             </span>
           ))}
         </div>
-        <p className="mt-2 text-xs text-slate">Stop order · straight lines between landmarks</p>
+        <p className="mt-2 text-xs text-slate">
+          Stop order · straight lines between landmarks
+        </p>
         {whole && (
-          <a href={whole} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-3 flex w-full items-center justify-center">
+          <a
+            href={whole}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary mt-3 flex w-full items-center justify-center"
+          >
             Whole walk in Maps ↗
           </a>
         )}
@@ -216,7 +311,11 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
             className="btn-secondary mt-4 w-full"
             type="button"
             onClick={() => {
-              apply(recommend(pool, trip.scene_count, plan, skip), "Updated the stops for your preferences.", {});
+              apply(
+                recommend(pool, trip.scene_count, plan, skip),
+                "Updated the stops for your preferences.",
+                {},
+              );
               setEdit(null);
             }}
           >
@@ -228,11 +327,17 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
         {route.map((p, i) => (
           <li key={p.id} className="py-2">
             <div className="flex items-center gap-3">
-              <span className="title flex size-8 shrink-0 items-center justify-center rounded bg-ink text-md text-paper">{i + 1}</span>
+              <span className="title flex size-8 shrink-0 items-center justify-center rounded bg-ink text-md text-paper">
+                {i + 1}
+              </span>
               <span className="flex-1">
-                <span className="title block text-md wrap-anywhere">{p.name}</span>
+                <span className="title block text-md wrap-anywhere">
+                  {p.name}
+                </span>
                 {((i === 0 && ends.start) || (i === last && ends.end)) && (
-                  <span className="text-xs font-semibold uppercase tracking-wide text-slate">📌 {i === 0 ? "Start" : "Finish"}</span>
+                  <span className="text-xs font-semibold uppercase tracking-wide text-slate">
+                    📌 {i === 0 ? "Start" : "Finish"}
+                  </span>
                 )}
               </span>
               <button
@@ -257,32 +362,62 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
                   Directions to this stop ↗
                 </a>
                 <div className="grid grid-cols-2 gap-2">
-                  <button type="button" className="btn-secondary px-1" disabled={i === 0} onClick={() => move(i, i - 1)}>
+                  <button
+                    type="button"
+                    className="btn-secondary px-1"
+                    disabled={i === 0}
+                    onClick={() => move(i, i - 1)}
+                  >
                     ↑ Earlier
                   </button>
-                  <button type="button" className="btn-secondary px-1" disabled={i === route.length - 1} onClick={() => move(i, i + 1)}>
+                  <button
+                    type="button"
+                    className="btn-secondary px-1"
+                    disabled={i === route.length - 1}
+                    onClick={() => move(i, i + 1)}
+                  >
                     ↓ Later
                   </button>
                   {i === 0 && ends.start ? (
-                    <button type="button" className="btn-secondary px-1" onClick={() => unpin("start")}>
+                    <button
+                      type="button"
+                      className="btn-secondary px-1"
+                      onClick={() => unpin("start")}
+                    >
                       Unpin start
                     </button>
                   ) : (
-                    <button type="button" className="btn-secondary px-1" onClick={() => pin(i, "start")}>
+                    <button
+                      type="button"
+                      className="btn-secondary px-1"
+                      onClick={() => pin(i, "start")}
+                    >
                       Start here
                     </button>
                   )}
                   {i === last && ends.end ? (
-                    <button type="button" className="btn-secondary px-1" onClick={() => unpin("end")}>
+                    <button
+                      type="button"
+                      className="btn-secondary px-1"
+                      onClick={() => unpin("end")}
+                    >
                       Unpin finish
                     </button>
                   ) : (
-                    <button type="button" className="btn-secondary px-1" onClick={() => pin(i, "end")}>
+                    <button
+                      type="button"
+                      className="btn-secondary px-1"
+                      onClick={() => pin(i, "end")}
+                    >
                       Finish here
                     </button>
                   )}
                 </div>
-                <button type="button" className="btn-secondary w-full" onClick={() => remove(i)}>
+                <button
+                  type="button"
+                  className="btn-secondary w-full"
+                  onClick={() => remove(i)}
+                >
                   Remove from walk
                 </button>
                 {others.length ? (
@@ -291,7 +426,9 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
                     aria-label="Replace stop"
                     value=""
                     onChange={(e) => {
-                      const selected = others.find((o) => o.id === e.target.value);
+                      const selected = others.find(
+                        (o) => o.id === e.target.value,
+                      );
                       if (selected) {
                         apply(
                           route.map((q, j) => (j === i ? selected : q)),
@@ -312,21 +449,30 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
                     ))}
                   </select>
                 ) : (
-                  <p className="text-sm">Every nearby landmark is already on the walk.</p>
+                  <p className="text-sm">
+                    Every nearby landmark is already on the walk.
+                  </p>
                 )}
               </div>
             )}
             {parts[i] && (
               <p className="mt-2 pl-11 text-xs text-slate">
-                ↓ ~{parts[i]!.metres < 1000 ? Math.round(parts[i]!.metres / 10) * 10 + " m" : (parts[i]!.metres / 1000).toFixed(1) + " km"} ·{" "}
-                {parts[i]!.minutes} min walk
+                ↓ ~
+                {parts[i]!.metres < 1000
+                  ? Math.round(parts[i]!.metres / 10) * 10 + " m"
+                  : (parts[i]!.metres / 1000).toFixed(1) + " km"}{" "}
+                · {parts[i]!.minutes} min walk
               </p>
             )}
           </li>
         ))}
       </ol>
       {added && route.every((p) => p.id !== added.id) && (
-        <div className="rounded-md border-l-4 border-tape bg-white p-4" role="group" aria-label={"Where to put " + added.name}>
+        <div
+          className="rounded-md border-l-4 border-tape bg-white p-4"
+          role="group"
+          aria-label={"Where to put " + added.name}
+        >
           <p className="text-sm">
             Added <strong>{added.name}</strong>. Which stop should it replace?
           </p>
@@ -359,8 +505,11 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
           const nextSkip = new Set(skip);
           if (place) nextSkip.delete(place.id);
           setSkip(nextSkip);
-          setAdded(place && !route.some((p) => p.id === place.id) ? place : null);
-          if (place && route.some((p) => p.id === place.id)) setNotice(place.name + " is already on your walk.");
+          setAdded(
+            place && !route.some((p) => p.id === place.id) ? place : null,
+          );
+          if (place && route.some((p) => p.id === place.id))
+            setNotice(place.name + " is already on your walk.");
         }}
       />
       <button
@@ -372,7 +521,10 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
             next,
             next === route
               ? "This is already the shortest estimated order."
-              : "Reordered the same stops for a shorter walk." + (ends.start || ends.end ? " Your pinned stops stayed put." : ""),
+              : "Reordered the same stops for a shorter walk." +
+                  (ends.start || ends.end
+                    ? " Your pinned stops stayed put."
+                    : ""),
           );
           setEdit(null);
         }}
@@ -382,17 +534,28 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
       <p className="text-sm text-slate" role="status">
         {notice}
       </p>
-      <p className="text-sm">Writing the script locks these stops in this order. You can still rewrite individual unshot scenes.</p>
+      <p className="text-sm">
+        Writing the script locks these stops in this order. You can still
+        rewrite individual unshot scenes.
+      </p>
       {problem && (
         <p role="alert" className="text-take">
           {problem}
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        <button type="button" className="btn-primary" onClick={() => write(false, ids, plan)}>
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={() => write(false, ids, plan)}
+        >
           Write my script →
         </button>
-        <button type="button" className="btn-secondary" onClick={() => write(true, ids, plan)}>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() => write(true, ids, plan)}
+        >
           Use a ready-made script
         </button>
       </div>

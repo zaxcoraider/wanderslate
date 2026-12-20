@@ -4,7 +4,13 @@ import { useState } from "react";
 import { fitMap, MAP_H, MAP_W } from "@/lib/map-fit";
 
 /** The storyboard's route strip: a server-drawn map with large numbered pins drawn on top. */
-export function RouteMap({ diaryId, points }: { diaryId: string; points: [number, number][] }) {
+export function RouteMap({
+  diaryId,
+  points,
+}: {
+  diaryId: string;
+  points: [number, number][];
+}) {
   const [failed, setFailed] = useState(false);
   if (failed || points.length === 0) return null;
   const { pins, zoom, center } = fitMap(points);
@@ -31,7 +37,9 @@ export function RouteMap({ diaryId, points }: { diaryId: string; points: [number
           </span>
         ))}
       </div>
-      <figcaption className="px-3 py-2 text-xs text-slate">Numbers show the walking order.</figcaption>
+      <figcaption className="px-3 py-2 text-xs text-slate">
+        Numbers show the walking order.
+      </figcaption>
     </figure>
   );
 }

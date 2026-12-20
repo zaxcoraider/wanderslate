@@ -20,14 +20,8 @@ export type PreparedPhoto = {
  * Only the pixels are resized; nothing about the photo is edited.
  */
 export async function preparePhoto(file: File): Promise<PreparedPhoto> {
-  if (!(PHOTO_TYPES as readonly string[]).includes(file.type))
-    throw new PhotoError(
-      "That file isn't a photo. Upload a JPG or PNG under 10 MB.",
-    );
-  if (file.size > PHOTO_MAX_BYTES * 3)
-    throw new PhotoError(
-      "That photo is too large. Upload a JPG or PNG under 10 MB.",
-    );
+  if (!(PHOTO_TYPES as readonly string[]).includes(file.type)) throw new PhotoError("That file isn't a photo. Upload a JPG or PNG under 10 MB.");
+  if (file.size > PHOTO_MAX_BYTES * 3) throw new PhotoError("That photo is too large. Upload a JPG or PNG under 10 MB.");
 
   const bitmap = await createImageBitmap(file, {
     imageOrientation: "from-image",
@@ -39,45 +33,24 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
   try {
     const blob = await encode(bitmap, width, height, 0.86);
     const smallScale = Math.min(1, SMALL_EDGE / Math.max(width, height));
-    const small = await encode(
-      bitmap,
-      Math.round(width * smallScale),
-      Math.round(height * smallScale),
-      0.8,
-    );
-    if (blob.size > PHOTO_MAX_BYTES)
-      throw new PhotoError(
-        "That photo is too large. Upload a JPG or PNG under 10 MB.",
-      );
+    const small = await encode(bitmap, Math.round(width * smallScale), Math.round(height * smallScale), 0.8);
+    if (blob.size > PHOTO_MAX_BYTES) throw new PhotoError("That photo is too large. Upload a JPG or PNG under 10 MB.");
     return { blob, small, width, height };
   } finally {
     bitmap.close();
   }
 }
 
-async function encode(
-  bitmap: ImageBitmap,
-  width: number,
-  height: number,
-  quality: number,
-): Promise<Blob> {
+async function encode(bitmap: ImageBitmap, width: number, height: number, quality: number): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
-  if (!ctx)
-    throw new PhotoError(
-      "Your browser couldn't read that photo. Try another one.",
-    );
+  if (!ctx) throw new PhotoError("Your browser couldn't read that photo. Try another one.");
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(bitmap, 0, 0, width, height);
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/jpeg", quality),
-  );
-  if (!blob)
-    throw new PhotoError(
-      "Your browser couldn't read that photo. Try another one.",
-    );
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+  if (!blob) throw new PhotoError("Your browser couldn't read that photo. Try another one.");
   // Some browsers (newer iPhone Safari) write a small metadata block even into a canvas image.
   // Cut every APP1 block (EXIF and XMP) so nothing but pixels leaves the phone.
   return new Blob([stripMetadata(new Uint8Array(await blob.arrayBuffer()))], {

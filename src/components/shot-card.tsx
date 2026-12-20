@@ -17,9 +17,22 @@ export type ShotCardData = {
 
 /** The signature element: an index card with a clapperboard slate header. */
 // `cast` (the owner's own trip only) swaps nicknames into the text on this screen; they never reach the AI or a shared book.
-export function ShotCard({ card: raw, className = "", cast }: { card: ShotCardData; className?: string; cast?: Preferences["cast"] }) {
+export function ShotCard({
+  card: raw,
+  className = "",
+  cast,
+}: {
+  card: ShotCardData;
+  className?: string;
+  cast?: Preferences["cast"];
+}) {
   const card = cast
-    ? { ...raw, beat: withNames(raw.beat ?? null, cast), pose: withNames(raw.pose ?? null, cast), angle: withNames(raw.angle ?? null, cast) }
+    ? {
+        ...raw,
+        beat: withNames(raw.beat ?? null, cast),
+        pose: withNames(raw.pose ?? null, cast),
+        angle: withNames(raw.angle ?? null, cast),
+      }
     : raw;
   const rows: [string, string | null | undefined][] = [
     ["Pose", card.pose],
@@ -28,7 +41,9 @@ export function ShotCard({ card: raw, className = "", cast }: { card: ShotCardDa
     ["Prop", card.prop],
   ];
   return (
-    <article className={`relative overflow-hidden rounded border border-board bg-white ${className}`}>
+    <article
+      className={`relative overflow-hidden rounded border border-board bg-white ${className}`}
+    >
       <header className="flex items-stretch bg-ink text-paper">
         <div className="slate-stripes w-6 shrink-0" aria-hidden />
         <dl className="grid flex-1 grid-cols-[auto_auto_1fr] gap-x-4 px-3 py-2 text-xs">
@@ -41,7 +56,9 @@ export function ShotCard({ card: raw, className = "", cast }: { card: ShotCardDa
         </dl>
       </header>
       <div className="space-y-2 p-4">
-        <h3 className="title text-lg">{sceneTitle(card.title, card.location)}</h3>
+        <h3 className="title text-lg">
+          {sceneTitle(card.title, card.location)}
+        </h3>
         {card.beat && <p className="text-sm">{card.beat}</p>}
         <dl className="space-y-1 text-sm">
           {rows.map(([label, value]) =>
@@ -53,7 +70,11 @@ export function ShotCard({ card: raw, className = "", cast }: { card: ShotCardDa
             ) : null,
           )}
         </dl>
-        {card.dialogue && <p className="border-l-4 border-board pl-3 text-sm italic">&ldquo;{card.dialogue}&rdquo;</p>}
+        {card.dialogue && (
+          <p className="border-l-4 border-board pl-3 text-sm italic">
+            &ldquo;{card.dialogue}&rdquo;
+          </p>
+        )}
       </div>
       {card.note && (
         <p className="tape drop-in mx-2 mb-3 -rotate-1 px-4 py-2 text-sm font-bold text-ink">

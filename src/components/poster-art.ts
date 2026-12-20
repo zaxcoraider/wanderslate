@@ -6,7 +6,9 @@ import type { StoryStyle } from "@/lib/schemas";
 
 const svg = (bg: string, body: string) =>
   "data:image/svg+xml;utf8," +
-  encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 210" preserveAspectRatio="xMidYMid slice"><rect width="148" height="210" fill="${bg}"/>${body}</svg>`);
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 210" preserveAspectRatio="xMidYMid slice"><rect width="148" height="210" fill="${bg}"/>${body}</svg>`,
+  );
 
 const stars = (n: number, color: string, seed: number) =>
   Array.from({ length: n }, (_, i) => {
@@ -83,7 +85,9 @@ const ART: Record<StoryStyle, string> = {
        const y = (i * 67) % 210;
        if (x > 22 && x < 126 && y > 46 && y < 160) return "";
        const c = ["#ef476f", "#118ab2", "#06d6a0", "#f78c6b"][i % 4];
-       return i % 3 ? `<rect x="${x}" y="${y}" width="5" height="2.4" rx="1" fill="${c}" transform="rotate(${i * 33} ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="1.8" fill="${c}"/>`;
+       return i % 3
+         ? `<rect x="${x}" y="${y}" width="5" height="2.4" rx="1" fill="${c}" transform="rotate(${i * 33} ${x} ${y})"/>`
+         : `<circle cx="${x}" cy="${y}" r="1.8" fill="${c}"/>`;
      }).join("")}
      <g transform="translate(116 190)"><path d="M-12 4 C-6-10 6-10 12 4 C6-2 2-2 0 6 C-2-2 -6-2 -12 4Z" fill="#f4d03f" stroke="#8a6d1f" stroke-width=".8"/><circle cy="-6" r="1.2" fill="#6b4f12"/></g>`,
   ),

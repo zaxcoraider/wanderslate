@@ -41,6 +41,11 @@ export const PROMPT_VERSION = "story-v10";
 
 export const LOCATION_REGION = process.env.LOCATION_REGION ?? "ap-south-1";
 export const LOCATION_TIMEOUT_MS = 6_000;
+
+// Landmark photos for the storyboard (Wikipedia + Wikimedia Commons, free licences, credited).
+// Generic client name on purpose: no personal or account details go to outside services.
+export const WIKI_USER_AGENT = "LandmarkPreview/1.0 (landmark photos for walking routes)";
+export const WIKI_TIMEOUT_MS = 5_000;
 /** How many nearby places the AI chooses from, and how far to look (metres). */
 export const CANDIDATE_LIMIT = 20;
 export const CANDIDATE_RADIUS_M = 3_000;

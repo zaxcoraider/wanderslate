@@ -34,7 +34,19 @@ test("walk: film strip, skip, scene navigation, retry, viewer, next stop", async
   await expect(page.getByText(/^Next up · scene 1$/)).toBeVisible();
   await expect(page.getByText(/scenes left · about \d+ min/)).toBeVisible();
   await expect(page.getByText(/^↓ ~[\d.]+ (m|km) · \d+ min walk$/).first()).toBeVisible();
+  // Each stop shows a picture: a credited Wikimedia photo, or a street map with a pin.
+  const pictures = page.getByRole("img", { name: /^(Photo of|Map of the streets around) / });
+  await expect(pictures.first()).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => pictures.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(5);
+  // Wait until every picture has really loaded (maps take a second or two the first time).
+  await page.locator("img").evaluateAll((imgs) => imgs.forEach((i) => ((i as HTMLImageElement).loading = "eager")));
+  await expect
+    .poll(() => page.locator('nav[aria-label="Scenes"] img, figure img').evaluateAll((imgs) => imgs.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0)), { timeout: 30_000 })
+    .toBe(true);
+  const credits = await page.getByText(/^Photo: .+ · /).allTextContents();
+  console.log(`landmark photos: ${credits.length}, maps: ${(await pictures.count()) - credits.length}`);
   await page.getByRole("region", { name: "Shoot progress" }).screenshot({ path: out + "-strip.png" });
+  await page.locator("#scene-2").screenshot({ path: out + "-card.png" });
 
   // Skip scene 1: scene 2 becomes next up; the skip survives a reload; unskip brings it back.
   await page.getByRole("button", { name: "Skip this scene" }).first().click();
