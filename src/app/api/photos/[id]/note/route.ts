@@ -14,11 +14,13 @@ export const maxDuration = 30;
 
 // POST /api/photos/:id/note → the director checks the photo against its shot card.
 // Signed in → owns the photo → note already saved? return it → within limits → vision check → save.
-export async function POST(_request: Request, ctx: RouteContext<"/api/photos/[id]/note">) {
+export async function POST(request: Request, ctx: RouteContext<"/api/photos/[id]/note">) {
   const user = await getServerUser();
   if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
   const id = z.uuid().safeParse((await ctx.params).id);
   if (!id.success) return fail(400, "bad_request", "That photo link isn't right.");
+  // Scenery-only shots (chosen on the shooting screen): no person needed.
+  const scenery = z.object({ scenery: z.boolean().optional() }).safeParse(await request.json().catch(() => ({}))).data?.scenery === true;
   if (!storageConfigured()) return fail(503, "storage_off", "Photos aren't switched on yet. Try again later.");
 
   const db = adminDb();
@@ -60,14 +62,14 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/photos/[id
     return ok({ verdict: null, note: "This photo was saved before the director arrived. Take it again to get a note.", source: "fallback" });
   }
 
-  const result = await reviewPhoto(scene as ShotCardForNote, jpeg);
+  const result = await reviewPhoto(scene as ShotCardForNote, jpeg, { scenery });
   if (result.source === "ai" && result.verdict) {
     const { error: insertError } = await db.from("director_notes").insert({
       photo_id: p.id,
       user_id: user.id,
       verdict: result.verdict,
       note: result.note,
-      checks_json: result.checks ?? {},
+      checks_json: { ...(result.checks ?? {}), scenery },
       model_id: MODEL_ID,
     });
     if (insertError) console.error("note: save failed", insertError.message);

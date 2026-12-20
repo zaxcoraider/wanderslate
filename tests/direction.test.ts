@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cameraShy, inferDirection, propName, seated, soloSteps, POSES } from "../src/lib/direction";
+import { cameraShy, forGroup, groupTip, inferDirection, propName, seated, soloSteps, POSES } from "../src/lib/direction";
 import { templateScenes } from "../src/lib/template-script";
 import { STORY_STYLES } from "../src/lib/schemas";
 
@@ -30,4 +30,14 @@ test("prop names read naturally after 'hold the'", () => {
   assert.equal(propName("A map, folded small."), "map, folded small");
   assert.equal(propName("One flower."), "flower");
   assert.equal(propName("Sunglasses."), "sunglasses");
+});
+test("groups get a placement tip and never a too-tight frame", () => {
+  assert.equal(groupTip(1), null);
+  assert.match(groupTip(2, "Detective")!, /^Two in the frame: the Detective in front/);
+  assert.match(groupTip(4)!, /^4 in the frame/);
+  assert.doesNotMatch(groupTip(4)! + groupTip(2)!, /\b(tall|short|child|kid|adult|old|young)\w*/i);
+  const close = inferDirection({ pose: "Read your phone, frown.", angle: "Close, dramatic shadow." });
+  assert.equal(close.size, "close");
+  assert.equal(forGroup(close, 1).size, "close");
+  assert.equal(forGroup(close, 3).size, "mid");
 });

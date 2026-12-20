@@ -3,7 +3,7 @@ import "server-only";
 import { generateText, Output } from "ai";
 import { estimateCost, storyModel } from "./ai";
 import { AI_TIMEOUT_MS } from "./config";
-import { noteFromChecks, noteIsSafe, tidyNote, notePrompt, noteSchema, verdictFrom, type NoteChecks, type ShotCardForNote, type Verdict } from "./prompts/note";
+import { noteFromChecks, noteIsSafe, tidyNote, notePrompt, noteSchema, verdictFrom, type NoteChecks, type NoteOptions, type ShotCardForNote, type Verdict } from "./prompts/note";
 
 export type DirectorNote = {
   verdict: Verdict | null;
@@ -19,8 +19,8 @@ const FALLBACK_NOTE = "The director stepped out for a moment. Compare your shot 
  * Checks one photo (the small review copy, JPEG bytes) against its shot card.
  * Never throws: on a timeout or a bad answer it returns a friendly fallback with no verdict.
  */
-export async function reviewPhoto(card: ShotCardForNote, jpeg: Uint8Array): Promise<DirectorNote> {
-  const p = notePrompt(card);
+export async function reviewPhoto(card: ShotCardForNote, jpeg: Uint8Array, options: NoteOptions = {}): Promise<DirectorNote> {
+  const p = notePrompt(card, options);
   let cost = 0;
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
@@ -43,12 +43,12 @@ export async function reviewPhoto(card: ShotCardForNote, jpeg: Uint8Array): Prom
       });
       cost += estimateCost(res.usage);
       const checks = res.output;
-      const verdict = verdictFrom(checks);
+      const verdict = verdictFrom(checks, options);
       // A note about the person instead of the shot is never shown (rules.md 2.4).
       let note = tidyNote(checks.note);
       if (!noteIsSafe(note)) {
         if (attempt === 1) continue;
-        note = noteFromChecks(checks, card);
+        note = noteFromChecks(checks, card, options);
       }
       return { verdict, note, checks, source: "ai", costEstimate: cost };
     } catch (err) {

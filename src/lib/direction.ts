@@ -68,6 +68,20 @@ const POSE_WORDS: Record<PoseKey, string> = {
   "arms-open": "Open your arms wide",
 };
 
+/** Where everyone stands when more than one person is in the shot. Never assumes ages or heights. */
+export function groupTip(people: number, lead?: string) {
+  if (people < 2) return null;
+  const who = lead ? `the ${lead}` : "the lead";
+  return people === 2
+    ? `Two in the frame: ${who} in front on the third, the other a half step behind and closer to the centre, both turned a little toward each other.`
+    : `${people} in the frame: ${who} a step forward on the third, everyone else in a loose curve behind. Check every face is visible and nobody hides the landmark.`;
+}
+
+/** Group shots never go tighter than waist-up, or people get cut off. */
+export function forGroup(d: Direction, people: number): Direction {
+  return people > 1 && d.size === "close" && d.pose !== "hands" ? { ...d, size: "mid" } : d;
+}
+
 /** One plain line under the diagram. */
 export function describeFraming(d: Direction, landmark: string) {
   const sizeWords = { close: "close up", mid: "from the waist up", wide: "head to toe, small in the frame" }[d.size];

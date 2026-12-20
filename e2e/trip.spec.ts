@@ -54,6 +54,12 @@ test("a new visitor starts a Kyoto trip, uploads a photo and extra shots, then d
     await guide.getByRole("button", { name: mode, exact: true }).click();
     await expect(guide.getByRole("button", { name: mode, exact: true })).toHaveAttribute("aria-pressed", "true");
   }
+  // Scenery-only: nobody in the frame, and a banner says the director won't ask for a person (undoable).
+  await guide.getByRole("button", { name: "Camera-shy", exact: true }).click();
+  await guide.getByRole("button", { name: /^Scenery only/ }).click();
+  await expect(page.getByText("Scenery-only shot: the director won't ask for a person.")).toBeVisible();
+  await page.getByRole("button", { name: "Put people back" }).click();
+  await expect(page.getByText("Scenery-only shot: the director won't ask for a person.")).toHaveCount(0);
   if (local) await page.screenshot({ path: "../screens/phase4/shoot-page.png", fullPage: true });
 
   await page.locator('input[type="file"][accept^="image/jpeg"]').setInputFiles("e2e/fixtures/photo.jpg");

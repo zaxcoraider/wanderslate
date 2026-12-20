@@ -34,7 +34,14 @@ function fence(label: string, value: string | null) {
   return `<data name="${label}">${(value ?? "none").replace(/[<>]/g, "")}</data>`;
 }
 
-export function notePrompt(card: ShotCardForNote) {
+/** Scenery-only: the traveller chose to leave people out of this shot, so a person is optional. */
+export type NoteOptions = { scenery?: boolean };
+
+const SCENERY = `This is a SCENERY-ONLY shot: the traveller chose to leave people out. A person is optional, never ask for one.
+Answer person_visible honestly, but judge the shot on the place, framing and light. framing_ok means the landmark is well placed and not cut off.
+Ignore the pose, look and prop on the card. If everything works, praise the composition of the place.`;
+
+export function notePrompt(card: ShotCardForNote, options: NoteOptions = {}) {
   return {
     instructions: `You are a kind, encouraging film director checking one photo taken on a phone for a travel film.
 Compare the photo with the shot card and answer each check honestly. Be generous: a phone photo by a traveller, not a studio shot.
@@ -42,7 +49,7 @@ Your note talks ONLY about framing, pose, camera angle, light and setting.
 Never mention or judge the person's looks, face, body, weight, skin, hair, age, clothes or attractiveness.
 Never say "he", "she", "him" or "her"; speak to the traveller as "you".
 If everything works, praise one concrete thing about the shot. Otherwise give the single most useful fix ("Step left so the gate is behind you").
-Plain English, one short sentence under 25 words, no emojis, no quotes.`,
+Plain English, one short sentence under 25 words, no emojis, no quotes.${options.scenery ? "\n" + SCENERY : ""}`,
     prompt: `Shot card:
 Place: ${fence("place", card.landmark_name)}
 Scene: ${fence("scene", card.scene_title)}
@@ -71,14 +78,19 @@ export function noteIsSafe(note: string) {
 
 export type Verdict = "approve" | "retake";
 
-/** The person, the place and enough light are must-haves. Pose and framing are advice only. */
-export function verdictFrom(c: NoteChecks): Verdict {
-  return c.person_visible && c.setting_matches && c.lighting_ok ? "approve" : "retake";
+/** The person, the place and enough light are must-haves (no person needed for scenery-only). Pose and framing are advice only. */
+export function verdictFrom(c: NoteChecks, options: NoteOptions = {}): Verdict {
+  return (options.scenery || c.person_visible) && c.setting_matches && c.lighting_ok ? "approve" : "retake";
 }
 
 /** A plain note built from the checks, used when the model's own note breaks the rules. */
-export function noteFromChecks(c: NoteChecks, card: ShotCardForNote): string {
+export function noteFromChecks(c: NoteChecks, card: ShotCardForNote, options: NoteOptions = {}): string {
   if (!c.lighting_ok) return "Too dark or blurry to read. Find more light, hold still, and take it again.";
+  if (options.scenery) {
+    if (!c.setting_matches) return `Point the camera at ${card.landmark_name} so we know where we are.`;
+    if (!c.framing_ok) return `Step back so all of ${card.landmark_name} fits in the frame.`;
+    return "A clean shot of the place. That's a wrap for this scene.";
+  }
   if (!c.person_visible) return "We can't see you in this one. Step into the frame and take it again.";
   if (!c.setting_matches) return `Get ${card.landmark_name} into the background so we know where we are.`;
   if (!c.framing_ok) return "Step back a little so both you and the place fit in the frame.";

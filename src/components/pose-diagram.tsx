@@ -89,7 +89,7 @@ const SIZES = { portrait: [100, 178], landscape: [200, 112] } as const;
  * and a side view of the phone height. Decorative words are in the caption, so the drawing is aria-hidden
  * by the caller or labelled with `label`.
  */
-export function PoseDiagram({ direction: d, label }: { direction: Direction; label: string }) {
+export function PoseDiagram({ direction: d, label, people = 1 }: { direction: Direction; label: string; people?: number }) {
   const [w, h] = SIZES[d.frame];
   const fx = d.frame === "portrait" ? 56 : 6;
   const fy = (200 - h) / 2;
@@ -128,18 +128,39 @@ export function PoseDiagram({ direction: d, label }: { direction: Direction; lab
           strokeDasharray="3 4"
           opacity={0.6}
         />
-        <g transform={`translate(${personX - 30 * s} ${base - 100 * s}) scale(${s})`}>
-          <LineFigure pose={d.pose} flip={d.spot === "right"} />
-        </g>
+        {/* Others first (behind): a half step back, toward the centre, a little smaller. */}
+        {d.pose !== "hands" &&
+          [1, 2].slice(0, Math.max(0, Math.min(2, people - 1))).map((n) => {
+            const k = 0.86;
+            const x = personX + (d.spot === "left" ? 1 : -1) * w * (n === 1 ? 0.13 : -0.13);
+            const b = d.size === "wide" ? ground - h * 0.03 : base - (base - (fy + h)) * 0.1;
+            return (
+              <g key={n} transform={`translate(${x - 30 * s * k} ${b - 100 * s * k}) scale(${s * k})`} opacity={0.75}>
+                <LineFigure pose="stand" flip={n === 1 ? d.spot === "left" : d.spot === "right"} />
+              </g>
+            );
+          })}
+        {people > 0 && (
+          <g transform={`translate(${personX - 30 * s} ${base - 100 * s}) scale(${s})`}>
+            <LineFigure pose={d.pose} flip={d.spot === "right"} />
+          </g>
+        )}
       </g>
       <rect x={fx} y={fy} width={w} height={h} rx={6} fill="none" className="stroke-ink" strokeWidth={3} />
+      {people > 3 && (
+        <text x={fx + w - 8} y={fy + 18} textAnchor="end" className="fill-ink text-[12px] font-bold">
+          +{people - 3}
+        </text>
+      )}
 
       {/* Side view: how high the phone is. */}
       <g>
         <path d="M232 186 H314" className="stroke-board" strokeWidth={1.5} />
-        <g transform="translate(262 108) scale(0.78)">
-          <LineFigure pose={d.pose === "hands" ? "stand" : d.pose === "sit" ? "sit" : d.pose === "crouch" ? "crouch" : "stand"} flip />
-        </g>
+        {people > 0 && (
+          <g transform="translate(262 108) scale(0.78)">
+            <LineFigure pose={d.pose === "hands" ? "stand" : d.pose === "sit" ? "sit" : d.pose === "crouch" ? "crouch" : "stand"} flip />
+          </g>
+        )}
         <path d={`M250 ${phoneY} L284 ${d.pose === "sit" ? 142 : 132}`} className="stroke-slate" strokeWidth={1.5} strokeDasharray="3 3" />
         <rect x={240} y={phoneY - 9} width={10} height={18} rx={2} className="fill-tape stroke-ink" strokeWidth={2} />
         <text x={273} y={20} textAnchor="middle" className="fill-slate text-[11px]">

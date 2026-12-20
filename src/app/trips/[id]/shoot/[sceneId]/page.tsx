@@ -38,6 +38,16 @@ function Shoot() {
   const galleryInput = useRef<HTMLInputElement>(null);
   const extrasInput = useRef<HTMLInputElement>(null);
   const [extras, setExtras] = useState<Extra[]>([]);
+  // Scenery-only (chosen in "How to frame it"): remembered per scene on this phone, sent with the note request.
+  const sceneryKey = "wanderslate:scenery:" + sceneId;
+  const [scenery, setSceneryState] = useState(false);
+  function setScenery(on: boolean) {
+    setSceneryState(on);
+    try {
+      if (on) localStorage.setItem(sceneryKey, "1");
+      else localStorage.removeItem(sceneryKey);
+    } catch {}
+  }
 
   useEffect(() => {
     void (async () => {
@@ -53,6 +63,9 @@ function Shoot() {
           .maybeSingle(),
       ]);
       setPlan(readPlan(trip.data?.preferences));
+      try {
+        setSceneryState(localStorage.getItem(sceneryKey) === "1");
+      } catch {}
       if (error) return setPhase({ kind: "error", message: friendlyError(error) });
       const res = await fetch(`/api/photos?scene_id=${sceneId}`)
         .then((r) => r.json())
@@ -66,7 +79,7 @@ function Shoot() {
         if (res.note) setNote(res.note);
       }
     })();
-  }, [id, sceneId]);
+  }, [id, sceneId, sceneryKey]);
 
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -81,7 +94,7 @@ function Shoot() {
       setScene((sc) => (sc ? { ...sc, status: "shot", kept_photo_id: saved.kept ? saved.photo_id : sc.kept_photo_id } : sc));
 
       setPhase({ kind: "working", label: "The director is looking at your take…" });
-      const res = await postJson(`/api/photos/${saved.photo_id}/note`, {}).catch(() => null);
+      const res = await postJson(`/api/photos/${saved.photo_id}/note`, { scenery }).catch(() => null);
       setNote(
         res
           ? { verdict: res.verdict, note: res.note }
@@ -132,7 +145,7 @@ function Shoot() {
   async function askDirector() {
     if (!take) return;
     setPhase({ kind: "working", label: "The director is looking at your take…" });
-    const res = await postJson(`/api/photos/${take.photoId}/note`, {}).catch(() => null);
+    const res = await postJson(`/api/photos/${take.photoId}/note`, { scenery }).catch(() => null);
     setNote(res ? { verdict: res.verdict, note: res.note } : { verdict: null, note: "The director stepped out for a moment. Try again in a minute." });
     setPhase({ kind: "idle" });
   }
@@ -229,10 +242,34 @@ function Shoot() {
       {take ? (
         <details className="rounded border border-board bg-white">
           <summary className="title cursor-pointer px-4 py-3 text-md">How to frame it</summary>
-          <FrameGuide card={scene} landmark={scene.landmark_name} />
+          <FrameGuide
+            key={scenery ? "scenery" : "people"}
+            card={scene}
+            landmark={scene.landmark_name}
+            people={plan?.cast.length ?? 1}
+            lead={plan?.cast[scene.order_index % plan.cast.length]?.role}
+            scenery={scenery}
+            onScenery={setScenery}
+          />
         </details>
       ) : (
-        <FrameGuide card={scene} landmark={scene.landmark_name} />
+        <FrameGuide
+          key={scenery ? "scenery" : "people"}
+          card={scene}
+          landmark={scene.landmark_name}
+          people={plan?.cast.length ?? 1}
+          lead={plan?.cast[scene.order_index % plan.cast.length]?.role}
+          scenery={scenery}
+          onScenery={setScenery}
+        />
+      )}
+      {scenery && (
+        <p className="flex flex-wrap items-center gap-x-3 border-l-4 border-tape pl-3 text-sm" role="status">
+          <span>Scenery-only shot: the director won&apos;t ask for a person.</span>
+          <button type="button" className="btn px-0 text-sm underline underline-offset-4" onClick={() => setScenery(false)}>
+            Put people back
+          </button>
+        </p>
       )}
 
       {!take && frame}
