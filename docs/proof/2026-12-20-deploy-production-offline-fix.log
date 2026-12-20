@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # offline fix from a real phone test: don't trust the device's online flag, remember the user, My trips lists saved trips offline, via aws-amplify skill, Sun Dec 20 15:37:28 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 1.0s
+
+DeploymentID rsehc8klwa created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/rsehc8klwa
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 7.9s (0 applied, 7 skipped)
+  ✓ Built in 17s
+  ✓ Deployed in 8.3s
+  ✓ Deployment succeeded! (35s)
+✓ Backend READY on branch production: no new migrations, 7 already applied; /health answers 200
+✓ https://wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
