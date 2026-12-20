@@ -1,0 +1,37 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { nextStart, pageCount, pageLabel, prevStart, readPlace, spreadPages, spreadStart } from "../src/lib/book-reading";
+
+test("one page at a time", () => {
+  assert.deepEqual(spreadPages(3, 10, false), [3]);
+  assert.equal(nextStart(3, 10, false), 4);
+  assert.equal(nextStart(9, 10, false), 9);
+  assert.equal(prevStart(0, false), 0);
+  assert.equal(pageCount(0, 10, false), "Page 1 of 10");
+});
+
+test("two pages: the cover alone, then pairs, the last page alone when odd", () => {
+  assert.deepEqual(spreadPages(0, 10, true), [0]);
+  assert.deepEqual(spreadPages(1, 10, true), [1, 2]);
+  assert.deepEqual(spreadPages(9, 10, true), [9]);
+  assert.deepEqual(spreadPages(7, 9, true), [7, 8]);
+  assert.equal(nextStart(0, 10, true), 1);
+  assert.equal(nextStart(1, 10, true), 3);
+  assert.equal(nextStart(9, 10, true), 9);
+  assert.equal(prevStart(3, true), 1);
+  assert.equal(prevStart(1, true), 0);
+  assert.equal(spreadStart(4, true), 3);
+  assert.equal(spreadStart(3, true), 3);
+  assert.equal(spreadStart(0, true), 0);
+  assert.equal(pageCount(0, 10, true), "Page 1 of 10");
+  assert.equal(pageCount(1, 10, true), "Pages 2–3 of 10");
+});
+
+test("labels and saved places", () => {
+  assert.equal(pageLabel({ kind: "chapter", act: 2, heading: "The chase" }), "Part 2: The chase");
+  assert.equal(pageLabel({ kind: "scene", layout: "framed", scene: 3, landmark: "Galata", title: "", caption: "", dialogue: null, photo: null }), "Scene 3 · Galata");
+  assert.equal(readPlace("4", 10), 4);
+  assert.equal(readPlace("12", 10), 0);
+  assert.equal(readPlace(null, 10), 0);
+  assert.equal(readPlace("x", 10), 0);
+});

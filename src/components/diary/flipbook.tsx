@@ -1,60 +1,111 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Book } from "@/lib/book";
+import { nextStart, pageCount, pageLabel, prevStart, readPlace, spreadPages, spreadStart } from "@/lib/book-reading";
 import { BookPageView } from "./book-pages";
 import { diaryFontVars } from "./fonts";
 import "./diary.css";
 
+// Two pages side by side only where they fit: a wide, landscape screen.
+const WIDE = "(min-width: 1024px) and (min-aspect-ratio: 5/4)";
+function useWide() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const m = window.matchMedia(WIDE);
+      m.addEventListener("change", onChange);
+      return () => m.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(WIDE).matches,
+    () => false,
+  );
+}
+
+function useFullscreen() {
+  return useSyncExternalStore(
+    (onChange) => {
+      document.addEventListener("fullscreenchange", onChange);
+      return () => document.removeEventListener("fullscreenchange", onChange);
+    },
+    () => !!document.fullscreenElement,
+    () => false,
+  );
+}
+
+const noSubscribe = () => () => {};
+const canFullscreen = () => typeof document !== "undefined" && !!document.fullscreenEnabled;
+
 /**
- * The storybook viewer: one page at a time, swipe on a phone, arrow keys on a desktop.
+ * The storybook viewer: one page at a time on a phone (swipe), two side by side on a wide screen (arrow keys),
+ * a contents list, full screen, and it reopens where you stopped reading (when given a placeKey).
  * Every page is in the page (hidden on screen), so printing gives the whole book as A5 sheets.
  */
-export function Flipbook({
-  book,
-  toolbar,
-}: {
-  book: Book;
-  toolbar?: ReactNode;
-}) {
-  const [index, setIndex] = useState(0);
+export function Flipbook({ book, toolbar, placeKey }: { book: Book; toolbar?: ReactNode; placeKey?: string }) {
+  const total = book.pages.length;
+  const two = useWide();
+  const full = useFullscreen();
+  // null = not turned yet this visit: open at the saved place (0 = the cover).
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [turn, setTurn] = useState<"next" | "prev" | null>(null);
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
-  const total = book.pages.length;
-  const locations = book.pages.flatMap((p) =>
-    p.kind === "scene" ? [p.landmark] : [],
-  );
+  const reader = useRef<HTMLDivElement>(null);
+  const contents = useRef<HTMLDetailsElement>(null);
+  const locations = book.pages.flatMap((p) => (p.kind === "scene" ? [p.landmark] : []));
 
-  const go = useCallback(
-    (to: number) => setIndex(Math.max(0, Math.min(total - 1, to))),
-    [total],
+  const storeKey = placeKey ? `wanderslate:read:${placeKey}` : null;
+  // Where the reader stopped last time, kept on this phone (the server can't see it, so it starts at the cover).
+  const saved = useSyncExternalStore(
+    noSubscribe,
+    () => (storeKey ? readPlace(localStorage.getItem(storeKey), total) : 0),
+    () => 0,
   );
+  const index = chosen ?? saved;
+  const resumed = chosen === null && saved > 0;
+  const at = spreadStart(Math.min(index, total - 1), two);
+  const shown = spreadPages(at, total, two);
+
+  function go(to: number, how?: "next" | "prev") {
+    const next = Math.max(0, Math.min(total - 1, to));
+    setTurn(how ?? null);
+    setChosen(next);
+    if (storeKey) localStorage.setItem(storeKey, String(next));
+  }
+  const forward = () => go(nextStart(at, total, two), "next");
+  const back = () => go(prevStart(at, two), "prev");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      )
-        return;
-      if (e.key === "ArrowRight") go(index + 1);
-      if (e.key === "ArrowLeft") go(index - 1);
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown") forward();
+      if (e.key === "ArrowLeft" || e.key === "PageUp") back();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, index]);
+  });
+
+  const jump = (i: number) => {
+    go(i, i > at ? "next" : "prev");
+    if (contents.current) contents.current.open = false;
+  };
+
+  // Page size: as big as the screen allows, A5 shaped; two of them side by side on a spread.
+  const room = full ? "100dvh - 7rem" : "100dvh - 11rem";
+  const width = two ? `min(100%, calc((${room}) * 296 / 210))` : `min(100%, calc((${room}) * 148 / 210))`;
 
   return (
-    <div className={`book-print-all ${diaryFontVars}`}>
-      <div className="mx-auto w-full max-w-[min(100%,calc((100dvh-11rem)*148/210))] print:max-w-none">
+    <div ref={reader} className={`book-print-all book-reader ${full ? "book-full" : ""} ${diaryFontVars}`}>
+      {resumed && (
+        <p className="mb-3 flex flex-wrap items-center justify-center gap-x-3 text-sm print:hidden" role="status">
+          Opened where you stopped reading.
+          <button type="button" className="underline underline-offset-4" onClick={() => go(0, "prev")}>
+            Start from the cover
+          </button>
+        </p>
+      )}
+      <div className="mx-auto w-full print:max-w-none" style={{ maxWidth: width }}>
         <div
-          className="relative touch-pan-y select-none"
+          className={`relative touch-pan-y select-none ${two ? "grid grid-cols-2" : ""}`}
           onPointerDown={(e) => {
             if (e.pointerType === "mouse") return;
             start.current = e.clientX;
@@ -64,8 +115,8 @@ export function Flipbook({
           }}
           onPointerUp={() => {
             if (start.current == null) return;
-            if (drag < -50) go(index + 1);
-            if (drag > 50) go(index - 1);
+            if (drag < -50) forward();
+            if (drag > 50) back();
             start.current = null;
             setDrag(0);
           }}
@@ -74,57 +125,77 @@ export function Flipbook({
             setDrag(0);
           }}
         >
-          {book.pages.map((page, i) => (
-            <div
-              key={i}
-              className={`book-slot book-turn shadow-[0_6px_24px_rgb(29_43_58/0.18)] print:shadow-none ${i === index ? "" : "hidden"}`}
-              style={
-                i === index && drag
-                  ? {
-                      transform: `translateX(${drag}px) rotate(${drag / 60}deg)`,
-                    }
-                  : undefined
-              }
-              aria-hidden={i !== index}
-            >
-              <BookPageView
-                page={page}
-                style={book.style}
-                mapSrc={book.mapSrc}
-                locations={locations}
-                art={book.art}
-                sample={!!book.sample}
-              />
-            </div>
-          ))}
+          {book.pages.map((page, i) => {
+            const on = shown.includes(i);
+            // On a wide screen a page on its own (the cover, an odd last page) sits in the middle.
+            const side = two ? (shown.length === 1 ? "col-span-2 mx-auto w-1/2" : i === shown[0] ? "book-left" : "book-right") : "";
+            return (
+              <div
+                key={`${i}-${on ? at : "off"}`}
+                className={`book-slot relative shadow-[0_6px_24px_rgb(29_43_58/0.18)] print:shadow-none ${on ? `book-turn ${turn ? `book-turn-${turn}` : ""} ${side}` : "hidden"}`}
+                style={on && drag && !two ? { transform: `translateX(${drag}px) rotate(${drag / 60}deg)` } : undefined}
+                aria-hidden={!on}
+              >
+                <BookPageView page={page} style={book.style} mapSrc={book.mapSrc} locations={locations} art={book.art} sample={!!book.sample} />
+                {on && two && shown.length === 2 && <div aria-hidden className={`book-gutter ${i === shown[0] ? "book-gutter-left" : "book-gutter-right"} print:hidden`} />}
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      <nav
-        aria-label="Pages"
-        className="mt-4 flex items-center justify-between gap-3 print:hidden"
-      >
-        <button
-          type="button"
-          className="btn-secondary whitespace-nowrap px-4"
-          onClick={() => go(index - 1)}
-          disabled={index === 0}
-        >
+      <nav aria-label="Pages" className="mx-auto mt-4 flex max-w-3xl items-center justify-between gap-3 print:hidden">
+        <button type="button" className="btn-secondary whitespace-nowrap px-4" onClick={back} disabled={at === 0}>
           ← Back
         </button>
         <p className="whitespace-nowrap text-xs sm:text-sm" aria-live="polite">
-          Page {index + 1} of {total}
+          {pageCount(at, total, two)}
         </p>
-        <button
-          type="button"
-          className="btn-primary whitespace-nowrap px-4"
-          onClick={() => go(index + 1)}
-          disabled={index === total - 1}
-        >
+        <button type="button" className="btn-primary whitespace-nowrap px-4" onClick={forward} disabled={shown.at(-1) === total - 1}>
           Next →
         </button>
       </nav>
-      {toolbar && <div className="mt-4 print:hidden">{toolbar}</div>}
+
+      <div className="mx-auto mt-3 flex max-w-3xl flex-wrap items-start justify-between gap-3 print:hidden">
+        <details ref={contents} className="min-w-0 flex-1">
+          <summary className="cursor-pointer text-sm font-bold underline-offset-4 hover:underline">Contents</summary>
+          <ol className="mt-2 max-h-72 space-y-1 overflow-y-auto rounded border border-board bg-white p-2 text-sm" aria-label="Contents">
+            {book.pages.map((page, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  className={`w-full rounded px-2 py-1.5 text-left hover:bg-paper ${shown.includes(i) ? "bg-paper font-bold" : ""} ${page.kind === "chapter" ? "mt-1 uppercase tracking-wide" : page.kind === "scene" ? "pl-5" : ""}`}
+                  aria-current={shown.includes(i) ? "page" : undefined}
+                  onClick={() => jump(i)}
+                >
+                  <span className="mr-2 text-xs text-slate">{i + 1}</span>
+                  {pageLabel(page)}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </details>
+        <FullscreenButton reader={reader} full={full} />
+      </div>
+      {toolbar && !full && <div className="mx-auto mt-4 max-w-3xl print:hidden">{toolbar}</div>}
     </div>
+  );
+}
+
+function FullscreenButton({ reader, full }: { reader: React.RefObject<HTMLDivElement | null>; full: boolean }) {
+  const can = useSyncExternalStore(
+    noSubscribe,
+    canFullscreen,
+    () => false,
+  );
+  if (!can) return null; // iPhones can't put a page element in full screen.
+  return (
+    <button
+      type="button"
+      className="text-sm font-bold underline underline-offset-4"
+      onClick={() => (full ? document.exitFullscreen() : reader.current?.requestFullscreen())?.catch(() => {})}
+    >
+      {full ? "Exit full screen" : "⛶ Full screen"}
+    </button>
   );
 }

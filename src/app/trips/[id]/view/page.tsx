@@ -117,7 +117,7 @@ function Viewer() {
 
   const { book, share } = state;
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 print:max-w-none print:p-0">
+    <div className="mx-auto w-full max-w-3xl space-y-4 lg:max-w-6xl print:max-w-none print:p-0">
       <div className="flex items-center justify-between gap-3 print:hidden">
         <Link href={`/trips/${id}`} className="text-sm underline underline-offset-4">
           ← Storyboard
@@ -135,7 +135,7 @@ function Viewer() {
           </button>
         </div>
       )}
-      <Flipbook
+      <Flipbook placeKey={`trip-${id}`}
         book={book}
         toolbar={
           <div className="space-y-3">

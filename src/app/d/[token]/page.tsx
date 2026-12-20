@@ -26,9 +26,9 @@ export default async function SharedDiaryPage({ params }: PageProps<"/d/[token]"
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 print:max-w-none print:p-0">
+    <div className="mx-auto w-full max-w-3xl space-y-4 lg:max-w-6xl print:max-w-none print:p-0">
       <h1 className="title text-lg print:hidden">{book.title}</h1>
-      <Flipbook
+      <Flipbook placeKey={`share-${token}`}
         book={book}
         toolbar={
           <p className="text-sm">
