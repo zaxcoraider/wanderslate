@@ -21,6 +21,7 @@ import { AddLandmark } from "./add-landmark";
 import { SunHint } from "./sun-hint";
 import { WeatherHint } from "./weather-hint";
 import { StreetLine } from "./street-line";
+import { useStopHours } from "@/lib/use-stop-hours";
 import type { DiaryRow } from "@/lib/types";
 
 type Props = {
@@ -47,6 +48,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
   const [added, setAdded] = useState<Stop | null>(null);
   const [optimizing, setOptimizing] = useState(false);
   const [streets, setStreets] = useState(false);
+  const hours = useStopHours(trip.id, route.map((p) => p.id));
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
   const list = useRef<HTMLOListElement>(null);
   const request = useRef<Promise<{
@@ -393,6 +395,11 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
                 {((i === 0 && ends.start) || (i === last && ends.end)) && (
                   <span className="text-xs font-semibold uppercase tracking-wide text-slate">
                     📌 {i === 0 ? "Start" : "Finish"}
+                  </span>
+                )}
+                {hours[p.id] && (
+                  <span className="block text-xs text-slate" title="Opening hours from map data, local time. Check before you go.">
+                    🕘 {hours[p.id]!.join(" · ")}
                   </span>
                 )}
               </span>

@@ -29,6 +29,8 @@ test("planner screenshots", async ({ page }, info) => {
   // The map draws the walk along real streets (Amazon Location, walking).
   await expect(page.getByTestId("street-path")).toBeAttached({ timeout: 20_000 });
   await expect(page.getByText("The map shows the walk on real streets.")).toBeVisible();
+  // Opening hours show under stops that have them in the map data.
+  await expect(page.getByText(/^🕘 /).first()).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: out + tag + "-1-walk.png", fullPage: true });
 
   await page.getByRole("button", { name: /^Edit / }).nth(1).click();

@@ -1,6 +1,8 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
 import { z } from "zod";
+import { adminDb } from "./db";
 import { fitMap, simplifyLine, MAP_SIZES, zoomFor2x, type MapShape } from "@/lib/map-fit";
 import { looksTransliterated, ORGANISATION_NAME, STREET_NAME } from "@/lib/landmark-names";
 import { CANDIDATE_LIMIT, CANDIDATE_RADIUS_M, LOCATION_REGION, LOCATION_TIMEOUT_MS } from "./config";
@@ -385,4 +387,26 @@ export async function walkingPath(stops: LngLat[]): Promise<{ path: LngLat[]; di
   const route = data.Routes[0];
   const path = (route?.Legs ?? []).flatMap((l) => (l.Geometry?.LineString ?? []) as LngLat[]);
   return path.length >= 2 ? { path, distanceM: route?.Summary?.Distance, durationS: route?.Summary?.Duration } : null;
+}
+
+const hoursSchema = z.object({ OpeningHours: z.array(z.object({ Display: z.array(z.string().max(120)).max(10).optional() })).optional() });
+
+/**
+ * A place's opening hours as Amazon Location lists them ("Mon-Fri: 09:30 - 18:00", local time), or null when it
+ * has none. Cached for a week per place (ai_cache, kind "hours"), so each stop is looked up at most weekly.
+ */
+export async function placeHours(placeId: string): Promise<string[] | null> {
+  const week = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
+  const hash = createHash("sha256").update(JSON.stringify(["hours", week, placeId])).digest("hex");
+  const db = adminDb();
+  const { data: hit } = await db.from("ai_cache").select("response_json").eq("hash", hash).maybeSingle();
+  if (hit) return ((hit as { response_json: { hours: string[] | null } }).response_json?.hours ?? null);
+  const url = `https://places.geo.${LOCATION_REGION}.amazonaws.com/v2/place/${encodeURIComponent(placeId)}?key=${encodeURIComponent(key())}&additional-features=Contact&language=en`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(LOCATION_TIMEOUT_MS), cache: "no-store" });
+  if (!res.ok) throw new LocationError(`places/place answered ${res.status}`);
+  const parsed = hoursSchema.safeParse(await res.json());
+  const lines = parsed.success ? (parsed.data.OpeningHours ?? []).flatMap((h) => h.Display ?? []).slice(0, 6) : [];
+  const hours = lines.length ? lines : null;
+  await db.from("ai_cache").upsert({ hash, kind: "hours", model_id: "amazon-location", response_json: { hours } }, { onConflict: "hash" });
+  return hours;
 }
