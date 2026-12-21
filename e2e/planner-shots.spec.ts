@@ -43,5 +43,28 @@ test("planner screenshots", async ({ page }, info) => {
   await page.screenshot({ path: out + tag + "-3-add-landmark.png", fullPage: true });
   await page.getByRole("button", { name: /^Replace stop 2,/ }).click();
   await page.getByRole("button", { name: "Suggest a shorter walk" }).click();
+  // Real walking times on streets (Amazon Location), or our estimate if that service is unavailable.
+  await expect(page.getByText(/shortest walk on real streets|already the shortest walk|\(estimated\)|shortest estimated order/)).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: out + tag + "-4-after.png", fullPage: true });
+
+  // Weather advice for the walk (hidden only if the weather service is down).
+  await expect(page.getByText(/Rain likely|Showers possible|Cloudy, soft light|Clear skies/)).toBeVisible({ timeout: 15_000 });
+
+  // Tapping a map number opens that stop.
+  await page.getByRole("button", { name: /^Stop 3: / }).click();
+  await expect(page.getByRole("button", { name: /^Done editing / })).toBeVisible();
+  await page.getByRole("button", { name: /^Done editing / }).click();
+
+  // Drag the first stop down to third place.
+  const rows = page.locator("li[data-stop]");
+  const firstName = (await rows.nth(0).locator("span.title.block").innerText()).trim();
+  const handle = rows.nth(0).getByTitle("Drag to reorder");
+  const from = (await handle.boundingBox())!;
+  const to = (await rows.nth(2).boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(rows.nth(2).locator("span.title.block")).toHaveText(firstName);
+  await expect(page.getByText(`${firstName} moved to stop 3.`)).toBeVisible();
 });

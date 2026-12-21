@@ -8,16 +8,18 @@ import {
   scoutSchema,
   selectedStops,
   shorterWalk,
+  breakAfter,
   withoutStop,
   type Ends,
   type Stop,
   type Preferences,
 } from "@/lib/planner";
-import { fitMap } from "@/lib/map-fit";
+import { fitMap, spreadPins } from "@/lib/map-fit";
 import { directionsUrl, routeUrl } from "@/lib/maps";
 import { TripOptions } from "./trip-options";
 import { AddLandmark } from "./add-landmark";
 import { SunHint } from "./sun-hint";
+import { WeatherHint } from "./weather-hint";
 import type { DiaryRow } from "@/lib/types";
 
 type Props = {
@@ -42,6 +44,9 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
   const [ends, setEnds] = useState<Ends>({});
   const [skip, setSkip] = useState<Set<string>>(new Set());
   const [added, setAdded] = useState<Stop | null>(null);
+  const [optimizing, setOptimizing] = useState(false);
+  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+  const list = useRef<HTMLOListElement>(null);
   const request = useRef<Promise<{
     ok: boolean;
     message?: string;
@@ -141,6 +146,15 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
     apply(next, "Moved to stop " + (j + 1) + ".", unpinned(i, j));
     setEdit(j);
   }
+  /** Drag and drop: take stop i out and put it at position j (the move buttons swap neighbours instead). */
+  function relocate(i: number, j: number) {
+    if (i === j) return;
+    const next = [...route];
+    const [stop] = next.splice(i, 1);
+    next.splice(j, 0, stop!);
+    apply(next, stop!.name + " moved to stop " + (j + 1) + ".", unpinned(i, j));
+    setEdit(null);
+  }
   function pin(i: number, at: "start" | "end") {
     const next = route.filter((_, j) => j !== i);
     if (at === "start") next.unshift(route[i]!);
@@ -216,15 +230,13 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
     );
   if (!route.length) return <p role="status">Scouting nearby landmarks…</p>;
   const e = estimate(route);
-  const { pins } = fitMap(
-    route.map((p) => p.position),
-    400,
-    150,
-  );
+  // Close stops would hide each other's numbers on a phone: spread them so each can be read and tapped.
+  const pins = spreadPins(fitMap(route.map((p) => p.position), 400, 150).pins, 400, 150, 36);
   const over = e.metres > plan.km * 1000 || e.minutes > plan.minutes;
   const others = pool.filter((p) => !route.includes(p) && !skip.has(p.id));
   const ids = route.map((p) => p.id);
   const parts = legs(route);
+  const breaks = breakAfter(parts.map((l) => l.minutes));
   const whole = routeUrl(route);
   const last = route.length - 1;
   return (
@@ -275,21 +287,24 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
             />
           </svg>
           {pins.map((pin, i) => (
-            <span
+            <button
+              type="button"
               key={i}
-              aria-hidden="true"
+              aria-label={"Stop " + (i + 1) + ": " + route[i]!.name}
+              title={route[i]!.name}
+              onClick={() => setEdit(edit === i ? null : i)}
               style={{ left: pin.left + "%", top: pin.top + "%" }}
               className={
-                "title absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-content-center rounded-full border-2 border-ink " +
+                "title absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-content-center rounded-full border-2 border-ink hover:scale-110 " +
                 (edit === i ? "z-10 bg-ink text-paper" : "bg-tape text-ink")
               }
             >
               {i + 1}
-            </span>
+            </button>
           ))}
         </div>
         <p className="mt-2 text-xs text-slate">
-          Stop order · straight lines between landmarks
+          Stop order · tap a number to edit that stop · straight lines between landmarks
         </p>
         {whole && (
           <a
@@ -302,6 +317,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
           </a>
         )}
         <SunHint position={route[0]!.position} minutes={e.minutes} />
+        <WeatherHint position={route[0]!.position} minutes={e.minutes} />
         <details>
           <summary className="cursor-pointer py-3 text-sm underline underline-offset-4">
             {plan.mode} · {plan.minutes} min · {plan.km} km · Edit plan
@@ -323,10 +339,45 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
           </button>
         </details>
       </div>
-      <ol className="divide-y divide-board border-y border-board">
+      <p className="text-xs text-slate">Drag ⠿ to reorder, or use the arrows under Edit.</p>
+      <ol ref={list} className="divide-y divide-board border-y border-board">
         {route.map((p, i) => (
-          <li key={p.id} className="py-2">
+          <li
+            key={p.id}
+            data-stop={i}
+            className={
+              "py-2 transition-opacity " +
+              (drag?.from === i ? "opacity-40 " : "") +
+              (drag && drag.to === i && drag.from !== i ? (drag.to < drag.from ? "shadow-[inset_0_4px_var(--color-tape)]" : "shadow-[inset_0_-4px_var(--color-tape)]") : "")
+            }
+          >
             <div className="flex items-center gap-3">
+              {/* Pointer drag (mouse and touch). Keyboard and screen-reader users have the move buttons under Edit. */}
+              <span
+                aria-hidden
+                className="-mr-1 flex h-11 w-7 shrink-0 cursor-grab touch-none select-none items-center justify-center text-lg text-slate active:cursor-grabbing"
+                title="Drag to reorder"
+                onPointerDown={(ev) => {
+                  ev.currentTarget.setPointerCapture(ev.pointerId);
+                  setDrag({ from: i, to: i });
+                }}
+                onPointerMove={(ev) => {
+                  if (!drag) return;
+                  const rows = [...(list.current?.querySelectorAll<HTMLLIElement>("li[data-stop]") ?? [])];
+                  const hit = rows.findIndex((r) => {
+                    const b = r.getBoundingClientRect();
+                    return ev.clientY >= b.top && ev.clientY < b.bottom;
+                  });
+                  if (hit >= 0 && hit !== drag.to) setDrag({ ...drag, to: hit });
+                }}
+                onPointerUp={() => {
+                  if (drag) relocate(drag.from, drag.to);
+                  setDrag(null);
+                }}
+                onPointerCancel={() => setDrag(null)}
+              >
+                ⠿
+              </span>
               <span className="title flex size-8 shrink-0 items-center justify-center rounded bg-ink text-md text-paper">
                 {i + 1}
               </span>
@@ -464,6 +515,14 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
                 · {parts[i]!.minutes} min walk
               </p>
             )}
+            {breaks.includes(i) && (
+              <p className="notice mt-2 ml-11 text-xs">
+                <span className="font-bold">☕ Break here</span> · rest, water, a snack.{" "}
+                <a href={`https://www.google.com/maps/search/cafe/@${p.position[1]},${p.position[0]},17z`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                  Cafés near {p.name} ↗
+                </a>
+              </p>
+            )}
           </li>
         ))}
       </ol>
@@ -515,21 +574,39 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
       <button
         type="button"
         className="btn-secondary w-full"
-        onClick={() => {
-          const next = shorterWalk(route, ends);
-          apply(
-            next,
-            next === route
-              ? "This is already the shortest estimated order."
-              : "Reordered the same stops for a shorter walk." +
-                  (ends.start || ends.end
-                    ? " Your pinned stops stayed put."
-                    : ""),
-          );
+        disabled={optimizing}
+        onClick={async () => {
+          // Our own estimate first (it picks the best start when none is pinned), then real walking times on streets.
+          const guess = shorterWalk(route, ends);
+          const pinned = ends.start || ends.end ? " Your pinned stops stayed put." : "";
           setEdit(null);
+          setOptimizing(true);
+          setNotice("Checking walking times on real streets…");
+          const res = await fetch(`/api/diaries/${trip.id}/scout/optimize`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ ids: guess.map((p) => p.id), end: !!ends.end }),
+          })
+            .then((r) => r.json())
+            .catch(() => null);
+          setOptimizing(false);
+          const byId = new Map(route.map((p) => [p.id, p]));
+          const real: Stop[] | null = res?.ok ? (res.ids as string[]).map((i) => byId.get(i)!).filter(Boolean) : null;
+          if (real && real.length === route.length) {
+            const same = real.every((p, i) => p.id === route[i]!.id);
+            const time = res.seconds ? ` About ${Math.max(1, Math.round(res.seconds / 60))} min of walking` : "";
+            const km = res.metres ? `${time ? "," : " About"} ${(res.metres / 1000).toFixed(1)} km on real streets.` : time ? "." : "";
+            return apply(real, (same ? "This is already the shortest walk." : "Reordered for the shortest walk on real streets.") + time + km + pinned);
+          }
+          apply(
+            guess,
+            guess === route
+              ? "This is already the shortest estimated order."
+              : "Reordered the same stops for a shorter walk (estimated)." + pinned,
+          );
         }}
       >
-        Suggest a shorter walk
+        {optimizing ? "Checking walking times…" : "Suggest a shorter walk"}
       </button>
       <p className="text-sm text-slate" role="status">
         {notice}

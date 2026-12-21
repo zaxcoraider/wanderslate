@@ -91,6 +91,23 @@ export function legs(stops: Stop[]) {
   });
 }
 
+/**
+ * Where to take a break: after the stop at which roughly every `every` minutes of walking + shooting have passed
+ * (never after the last stop). `legMinutes[i]` is the walk from stop i to stop i+1.
+ */
+export function breakAfter(legMinutes: number[], shootMinutes = 10, every = 75): number[] {
+  const out: number[] = [];
+  let since = 0;
+  for (let i = 0; i < legMinutes.length; i++) {
+    since += shootMinutes + legMinutes[i]!;
+    if (since >= every) {
+      out.push(i);
+      since = 0;
+    }
+  }
+  return out;
+}
+
 /** Which ends of the walk the traveller pinned in place. */
 export type Ends = { start?: boolean; end?: boolean };
 

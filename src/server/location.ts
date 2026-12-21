@@ -299,6 +299,36 @@ export async function walkingOrder(places: Place[]): Promise<{ places: Place[]; 
 }
 
 /**
+ * Shortest walk on real streets (pedestrian travel times) through the given stops, in their order's spirit:
+ * the first stop is the start (pinned or the best guess), and a pinned last stop stays the finish.
+ * Returns null when the service can't help, so the caller keeps its own estimate.
+ */
+export async function pinnedWalkingOrder<P extends { position: LngLat }>(
+  stops: P[],
+  endPinned: boolean,
+): Promise<{ stops: P[]; distanceM?: number; durationS?: number } | null> {
+  if (stops.length < 3) return null;
+  const first = stops[0]!;
+  const last = stops[stops.length - 1]!;
+  const middle = endPinned ? stops.slice(1, -1) : stops.slice(1);
+  const data = await call(
+    "routes",
+    "optimize-waypoints",
+    {
+      Origin: first.position,
+      ...(endPinned ? { Destination: last.position } : {}),
+      Waypoints: middle.map((p, i) => ({ Id: `w${i}`, Position: p.position })),
+      TravelMode: "Pedestrian",
+    },
+    optimizeSchema,
+  );
+  const byId = new Map(middle.map((p, i) => [`w${i}`, p]));
+  const ordered = data.OptimizedWaypoints.map((w) => (w.Id ? byId.get(w.Id) : undefined)).filter((p): p is P => Boolean(p));
+  if (ordered.length !== middle.length) return null;
+  return { stops: [first, ...ordered, ...(endPinned ? [last] : [])], distanceM: data.Distance, durationS: data.Duration };
+}
+
+/**
  * A static map image (PNG, 2x) centred and zoomed by fitMap, with the walking line drawn on it.
  * The numbered pins are drawn by the browser on top (same fitMap maths), so they stay large and readable.
  */

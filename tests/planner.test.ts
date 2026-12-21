@@ -145,3 +145,21 @@ test("sunrise and sunset match known times", () => {
   assert.equal(sunTimes(new Date(Date.UTC(2026, 11, 20)), 78, 15), null); // polar night
   assert.equal(otherTimeZone(new Date(), 0) === otherTimeZone(new Date(), 0), true);
 });
+
+test("breaks land about every 75 minutes of walking and shooting, never after the last stop", async () => {
+  const { breakAfter } = await import("../src/lib/planner");
+  assert.deepEqual(breakAfter([5, 5, 5]), []); // 45 min in total: no break
+  assert.deepEqual(breakAfter([20, 20, 20, 20, 20, 20]), [2, 5].filter((i) => i < 6));
+  assert.deepEqual(breakAfter([70]), [0]); // 10 min shooting + 70 min walk
+});
+
+test("map pins on top of each other are spread apart and stay inside the map", async () => {
+  const { spreadPins } = await import("../src/lib/map-fit");
+  const out = spreadPins([{ left: 50, top: 50 }, { left: 50.5, top: 50 }, { left: 50, top: 50.4 }, { left: 99, top: 99 }], 400, 150, 36);
+  for (let i = 0; i < out.length; i++)
+    for (let j = i + 1; j < out.length; j++) {
+      const d = Math.hypot(((out[i]!.left - out[j]!.left) / 100) * 400, ((out[i]!.top - out[j]!.top) / 100) * 150);
+      assert.ok(d >= 35.9, `pins ${i} and ${j} are ${d.toFixed(1)} apart`);
+    }
+  for (const p of out) assert.ok(p.left >= 0 && p.left <= 100 && p.top >= 0 && p.top <= 100);
+});

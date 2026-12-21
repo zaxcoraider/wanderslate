@@ -48,3 +48,37 @@ export function fitMap(points: LngLat[], w = MAP_W, h = MAP_H): MapFit {
     pins: xy.map(([x, y]) => ({ left: ((w / 2 + (x - cx) * scale) / w) * 100, top: ((h / 2 + (y - cy) * scale) / h) * 100 })),
   };
 }
+
+/**
+ * Pushes pins that sit on top of each other apart (positions in % of a w×h box), so every number can be
+ * read and tapped. `gap` is the smallest distance between pin centres, in the box's own units.
+ */
+export function spreadPins(pins: { left: number; top: number }[], w: number, h: number, gap: number) {
+  const p = pins.map((q) => ({ x: (q.left / 100) * w, y: (q.top / 100) * h }));
+  const pad = gap / 2;
+  for (let round = 0; round < 60; round++) {
+    let moved = false;
+    for (let i = 0; i < p.length; i++)
+      for (let j = i + 1; j < p.length; j++) {
+        const a = p[i]!;
+        const b = p[j]!;
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let d = Math.hypot(dx, dy);
+        if (d >= gap) continue;
+        if (d < 0.01) [dx, dy, d] = [Math.cos(j), Math.sin(j), 1]; // same spot: pick a direction
+        const push = (gap - d) / 2 + 0.01;
+        a.x -= (dx / d) * push;
+        a.y -= (dy / d) * push;
+        b.x += (dx / d) * push;
+        b.y += (dy / d) * push;
+        moved = true;
+      }
+    for (const q of p) {
+      q.x = Math.min(w - pad, Math.max(pad, q.x));
+      q.y = Math.min(h - pad, Math.max(pad, q.y));
+    }
+    if (!moved) break;
+  }
+  return p.map((q) => ({ left: (q.x / w) * 100, top: (q.y / h) * 100 }));
+}
