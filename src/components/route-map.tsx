@@ -17,7 +17,7 @@ export function RouteMap({
   // The URL changes with the drawing, so a browser never pairs these pins with an older cached image.
   const v = `3-${zoom}-${center[0].toFixed(5)}-${center[1].toFixed(5)}`;
   return (
-    <figure className="overflow-hidden rounded border border-board bg-white">
+    <figure className="card overflow-hidden">
       <div className="relative" style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- server-drawn map PNG from our own API */}
         <img

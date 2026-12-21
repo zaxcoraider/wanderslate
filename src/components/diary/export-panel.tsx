@@ -172,7 +172,7 @@ export function ExportPanel({ book, current }: { book: Book; current: number }) 
               </button>
             </p>
           )}
-          {!busy && error && <p className="border-l-4 border-tape pl-3">{error}</p>}
+          {!busy && error && <p className="notice">{error}</p>}
           {!busy && result && (
             <div className="flex flex-col gap-2 rounded bg-paper p-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="break-all text-sm">{result.label}</p>

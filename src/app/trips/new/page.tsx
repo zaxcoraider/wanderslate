@@ -142,7 +142,7 @@ function NewDiaryForm() {
             }}
           />
           {placeError && (
-            <p role="alert" className="border-l-4 border-take pl-3 text-sm text-take">
+            <p role="alert" className="alert">
               {placeError}
             </p>
           )}
@@ -260,7 +260,7 @@ function NewDiaryForm() {
             <div className="mx-auto w-40 -rotate-2 shadow-[0_18px_30px_-18px_rgba(29,43,58,0.55)] sm:mx-0">
               <StylePoster style={style} place={placeName} />
             </div>
-            <article className="overflow-hidden rounded border border-board bg-white">
+            <article className="card overflow-hidden">
               <header className="flex items-stretch bg-ink text-paper">
                 <div className="slate-stripes w-6 shrink-0" aria-hidden />
                 <p className="title px-3 py-2 text-lg">{STYLE_INFO[style].name} in {placeName}</p>
@@ -288,7 +288,7 @@ function NewDiaryForm() {
       )}
 
       {error && (
-        <p role="alert" className="border-l-4 border-take pl-3 text-take">
+        <p role="alert" className="alert">
           {error}
         </p>
       )}
@@ -341,7 +341,7 @@ function StoryChoices({ style, story, onChange }: { style: StoryStyle; story: St
           ))}
         </div>
       </fieldset>
-      <details className="rounded-md border border-board bg-white p-3">
+      <details className="card p-3">
         <summary className="cursor-pointer text-sm font-bold">
           Tone, intensity and occasion <span className="font-normal text-slate">(optional)</span>
         </summary>

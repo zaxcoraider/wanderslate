@@ -54,6 +54,16 @@ body {
 @utility field {
   @apply min-h-11 w-full rounded-md border-2 border-ink/80 bg-white px-3 py-2 text-ink placeholder:text-slate;
 }
+/* Shared surfaces and messages (design-system pass, Dec 21): one look for cards, tips and errors everywhere. */
+@utility card {
+  @apply rounded-md border border-board/70 bg-white;
+}
+@utility notice {
+  @apply border-l-4 border-tape pl-3 text-sm;
+}
+@utility alert {
+  @apply border-l-4 border-take pl-3 text-sm text-take;
+}
 @utility title {
   font-family: var(--font-marquee);
   font-weight: 700;

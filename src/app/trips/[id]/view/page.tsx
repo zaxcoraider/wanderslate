@@ -92,7 +92,7 @@ function Viewer() {
   const status = (
     <div aria-live="polite" className="min-h-6 text-sm print:hidden">
       {busy && <p className="text-slate">{busy}</p>}
-      {!busy && notice && <p className="border-l-4 border-tape pl-3">{notice}</p>}
+      {!busy && notice && <p className="notice">{notice}</p>}
     </div>
   );
 

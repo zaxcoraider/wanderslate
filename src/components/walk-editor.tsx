@@ -229,7 +229,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
   const last = route.length - 1;
   return (
     <section className="space-y-4">
-      <div className="rounded-md border border-board bg-white p-4">
+      <div className="card p-4">
         <h2 className="title text-xl">Review your walk</h2>
         <div className="my-3" aria-live="polite">
           <p className="title text-lg">
@@ -539,7 +539,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
         rewrite individual unshot scenes.
       </p>
       {problem && (
-        <p role="alert" className="text-take">
+        <p role="alert" className="alert">
           {problem}
         </p>
       )}

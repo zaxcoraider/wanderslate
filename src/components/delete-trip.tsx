@@ -62,7 +62,7 @@ export function DeleteTrip({ id, title }: { id: string; title: string }) {
             can&apos;t be undone.
           </p>
           {error && (
-            <p role="alert" className="text-sm text-take">
+            <p role="alert" className="alert">
               {error}
             </p>
           )}

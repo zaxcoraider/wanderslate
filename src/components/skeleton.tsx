@@ -39,7 +39,7 @@ export function TripListSkeleton() {
       {[0, 1, 2, 3].map((i) => (
         <li
           key={i}
-          className="space-y-2 rounded border border-board/60 bg-white p-4"
+          className="card space-y-2 p-4"
           aria-hidden
         >
           <div className="skeleton h-3 w-2/5" />

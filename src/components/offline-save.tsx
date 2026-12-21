@@ -35,7 +35,7 @@ export function OfflineSave({ diary, scenes, offline }: { diary: DiaryRow; scene
   }
 
   return (
-    <section aria-label="Offline" className="space-y-2 rounded border border-board/60 bg-white p-4 text-sm">
+    <section aria-label="Offline" className="card space-y-2 p-4 text-sm">
       {saved ? (
         <>
           <p>
@@ -52,7 +52,7 @@ export function OfflineSave({ diary, scenes, offline }: { diary: DiaryRow; scene
         </p>
       )}
       {problem && (
-        <p role="alert" className="text-take">
+        <p role="alert" className="alert">
           {problem}
         </p>
       )}

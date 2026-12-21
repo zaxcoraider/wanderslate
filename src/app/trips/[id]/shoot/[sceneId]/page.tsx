@@ -561,7 +561,7 @@ function Shoot() {
       {!take && frame}
       {take && (
         <section aria-label="Choose your take" className="space-y-3">
-          <p className="border-l-4 border-tape pl-3 text-sm">
+          <p className="notice">
             {confirmed
               ? "This take is selected."
               : scene.kept_photo_id === take.photoId
@@ -651,7 +651,7 @@ function Shoot() {
           </div>
         ) : null}
         {phase.kind === "error" && (
-          <div role="alert" className="space-y-2 border-l-4 border-take pl-3 text-take">
+          <div role="alert" className="alert space-y-2">
             <p>{phase.message}</p>
             {retry && (
               <button type="button" className="btn-secondary w-full" onClick={() => sendTake(retry)}>
@@ -670,7 +670,7 @@ function Shoot() {
 
       {/* Opens once the main take is kept; stays open after a retake so existing extras can still be managed. */}
       {(scene.status === "approved" || extras.length > 0) && (
-        <section aria-labelledby="extras-heading" className="space-y-3 rounded border border-board/60 bg-white p-4">
+        <section aria-labelledby="extras-heading" className="card space-y-3 p-4">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="extras-heading" className="title text-lg">
               Extra shots
@@ -766,13 +766,13 @@ function Shoot() {
       )}
 
       {offlineCopy && (
-        <p role="status" className="border-l-4 border-tape pl-3 text-sm">
+        <p role="status" className="notice">
           <span className="font-bold">No signal: this is the copy saved on your phone.</span> Shoot as normal. Photos wait here and upload
           when signal returns; the director&apos;s note comes after that.
         </p>
       )}
       {queued && (
-        <p role="status" className="border-l-4 border-tape pl-3 text-sm">
+        <p role="status" className="notice">
           {queued}
         </p>
       )}

@@ -31,7 +31,7 @@ export function RequireAuth({
   if (message) {
     return (
       <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
-        <p role="alert" className="text-take">
+        <p role="alert" className="alert">
           {message}
         </p>
         <button

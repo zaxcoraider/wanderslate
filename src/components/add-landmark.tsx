@@ -45,7 +45,7 @@ export function AddLandmark({
   }
 
   return (
-    <details className="rounded-md border border-board bg-white p-4">
+    <details className="card p-4">
       <summary className="title cursor-pointer text-md">
         Add a landmark you want to visit
       </summary>

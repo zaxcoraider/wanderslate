@@ -45,13 +45,13 @@ function DiaryList() {
       </div>
 
       {error && (
-        <p role="alert" className="text-take">
+        <p role="alert" className="alert">
           {error}
         </p>
       )}
       {saved && (
         <section aria-label="Saved on this phone" className="space-y-3">
-          <p role="status" className="border-l-4 border-tape pl-3 text-sm">
+          <p role="status" className="notice">
             <span className="font-bold">No signal.</span> These trips are saved on this phone and open without signal.
           </p>
           <ul className="grid gap-3 sm:grid-cols-2">

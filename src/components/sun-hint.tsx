@@ -33,7 +33,7 @@ export function SunHint({
       : "Too late for a sunset finish today.";
   }
   return (
-    <p className="mt-3 border-l-4 border-tape pl-3 text-sm">
+    <p className="notice mt-3">
       <span className="title">☀ Sunset today {clock(plan.sunset)}</span>
       {away}. {tip}
     </p>

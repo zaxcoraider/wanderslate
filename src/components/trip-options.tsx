@@ -71,7 +71,7 @@ export function TripOptions({
           ))}
         </div>
         <p
-          className="mt-3 border-l-4 border-tape pl-3 text-sm"
+          className="notice mt-3"
           aria-live="polite"
         >
           {direction[plan.mode]}

@@ -31,12 +31,16 @@ export default function Home() {
           <GlobeLogo />
         </div>
         <div className="space-y-5">
-          <h1 className="title text-3xl sm:text-[3.8rem]">
+          <p className="text-[0.7rem] font-bold tracking-[0.18em] text-slate">AN AI FILM DIRECTOR FOR REAL TRIPS</p>
+          <h1 className="title text-balance text-[2.6rem] leading-[0.95] sm:text-[3.6rem]">
             Your trip is a movie.
             <br />
-            We write the script.
+            {/* A gaffer-tape highlighter under the second line; it follows the words if they wrap. */}
+            <span className="box-decoration-clone bg-[linear-gradient(transparent_64%,rgb(245_183_0/0.85)_64%,rgb(245_183_0/0.85)_90%,transparent_90%)] px-[0.06em]">
+              We write the script.
+            </span>
           </h1>
-          <p className="max-w-prose">
+          <p className="max-w-prose text-pretty text-base leading-relaxed sm:text-lg">
             Pick a place and a story style. Wanderslate writes a story across real landmarks, gives you a shot card for every
             spot, and turns your real photos into a storybook.
           </p>
@@ -70,7 +74,7 @@ export default function Home() {
                 order, with a part for everyone in your group.
               </p>
             </div>
-            <div className="overflow-hidden rounded border border-board bg-white" aria-label="A sample script">
+            <div className="card overflow-hidden" aria-label="A sample script">
               <div className="flex items-stretch bg-ink text-paper">
                 <div className="slate-stripes w-6 shrink-0" aria-hidden />
                 <p className="title px-3 py-2 text-lg">{book.title}</p>

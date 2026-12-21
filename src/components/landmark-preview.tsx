@@ -38,7 +38,7 @@ export function LandmarkPreview({ preview, sceneId, name, label }: { preview: Pr
   if (!preview || broken) return null;
   const photo = "photo" in preview ? preview.photo : null;
   return (
-    <figure className="overflow-hidden rounded border border-board bg-white">
+    <figure className="card overflow-hidden">
       <div className="relative">
         {/* eslint-disable-next-line @next/next/no-img-element -- signed S3 link or owner-only map, not a static asset */}
         <img

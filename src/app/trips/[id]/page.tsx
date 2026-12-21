@@ -249,7 +249,7 @@ function Storyboard() {
               : `This trip has no map location, so the AI can't scout landmarks. You'll get a ready-made ${STYLE_INFO[diary.style].name.toLowerCase()} script that works anywhere.`}
           </p>
           {error && (
-            <p role="alert" className="text-sm text-take">
+            <p role="alert" className="alert">
               {error}
             </p>
           )}
@@ -269,7 +269,7 @@ function Storyboard() {
             points={scenes.filter((s) => s.landmark_lat != null && s.landmark_lng != null).map((s) => [s.landmark_lng!, s.landmark_lat!])}
           />
           {offlineSince && (
-            <p role="status" className="border-l-4 border-tape pl-3 text-sm">
+            <p role="status" className="notice">
               <span className="font-bold">No signal: showing the copy saved on this phone</span> (
               {new Date(offlineSince).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" })}). Shot cards and
               pictures work. Photos you take wait here and upload when signal returns.
@@ -502,7 +502,7 @@ function ArtProgress({ art }: { art: ReturnType<typeof useTripArt> }) {
         ? `${art.ready} of ${art.total} art pieces are ready. The rest of the storybook uses a drawn border.`
         : `Painting your storybook art… ${art.ready} of ${art.total} ready. Keep shooting, it carries on in the background.`;
   return (
-    <p aria-live="polite" className="border-l-4 border-tape pl-3 text-sm">
+    <p aria-live="polite" className="notice">
       {text}
     </p>
   );

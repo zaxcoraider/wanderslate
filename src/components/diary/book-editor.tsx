@@ -226,7 +226,7 @@ export function BookEditor({
 
       <div aria-live="polite" className="min-h-5 text-sm">
         {state.error && (
-          <p role="alert" className="text-take">
+          <p role="alert" className="alert">
             {state.error}
           </p>
         )}

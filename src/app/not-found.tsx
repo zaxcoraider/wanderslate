@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Scene not found" };
 export default function NotFound() {
   return (
     <div className="mx-auto max-w-md space-y-6 pt-6 text-center">
-      <div className="overflow-hidden rounded border border-board bg-white text-left shadow-[0_18px_30px_-18px_rgba(29,43,58,0.45)]">
+      <div className="card overflow-hidden text-left shadow-[0_18px_30px_-18px_rgba(29,43,58,0.45)]">
         <div className="flex items-stretch bg-ink text-paper">
           <div className="slate-stripes w-6 shrink-0" aria-hidden />
           <dl className="grid flex-1 grid-cols-[auto_auto_1fr] gap-x-4 px-3 py-2 text-xs">
