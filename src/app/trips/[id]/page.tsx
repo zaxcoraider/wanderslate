@@ -21,7 +21,7 @@ import { LandmarkPreview, useLandmarkPreviews } from "@/components/landmark-prev
 import { OfflineSave } from "@/components/offline-save";
 import { PendingUploads } from "@/components/pending-uploads";
 import { isOffline, reachable, readOfflineTrip, refreshOfflineTrip } from "@/lib/offline-trip";
-import { distanceLabel, nextScene, readSkipped, walkBetween, writeSkipped } from "@/lib/trip-progress";
+import { aboutDistance, nextScene, readSkipped, walkBetween, writeSkipped } from "@/lib/trip-progress";
 import type { DiaryRow, SceneRow } from "@/lib/types";
 
 export default function StoryboardPage() {
@@ -303,7 +303,7 @@ function Storyboard() {
                   )}
                   {walk && (
                     <p className="-mt-2 mb-3 ml-4 border-l-2 border-dashed border-board py-1 pl-4 text-xs text-slate">
-                      ↓ ~{distanceLabel(walk.metres)} · {walk.minutes} min walk
+                      ↓ {aboutDistance(walk.metres)} · {walk.minutes} min walk
                     </p>
                   )}
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

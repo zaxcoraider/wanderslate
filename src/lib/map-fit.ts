@@ -126,3 +126,17 @@ export function placeOnMap(fit: MapFit, point: LngLat, w: number, h: number): { 
   const scale = TILE * 2 ** fit.zoom;
   return { left: ((w / 2 + (x - cx) * scale) / w) * 100, top: ((h / 2 + (y - cy) * scale) / h) * 100 };
 }
+
+/**
+ * Drops places whose map point is a stand-in: when 3 or more differently named places sit within `metres` of one
+ * spot (Manali's Hidimba Temple, Naggar Castle and Beas River all at the town centre), the map data doesn't know
+ * where they are. Real landmarks don't stack like that. Pairs are kept (a temple and its gate can be that close).
+ */
+export function dropStacked<P extends { name: string; position: [number, number] }>(places: P[], metres = 25): P[] {
+  const near = (a: P, b: P) => {
+    const dy = (a.position[1] - b.position[1]) * 111_320;
+    const dx = (a.position[0] - b.position[0]) * 111_320 * Math.cos((a.position[1] * Math.PI) / 180);
+    return Math.hypot(dx, dy) <= metres;
+  };
+  return places.filter((p) => places.filter((q) => q.name !== p.name && near(p, q)).length < 2);
+}

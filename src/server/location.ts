@@ -3,7 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { adminDb } from "./db";
-import { fitMap, simplifyLine, MAP_SIZES, zoomFor2x, type MapShape } from "@/lib/map-fit";
+import { dropStacked, fitMap, simplifyLine, MAP_SIZES, zoomFor2x, type MapShape } from "@/lib/map-fit";
 import { looksTransliterated, ORGANISATION_NAME, STREET_NAME } from "@/lib/landmark-names";
 import { CANDIDATE_LIMIT, CANDIDATE_RADIUS_M, LOCATION_REGION, LOCATION_TIMEOUT_MS } from "./config";
 
@@ -181,7 +181,8 @@ export async function nearbyLandmarks(center: LngLat, interest?:string): Promise
       });
     }
   }
-  return withVariety([...byName.values()]).slice(0, CANDIDATE_LIMIT);
+  // Places stacked on one stand-in point would make walks of "0 m" between far-apart landmarks.
+  return withVariety(dropStacked([...byName.values()])).slice(0, CANDIDATE_LIMIT);
 }
 
 /** Best first, but each further place of the same kind (the third temple, the fourth mandir) ranks lower. */

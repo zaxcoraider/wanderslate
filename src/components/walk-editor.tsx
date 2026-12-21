@@ -27,6 +27,7 @@ import { SunHint } from "./sun-hint";
 import { WeatherHint } from "./weather-hint";
 import { StreetLine } from "./street-line";
 import { useStopHours } from "@/lib/use-stop-hours";
+import { aboutDistance } from "@/lib/trip-progress";
 import type { DiaryRow } from "@/lib/types";
 import Link from "next/link";
 
@@ -439,7 +440,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
               <p className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 rounded bg-ink px-3 py-1.5 text-paper">
                 <span className="title text-md">Day {dayIndex(starts, i) + 1}</span>
                 <span className="text-xs text-paper/80">
-                  {dayStops[dayIndex(starts, i)]!.length} stops · ~{(dayEst[dayIndex(starts, i)]!.metres / 1000).toFixed(1)} km · {dayEst[dayIndex(starts, i)]!.minutes} min
+                  {dayStops[dayIndex(starts, i)]!.length} stops · {aboutDistance(dayEst[dayIndex(starts, i)]!.metres)} · {dayEst[dayIndex(starts, i)]!.minutes} min
                 </span>
               </p>
             )}
@@ -606,10 +607,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
             {dayEnd(i) && <p className="mt-2 pl-11 text-xs text-slate">🌙 End of day {dayIndex(starts, i) + 1}.</p>}
             {parts[i] && !dayEnd(i) && (
               <p className="mt-2 pl-11 text-xs text-slate">
-                ↓ ~
-                {parts[i]!.metres < 1000
-                  ? Math.round(parts[i]!.metres / 10) * 10 + " m"
-                  : (parts[i]!.metres / 1000).toFixed(1) + " km"}{" "}
+                ↓ {aboutDistance(parts[i]!.metres)}{" "}
                 · {parts[i]!.minutes} min walk
               </p>
             )}

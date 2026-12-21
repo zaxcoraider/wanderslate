@@ -31,6 +31,7 @@ export function walkBetween(a: ProgressScene | undefined, b: ProgressScene | und
 }
 
 export function distanceLabel(m: number) {
+  if (m < 40) return "a few steps";
   return m < 1000 ? Math.round(m / 10) * 10 + " m" : (m / 1000).toFixed(1) + " km";
 }
 
@@ -70,4 +71,9 @@ export function writeSkipped(tripId: string, ids: ReadonlySet<string>) {
     if (ids.size) localStorage.setItem(skipKey(tripId), JSON.stringify([...ids]));
     else localStorage.removeItem(skipKey(tripId));
   } catch {}
+}
+
+/** "~290 m", "~1.3 km", or "a few steps" for next-door stops. */
+export function aboutDistance(m: number) {
+  return m < 40 ? "a few steps" : "~" + distanceLabel(m);
 }

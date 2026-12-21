@@ -4,7 +4,7 @@ import Link from "next/link";
 import { directionsUrl } from "@/lib/maps";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type TouchEvent } from "react";
-import { distanceLabel, isDone, readSkipped, walkBetween } from "@/lib/trip-progress";
+import { aboutDistance, isDone, readSkipped, walkBetween } from "@/lib/trip-progress";
 import { RequireAuth } from "@/components/require-auth";
 import { CastLine } from "@/components/trip-options";
 import { readPlan, type Preferences } from "@/lib/planner";
@@ -777,7 +777,7 @@ function Shoot() {
               <p className="title text-lg wrap-anywhere">{upNext.landmark_name}</p>
               {walk && (
                 <p className="text-sm text-slate">
-                  ~{distanceLabel(walk.metres)} · about {walk.minutes} min on foot
+                  {aboutDistance(walk.metres)} · about {walk.minutes} min on foot
                 </p>
               )}
               <div className="flex flex-wrap gap-2 pt-1">

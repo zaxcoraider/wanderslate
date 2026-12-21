@@ -197,3 +197,23 @@ test("multi-day: walks split into balanced days in order; limits are per day", a
   assert.ok(preferenceSchema.safeParse(DEFAULT_PLAN).success, "old plans without days still read");
   assert.ok(!preferenceSchema.safeParse({ ...DEFAULT_PLAN, days: 5 }).success);
 });
+
+test("stand-in map points: 3+ places stacked on one spot are dropped, real neighbours kept", async () => {
+  const { dropStacked } = await import("../src/lib/map-fit");
+  const p = (name: string, lng: number, lat: number) => ({ name, position: [lng, lat] as [number, number] });
+  const manali = [
+    p("Naggar Castle", 77.18863, 32.23966),
+    p("Beas River", 77.18863, 32.23968),
+    p("Hidimba Temple", 77.18864, 32.23969),
+    p("Arsh Bharati Vidya Mandir", 77.18897, 32.24076),
+    p("Durga Temple", 77.18952, 32.24444),
+    p("Devadi Dev Syali Mahadev Mandir", 77.18871, 32.24426),
+    p("Devadi Dev Syali Mahadev Dharamshala", 77.18889, 32.24413),
+  ];
+  assert.deepEqual(dropStacked(manali).map((x) => x.name), [
+    "Arsh Bharati Vidya Mandir",
+    "Durga Temple",
+    "Devadi Dev Syali Mahadev Mandir",
+    "Devadi Dev Syali Mahadev Dharamshala",
+  ]);
+});
