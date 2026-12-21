@@ -62,7 +62,7 @@ async function makeTrip(shoot) {
   if (shoot) {
     for (const [i, s] of scenes.entries()) {
       const body = photos[i % photos.length]
-      const link = await post('/api/photos/upload-url', { scene_id: s.id, content_type: 'image/jpeg', size: body.length })
+      const link = await post('/api/photos/upload-url', { scene_id: s.id, content_type: 'image/jpeg', size: body.length, small_size: body.length })
       for (const u of [link.url, link.small_url]) await fetch(u, { method: 'PUT', body, headers: { 'content-type': 'image/jpeg' } })
       const saved = await post('/api/photos/confirm', { scene_id: s.id, key: link.key, width: 1024, height: 768 })
       await post(`/api/scenes/${s.id}/approve`, { photo_id: saved.photo_id })

@@ -6,7 +6,7 @@ import { photoKey, presignUpload, smallKey, storageConfigured } from "@/server/s
 
 export const dynamic = "force-dynamic";
 
-// Signed in → owns the scene → valid file → a 5-minute upload link to the user's own prefix.
+// Signed in → owns the scene → valid file → 5-minute upload links to the user's own prefix, locked to the exact sizes.
 export async function POST(request: Request) {
   const user = await getServerUser();
   if (!user) return fail(401, "signed_out", "Your session ended. Reload the page to carry on.");
@@ -26,6 +26,9 @@ export async function POST(request: Request) {
 
   // The browser re-encodes every photo as JPEG (which also drops EXIF) before upload.
   const key = photoKey(user.id, parsed.data.scene_id);
-  const [url, small_url] = await Promise.all([presignUpload(key, "image/jpeg"), presignUpload(smallKey(key), "image/jpeg")]);
+  const [url, small_url] = await Promise.all([
+    presignUpload(key, "image/jpeg", parsed.data.size),
+    presignUpload(smallKey(key), "image/jpeg", parsed.data.small_size),
+  ]);
   return ok({ key, url, small_url });
 }

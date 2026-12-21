@@ -39,8 +39,12 @@ export async function readObject(key: string): Promise<Uint8Array> {
   return res.Body!.transformToByteArray();
 }
 
-export async function presignUpload(key: string, contentType: string) {
-  return getSignedUrl(client(), new PutObjectCommand({ Bucket: bucket(), Key: key, ContentType: contentType }), { expiresIn: 300 });
+/** A 5-minute upload link for exactly this many bytes: storage refuses any other size, so a link can't store big files. */
+export async function presignUpload(key: string, contentType: string, bytes: number) {
+  return getSignedUrl(client(), new PutObjectCommand({ Bucket: bucket(), Key: key, ContentType: contentType, ContentLength: bytes }), {
+    expiresIn: 300,
+    signableHeaders: new Set(["content-length", "content-type"]),
+  });
 }
 
 export async function presignView(key: string) {

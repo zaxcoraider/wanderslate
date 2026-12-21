@@ -15,7 +15,7 @@ do {
     if (!o.Key?.endsWith(".png")) continue;
     const bytes = await (await s3.send(new GetObjectCommand({ Bucket, Key: o.Key }))).Body!.transformToByteArray();
     const png = PNG.sync.read(Buffer.from(bytes));
-    if (png.colorType === 3) continue; // already a palette PNG
+    if (bytes[25] === 3) continue; // already a palette PNG (colour type byte in the PNG header)
     const small = new Uint8Array(UPNG.encode([new Uint8Array(png.data).buffer], png.width, png.height, 256));
     before += bytes.length;
     if (small.length > bytes.length * 0.8) { after += bytes.length; continue; }

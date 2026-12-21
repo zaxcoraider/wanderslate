@@ -20,6 +20,7 @@ export async function sendPrepared(sceneId: string, prepared: Prepared, kind: "t
     scene_id: sceneId,
     content_type: "image/jpeg",
     size: prepared.blob.size,
+    small_size: prepared.small.size,
   });
   const total = prepared.blob.size + prepared.small.size;
   const sent = [0, 0];

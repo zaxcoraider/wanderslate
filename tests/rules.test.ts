@@ -22,9 +22,13 @@ describe("new trip form", () => {
 });
 
 describe("photo upload request", () => {
-  const ok = { scene_id: "6f1c1a52-6a43-4f0b-9a3e-1f6c2b1d9e10", content_type: "image/jpeg", size: 2_000_000 };
+  const ok = { scene_id: "6f1c1a52-6a43-4f0b-9a3e-1f6c2b1d9e10", content_type: "image/jpeg", size: 2_000_000, small_size: 300_000 };
   it("accepts a normal JPEG", () => assert.ok(uploadRequestSchema.safeParse(ok).success));
   it("refuses files over 10 MB", () => assert.equal(uploadRequestSchema.safeParse({ ...ok, size: PHOTO_MAX_BYTES + 1 }).success, false));
+  it("needs the small copy's size too, at most 2 MB (each upload link is locked to its size)", () => {
+    assert.equal(uploadRequestSchema.safeParse({ ...ok, small_size: undefined }).success, false);
+    assert.equal(uploadRequestSchema.safeParse({ ...ok, small_size: 2 * 1024 * 1024 + 1 }).success, false);
+  });
   it("refuses non-images", () => assert.equal(uploadRequestSchema.safeParse({ ...ok, content_type: "image/svg+xml" }).success, false));
   it("refuses a scene id that isn't a UUID", () => assert.equal(uploadRequestSchema.safeParse({ ...ok, scene_id: "../other-user" }).success, false));
 });

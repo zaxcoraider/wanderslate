@@ -27,7 +27,7 @@ const scene = (await db.from('scenes').insert({ diary_id: diary.id, order_index:
 
 async function upload(path) {
   const body = readFileSync(path)
-  const link = await post('/api/photos/upload-url', { scene_id: scene.id, content_type: 'image/jpeg', size: body.length })
+  const link = await post('/api/photos/upload-url', { scene_id: scene.id, content_type: 'image/jpeg', size: body.length, small_size: body.length })
   if (!link.ok) return link
   // The test photos are small, so the same bytes serve as the review copy.
   for (const u of [link.url, link.small_url]) {
