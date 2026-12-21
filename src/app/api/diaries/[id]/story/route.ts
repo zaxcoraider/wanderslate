@@ -6,7 +6,7 @@ import { getServerUser } from "@/server/auth";
 import { adminDb } from "@/server/db";
 import { LOCATION_COST_PER_STORY } from "@/server/config";
 import { fail } from "@/server/http";
-import { checkLimit, recordUsage } from "@/server/limits";
+import { checkLimit, recordUsage, claimDiary, releaseDiary } from "@/server/limits";
 import { writeStory, type StoryEvent } from "@/server/story";
 
 export const dynamic = "force-dynamic";
@@ -56,17 +56,24 @@ export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id
   const { count, error: sceneError } = await db.from("scenes").select("id", { count: "exact", head: true }).eq("diary_id", d.id).eq("user_id", user.id);
   if (sceneError) return fail(503, "db_error", "Could not check the script. Try again.");
   if ((count ?? 0) > 0) return fail(409, "already_written", "This trip already has a script.");
+  // One script at a time per trip: a second tab or a double tap waits instead of paying for the same script.
+  if (!(await claimDiary(d.id, user.id)))
+    return fail(409, "busy", "Your script is already being written, maybe in another tab. Reload in a moment to see it.");
 
   const plan = body.data.preferences ?? readPlan(d.preferences);
   const pool = scoutSchema.safeParse(d.scout).data ?? [];
   const chosen = order ? selectedStops(pool, order, d.scene_count) : null;
-  if (order && !chosen) return fail(409, "bad_route", "Those stops changed. Reload the walk and choose again.");
+  if (order && !chosen) {
+    await releaseDiary(d.id, user.id);
+    return fail(409, "bad_route", "Those stops changed. Reload the walk and choose again.");
+  }
   const limit = await checkLimit(user.id, "story");
   const mapsAllowed = !chosen && d.place_lat != null && d.place_lng != null && (await checkLimit(user.id, "scout")).ok;
   if (mapsAllowed) {
     try {
       await recordUsage(user.id, "scout", LOCATION_COST_PER_STORY);
     } catch {
+      await releaseDiary(d.id, user.id);
       return fail(503, "usage_error", "Could not start scouting. Try again.");
     }
   }
@@ -124,6 +131,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id
         console.error("story route failed", err);
         send({ type: "error", message: "The script didn't finish. Try again, or use a ready-made script." });
       } finally {
+        await releaseDiary(d.id, user.id).catch(() => undefined);
         controller.close();
       }
     },

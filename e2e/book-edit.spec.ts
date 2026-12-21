@@ -103,6 +103,13 @@ test("edit the storybook: title, cover, dedication, memory, hidden scene, ending
   await expect(page.locator('section[aria-label="Scene 3"]')).toHaveCount(0);
   await expect(page.locator('section[aria-label="Dedication"]')).toHaveCount(1);
 
+  // Two storybook builds at the same instant (two tabs, a double tap): one runs, the other is told to wait.
+  const statuses = await page.evaluate(async (url) => {
+    const go = () => fetch(url, { method: "POST" }).then((r) => r.status);
+    return (await Promise.all([go(), go()])).sort();
+  }, new URL(page.url()).pathname.replace("/view", "").replace("/trips/", "/api/diaries/") + "/assemble");
+  expect(statuses).toEqual([200, 409]);
+
   // Share with a 7-day link and a password; a stranger needs the password; turning it off ends the link.
   await page.getByRole("button", { name: "Make a share link" }).click();
   const setup = page.getByRole("form", { name: "Share link options" });

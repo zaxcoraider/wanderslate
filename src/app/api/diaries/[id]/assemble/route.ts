@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getServerUser } from "@/server/auth";
 import { assembleBook } from "@/server/book";
 import { fail, ok } from "@/server/http";
-import { checkLimit, recordUsage } from "@/server/limits";
+import { checkLimit, recordUsage, claimDiary, releaseDiary } from "@/server/limits";
 import { storageConfigured } from "@/server/storage";
 
 export const dynamic = "force-dynamic";
@@ -24,8 +24,10 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/diaries/[i
   if (!id.success) return fail(400, "bad_request", "That trip link isn't right.");
   if (!storageConfigured()) return fail(503, "storage_off", "Photos aren't switched on yet. Try again later.");
 
+  // One storybook build at a time per trip (two tabs, a double tap): the second waits instead of paying twice.
+  if (!(await claimDiary(id.data, user.id))) return fail(409, "busy", "Your storybook is already being made. Give it a moment, then reload.");
   const limit = await checkLimit(user.id, "assemble");
-  const result = await assembleBook(user.id, id.data, limit.ok);
+  const result = await assembleBook(user.id, id.data, limit.ok).finally(() => releaseDiary(id.data, user.id).catch(() => undefined));
   if ("error" in result) {
     const [status, message] = MESSAGES[result.error] ?? MESSAGES.db_error!;
     return fail(status, result.error, message);
