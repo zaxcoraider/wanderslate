@@ -62,6 +62,15 @@ test("a new visitor starts a Kyoto trip, uploads a photo and extra shots, then d
   await expect(page.getByText("Scenery-only shot: the director won't ask for a person.")).toHaveCount(0);
   if (local) await page.screenshot({ path: "../screens/phase4/shoot-page.png", fullPage: true });
 
+  // Shooting mode: the pose drawing beside short lines, a big shutter button, and a way out.
+  await page.getByRole("button", { name: /^🎬 Shooting mode/ }).click();
+  const shooting = page.getByRole("dialog", { name: /^Shooting mode/ });
+  await expect(shooting.getByRole("button", { name: /Take photo/ })).toBeVisible();
+  await expect(shooting.getByText("POSE", { exact: true })).toBeVisible();
+  if (local) await page.screenshot({ path: `../screens/phase5/shooting-mode-${test.info().project.name}.png` });
+  await shooting.getByRole("button", { name: "✕ Exit" }).click();
+  await expect(shooting).toHaveCount(0);
+
   await page.locator('input[type="file"][accept^="image/jpeg"]').setInputFiles("e2e/fixtures/photo.jpg");
   await expect(page.getByRole("button", { name: "Use this take" })).toBeVisible({ timeout: 30_000 });
   const shot = page.locator('img[src*="amazonaws.com"]').first();
@@ -108,6 +117,13 @@ test("a new visitor starts a Kyoto trip, uploads a photo and extra shots, then d
   await expect(page.getByRole("button", { name: /Take 1.*Kept/ })).toBeVisible(); // nothing changed by itself
   await page.getByRole("button", { name: "Use take 2", exact: true }).click();
   await expect(page.getByRole("button", { name: /Take 2.*Kept/ })).toBeVisible();
+
+  // Two takes side by side, each with its own choice.
+  await page.getByRole("button", { name: "Compare two side by side" }).click();
+  await expect(page.getByLabel("Left take")).toBeVisible();
+  await expect(page.getByLabel("Right take")).toBeVisible();
+  await expect(page.getByRole("button", { name: "View take 1 full screen" })).toBeVisible();
+  await page.getByRole("button", { name: "Show all takes" }).click();
 
   // Every scene has walking directions to its landmark.
   await page.goto(page.url().replace(/\/shoot\/.*/, ""));

@@ -9,6 +9,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { CastLine } from "@/components/trip-options";
 import { readPlan, type Preferences } from "@/lib/planner";
 import { ShotCard } from "@/components/shot-card";
+import { ShootingMode } from "@/components/shooting-mode";
 import { FrameGuide } from "@/components/frame-guide";
 import { LandmarkPreview, useLandmarkPreviews } from "@/components/landmark-preview";
 import { CardSkeleton } from "@/components/skeleton";
@@ -58,6 +59,10 @@ function Shoot() {
   const [siblings, setSiblings] = useState<Sibling[]>([]);
   const [skipped, setSkipped] = useState<Set<string>>(() => new Set());
   const [viewer, setViewer] = useState<{ url: string; alt: string } | null>(null);
+  const [shooting, setShooting] = useState(false);
+  const closeShooting = useCallback(() => setShooting(false), []);
+  /** Two takes shown side by side (photo IDs), or null for the grid. */
+  const [pair, setPair] = useState<[string, string] | null>(null);
   const [retry, setRetry] = useState<File | null>(null);
   const [queued, setQueued] = useState<string | null>(null);
   const [offlineCopy, setOfflineCopy] = useState(false);
@@ -177,6 +182,7 @@ function Shoot() {
   }
 
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
+    setShooting(false); // back to the normal screen, where the director's note appears
     const file = e.target.files?.[0];
     e.target.value = "";
     if (file) await sendTake(file);
@@ -490,6 +496,9 @@ function Shoot() {
       {take && frame}
       {!take && <LandmarkPreview preview={previews[sceneId]} sceneId={sceneId} name={scene.landmark_name} label="Look for this" />}
 
+      <button type="button" className="btn-secondary w-full" onClick={() => setShooting(true)} disabled={busy}>
+        🎬 Shooting mode: pose and shutter, nothing else
+      </button>
       <CastLine plan={plan} index={scene.order_index} />
       <ShotCard
         cast={plan?.cast}
@@ -573,8 +582,53 @@ function Shoot() {
           </p>
           {history.length > 1 && (
             <>
-              <h2 className="title text-lg">Choose your take</h2>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="title text-lg">Choose your take</h2>
+                <button
+                  type="button"
+                  className="text-sm font-bold underline underline-offset-4"
+                  onClick={() => setPair(pair ? null : [history[0]!.photoId, history[1]!.photoId])}
+                >
+                  {pair ? "Show all takes" : "Compare two side by side"}
+                </button>
+              </div>
+              {pair && (
+                <div className="grid grid-cols-2 gap-2" data-noswipe>
+                  {pair.map((pid, side) => {
+                    const row = history.find((h) => h.photoId === pid) ?? history[side]!;
+                    return (
+                      <div key={side} className="space-y-1.5">
+                        <select
+                          aria-label={side ? "Right take" : "Left take"}
+                          className="field min-h-9 py-1 text-sm"
+                          value={row.photoId}
+                          onChange={(e) => setPair(side ? [pair[0], e.target.value] : [e.target.value, pair[1]])}
+                        >
+                          {history.map((h) => (
+                            <option key={h.photoId} value={h.photoId}>
+                              Take {h.number}
+                              {scene.kept_photo_id === h.photoId ? " (kept)" : ""}
+                            </option>
+                          ))}
+                        </select>
+                        <button type="button" className="block w-full cursor-zoom-in" onClick={() => setViewer({ url: row.url, alt: "Take " + row.number })} aria-label={`View take ${row.number} full screen`}>
+                          {/* eslint-disable-next-line @next/next/no-img-element -- signed owner-only photo */}
+                          <img src={row.url} alt={"Take " + row.number} className="aspect-[4/5] w-full rounded bg-ink object-contain" />
+                        </button>
+                        <button
+                          type="button"
+                          className={scene.kept_photo_id === row.photoId ? "btn w-full border-2 border-ink text-sm" : "btn-secondary w-full text-sm"}
+                          disabled={busy || scene.kept_photo_id === row.photoId}
+                          onClick={() => keepTake(row)}
+                        >
+                          {scene.kept_photo_id === row.photoId ? "✓ Kept" : "Use take " + row.number}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <div className={pair ? "hidden" : "grid grid-cols-2 gap-3 sm:grid-cols-3"}>
                 {history.map((row) => (
                   <button
                     type="button"
@@ -804,6 +858,22 @@ function Shoot() {
         </button>
       </div>
       {viewer && <PhotoViewer url={viewer.url} alt={viewer.alt} onClose={() => setViewer(null)} />}
+      {shooting && (
+        <ShootingMode
+          card={scene}
+          title={scene.scene_title}
+          landmark={scene.landmark_name}
+          scene={scene.order_index + 1}
+          total={siblings.length || 1}
+          people={scenery ? 0 : (plan?.cast.length ?? 1)}
+          cast={plan?.cast}
+          take={(take?.number ?? 0) + 1}
+          onShoot={() => cameraInput.current?.click()}
+          onPrev={prev && !busy ? () => go(prev) : undefined}
+          onNext={next && !busy ? () => go(next) : undefined}
+          onClose={closeShooting}
+        />
+      )}
     </div>
   );
 }
