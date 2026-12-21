@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { Book, BookPage, PageDesign, PhotoView } from "@/lib/book";
+import { coverPlaceSize, type Book, type BookPage, type PageDesign, type PhotoView } from "@/lib/book";
 import { fitMap, MAP_SIZES } from "@/lib/map-fit";
 import type { StoryStyle } from "@/lib/schemas";
 
@@ -92,14 +92,7 @@ export function BookPageView({
   switch (page.kind) {
     case "cover": {
       const name = shortPlace(page.place);
-      const size =
-        name.length <= 6
-          ? "17cqw"
-          : name.length <= 10
-            ? "13cqw"
-            : name.length <= 16
-              ? "9.5cqw"
-              : "7.5cqw";
+      const size = coverPlaceSize(name, style);
       return (
         <Page style={style} art={art.cover} label="Cover">
           <div className={`bk-cover-inner ${art.cover ? "bk-cover-art" : ""}`}>
@@ -124,7 +117,7 @@ export function BookPageView({
                 <Img photo={page.photo} alt={`Cover photo: ${page.title}`} />
               </div>
             )}
-            <p className="bk-small" style={{ maxWidth: "95%" }}>
+            <p className="bk-small" style={{ maxWidth: art.cover ? "84%" : "95%" }}>
               {page.quote}
             </p>
           </div>
@@ -271,7 +264,7 @@ export function BookPageView({
               ) : (
                 <div className="bk-empty">This scene wasn&apos;t shot.</div>
               )}
-              {page.dialogue && <p className="bk-subtitle">{page.dialogue}</p>}
+              {page.dialogue && <p className="bk-subtitle"><span>{page.dialogue}</span></p>}
             </div>
             {page.extras && page.extras.length > 0 && (
               <ul className="bk-extras" aria-label="Extra shots">

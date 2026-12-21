@@ -167,6 +167,20 @@
     0 0 0.6cqw #000,
     0 0.3cqw 1.2cqw rgb(0 0 0 / 0.9);
 }
+/* On a real photo the line sits on a soft dark band, like film subtitles, so it reads on bright or white photos too. */
+.bk-photo > img + .bk-subtitle > span {
+  background: rgb(0 0 0 / 0.55);
+  padding: 0.1em 0.45em;
+  border-radius: 0.6cqw;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Polaroid writes the line on the white strip; Comic has its own speech bubble. */
+.design-polaroid .bk-photo > img + .bk-subtitle > span,
+.design-comic .bk-photo > img + .bk-subtitle > span {
+  background: none;
+  padding: 0;
+}
 /* Extra shots: a row of small snapshots taped under the main photo, like a contact strip. */
 .bk-extras {
   flex: none;

@@ -79,3 +79,17 @@ export const ACT_HEADINGS: Record<StoryStyle, string[]> = {
   comedy: ["The big plan", "Everything goes wrong", "The happy ending"],
   scifi: ["Arrival", "The glitch", "Return"],
 };
+
+/** How wide each style's cover lettering runs: average capital width in em (measured in the browser, Dec 21). */
+const PLACE_LETTER_EM: Record<StoryStyle, number> = { adventure: 0.77, heist: 0.64, romance: 0.68, mystery: 0.45, comedy: 0.65, scifi: 0.82 };
+
+/**
+ * Cover place name size (CSS): big for short names, and never wider than the cover's text panel (~62cqw),
+ * so a long word like ISTANBUL in a wide font shrinks instead of breaking in the middle.
+ */
+export function coverPlaceSize(name: string, style: StoryStyle): string {
+  const byCount = name.length <= 6 ? 17 : name.length <= 10 ? 13 : name.length <= 16 ? 9.5 : 7.5;
+  const longest = Math.max(1, ...name.split(/\s+/).map((w) => w.length));
+  const fit = 58 / (longest * PLACE_LETTER_EM[style] * 1.1);
+  return `${Math.min(byCount, Math.floor(fit * 10) / 10)}cqw`;
+}

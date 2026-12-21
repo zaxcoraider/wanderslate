@@ -97,3 +97,13 @@ test("names, pages and sizes", () => {
   assert.equal(sizeLabel(512), "1 KB");
   assert.equal(sizeLabel(3 * 1024 * 1024), "3.0 MB");
 });
+
+test("cover place name fits the panel: long words in wide fonts shrink, short names stay big", async () => {
+  const { coverPlaceSize } = await import("../src/lib/book");
+  const n = (s: string) => Number(s.replace("cqw", ""));
+  // ISTANBUL in Adventure's wide capitals used to be 13cqw and broke as ISTANB / UL.
+  assert.ok(n(coverPlaceSize("Istanbul", "adventure")) * 8 * 0.77 <= 62);
+  assert.ok(n(coverPlaceSize("Constantinople", "scifi")) * 14 * 0.82 <= 62);
+  assert.equal(coverPlaceSize("Kyoto", "mystery"), "17cqw");
+  assert.equal(coverPlaceSize("Istanbul", "mystery"), "13cqw");
+});
