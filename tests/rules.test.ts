@@ -43,6 +43,26 @@ describe("ready-made scripts (the fallback when AI is off)", () => {
       }
     });
   }
+  it("every style has beats for up to 10 scenes, and every story idea has its own opening and ending", async () => {
+    const { CONCEPTS } = await import("@/lib/story-options");
+    for (const style of STORY_STYLES) {
+      assert.equal(templateScenes(style, 10).length, 10);
+      const classic = templateScenes(style, 5);
+      for (const c of CONCEPTS[style].slice(1)) {
+        const s = templateScenes(style, 5, undefined, { concept: c.id });
+        assert.notEqual(s[0]!.story_beat, classic[0]!.story_beat, `${style}:${c.id} opening`);
+        assert.notEqual(s[4]!.story_beat, classic[4]!.story_beat, `${style}:${c.id} ending`);
+        assert.equal(s[2]!.story_beat, classic[2]!.story_beat, "the middle stays the same");
+      }
+    }
+  });
+  it("puts real places into directions and an occasion line at the end", () => {
+    const s = templateScenes("mystery", 8, ["A", "B", "C", "D", "E", "F", "Hidimba Temple", "H"], { occasion: "Birthday" });
+    assert.match(s[6]!.pose, /Hidimba Temple/);
+    assert.doesNotMatch(s[6]!.pose, /the landmark/i);
+    assert.equal(s[7]!.dialogue, "Best birthday yet.");
+    assert.match(templateScenes("mystery", 8)[6]!.pose, /the landmark/, "no place: wording unchanged");
+  });
   it("uses real landmark names when given, numbered spots when not", () => {
     assert.equal(templateScenes("heist", 4, ["Gion"])[0]!.landmark_name, "Gion");
     assert.equal(templateScenes("heist", 4, ["Gion"])[1]!.landmark_name, "Spot 2");
@@ -67,5 +87,31 @@ describe("storybook layout", () => {
     const fit = fitMap([[72.8347, 18.922]]);
     assert.deepEqual(fit.pins, [{ left: 50, top: 50 }]);
     assert.equal(fit.zoom, 16);
+  });
+});
+
+describe("AI rest switch (fallbacks at once while the AI service is down)", () => {
+  it("rests after 3 service failures in 3 minutes, not for bad answers; recovers after quiet or a success", async () => {
+    const { aiResting, isServiceFailure, noteAiFailure, noteAiSuccess } = await import("@/lib/ai-health");
+    noteAiSuccess();
+    const t = 1_000_000;
+    assert.equal(isServiceFailure(new Error("duplicate picks")), false);
+    assert.equal(isServiceFailure(Object.assign(new Error("x"), { statusCode: 503 })), true);
+    assert.equal(isServiceFailure(Object.assign(new Error("x"), { statusCode: 400 })), false);
+    assert.equal(isServiceFailure(Object.assign(new Error("The operation timed out"), { name: "TimeoutError" })), true);
+    assert.equal(isServiceFailure(new Error("wrapped", { cause: new Error("fetch failed") })), true);
+    for (let i = 0; i < 5; i++) noteAiFailure(new Error("duplicate picks"), t);
+    assert.equal(aiResting(t), false, "bad answers don't count");
+    noteAiFailure(Object.assign(new Error("x"), { statusCode: 500 }), t);
+    noteAiFailure(Object.assign(new Error("x"), { statusCode: 429 }), t + 1000);
+    assert.equal(aiResting(t + 2000), false);
+    noteAiFailure(Object.assign(new Error("x"), { statusCode: 502 }), t + 2000);
+    assert.equal(aiResting(t + 3000), true);
+    assert.equal(aiResting(t + 4 * 60_000), false, "3 quiet minutes");
+    noteAiFailure(Object.assign(new Error("x"), { statusCode: 500 }), t);
+    noteAiFailure(Object.assign(new Error("x"), { statusCode: 500 }), t);
+    noteAiFailure(Object.assign(new Error("x"), { statusCode: 500 }), t);
+    noteAiSuccess();
+    assert.equal(aiResting(t), false, "a success clears it");
   });
 });

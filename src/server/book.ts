@@ -8,7 +8,7 @@ import { ACT_HEADINGS, actStarts, type Book, type BookPage, type PhotoRef, type 
 import { pickPhotos, type BookPhoto as PhotoRow } from "@/lib/kept-photos";
 import { type StoryStyle } from "@/lib/schemas";
 import { sceneTitle } from "@/lib/titles";
-import { estimateCost, MODEL_ID, storyModel } from "./ai";
+import { aiResting, estimateCost, MODEL_ID, noteAiFailure, noteAiSuccess, storyModel } from "./ai";
 import { bookArt, stickerKey } from "./art";
 import { AI_TIMEOUT_MS, CAPTION_PROMPT_VERSION } from "./config";
 import { adminDb } from "./db";
@@ -53,7 +53,7 @@ async function writeCaptions(
     .digest("hex");
   const { data: cached } = await adminDb().from("ai_cache").select("response_json").eq("hash", hash).maybeSingle();
   if (cached) return { captions: (cached as { response_json: Captions }).response_json, source: "cache", cost: 0 };
-  if (!canUseAi) return { captions: fallback, source: "template", cost: 0 };
+  if (!canUseAi || aiResting()) return { captions: fallback, source: "template", cost: 0 };
 
   const p = captionsPrompt(d.style, d.title, d.cover_quote, d.place_name, scenes);
   let cost = 0;
@@ -75,9 +75,12 @@ async function writeCaptions(
         captions: res.output.captions.map(tidyCaption),
       };
       await adminDb().from("ai_cache").upsert({ hash, kind: "captions", response_json: captions, model_id: MODEL_ID }, { onConflict: "hash" });
+      noteAiSuccess();
       return { captions, source: "ai", cost };
     } catch (err) {
       console.error(`book: captions attempt ${attempt} failed`, err instanceof Error ? err.message : err);
+      noteAiFailure(err);
+      if (aiResting()) break;
     }
   }
   return { captions: fallback, source: "template", cost };

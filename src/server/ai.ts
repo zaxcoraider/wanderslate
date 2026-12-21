@@ -15,3 +15,6 @@ export function estimateCost(usage: { inputTokens?: number; outputTokens?: numbe
   if (!usage) return 0;
   return ((usage.inputTokens ?? 0) * AI_PRICE_PER_1K.input + (usage.outputTokens ?? 0) * AI_PRICE_PER_1K.output) / 1000;
 }
+
+
+export { aiResting, isServiceFailure, noteAiFailure, noteAiSuccess } from "@/lib/ai-health";

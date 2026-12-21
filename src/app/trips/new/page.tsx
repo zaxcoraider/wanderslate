@@ -387,5 +387,5 @@ function sceneHint(days: number, scenes: number, minutesPerDay: number | null) {
   if (days === 1) return "About " + scenes * 10 + " min for photos, plus walking.";
   const low = Math.floor(scenes / days);
   const spread = low === perDay ? `${perDay}` : `${low}–${perDay}`;
-  return `${spread} scenes a day: about ${perDay * 10} min of photos a day, plus walking.` + (perDay < 3 && scenes < 10 ? " Add scenes for fuller days." : "");
+  return `${spread} scenes a day: about ${perDay * 10} min of photos a day, plus walking.` + (perDay < 3 && scenes < SCENE_MAX ? " Add scenes for fuller days." : "");
 }

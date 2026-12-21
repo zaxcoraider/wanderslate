@@ -1,13 +1,13 @@
 import { estimate, type Preferences } from "@/lib/planner";
 import { sceneTitle } from "@/lib/titles";
 import "server-only";
-import type { StoryOptions } from "@/lib/story-options";
+import { CONCEPTS, type StoryOptions } from "@/lib/story-options";
 
 import { createHash } from "node:crypto";
 import { generateText, Output, streamText } from "ai";
 import type { StoryStyle } from "@/lib/schemas";
 import { templateScenes } from "@/lib/template-script";
-import { estimateCost, MODEL_ID, storyModel } from "./ai";
+import { aiResting, estimateCost, MODEL_ID, noteAiFailure, noteAiSuccess, storyModel } from "./ai";
 import { AI_STORY_TOTAL_MS, AI_TIMEOUT_MS, PROMPT_VERSION } from "./config";
 import { adminDb } from "./db";
 import { locationConfigured, nearbyLandmarks, walkingOrder, type LngLat, type Place } from "./location";
@@ -45,6 +45,8 @@ export type StoryResult = {
   source: "ai" | "cache" | "template";
   costEstimate: number;
   walk?: { distanceM?: number; durationS?: number };
+  /** Why a ready-made script was used (shown to the traveller, never printed in the book). */
+  notice?: string;
 };
 
 type StoryInput = { plan?: Preferences | null; story?: StoryOptions; locked?: boolean; style: StoryStyle; count: number; placeName: string; center: LngLat | null };
@@ -96,7 +98,7 @@ function toScene(
 
 function templateStory(input: StoryInput, places: Place[], why: string): StoryResult {
   const names = places.length >= input.count ? places.map((p) => p.name) : undefined;
-  const scenes = templateScenes(input.style, input.count, names).map((t, i) =>
+  const scenes = templateScenes(input.style, input.count, names, { concept: input.story?.concept, occasion: input.story?.occasion }).map((t, i) =>
     toScene(
       i,
       names ? places[i] : undefined,
@@ -104,8 +106,10 @@ function templateStory(input: StoryInput, places: Place[], why: string): StoryRe
       t.landmark_name,
     ),
   );
-  const styleName = input.style[0]!.toUpperCase() + input.style.slice(1);
-  return { title: `${styleName} in ${input.placeName}`, logline: why, scenes, source: "template", costEstimate: 0 };
+  // A real title and tagline from the chosen story idea; the reason for the ready-made script is a notice.
+  const idea = CONCEPTS[input.style].find((c) => c.id === input.story?.concept) ?? CONCEPTS[input.style][0]!;
+  const ideaName = idea.name.replace(/(^|\s)\S/g, (m) => m.toUpperCase());
+  return { title: `${ideaName}: ${input.placeName}`.slice(0, 120), logline: idea.premise, scenes, source: "template", costEstimate: 0, notice: why };
 }
 
 /**
@@ -145,12 +149,15 @@ export async function writeStory(
     return emitAll({ ...cached, source: "cache", costEstimate: 0 }, emit);
   }
 
-  if (!options.canUseAi || options.readyMade) {
+  const resting = !options.readyMade && options.canUseAi && aiResting();
+  if (!options.canUseAi || options.readyMade || resting) {
     const best = input.locked ? candidates : byLandmarkness(candidates).slice(0, input.count);
     const ordered = input.locked ? { places: best } : await walkingOrder(best).catch(() => ({ places: best }));
     const why = options.readyMade
       ? `A ready-made script across ${input.count} real places in ${input.placeName}, in walking order.`
-      : "AI scripts are paused or you've reached today's limit, so here is a ready-made script with real places.";
+      : resting
+        ? "The AI script writer is having trouble right now, so here is a ready-made script with real places. You can rewrite scenes later."
+        : "AI scripts are paused or you've reached today's limit, so here is a ready-made script with real places.";
     return emitAll(templateStory(input, ordered.places, why), emit);
   }
 
@@ -182,8 +189,11 @@ export async function writeStory(
       if (!input.locked) picked = unique.map((id) => candidates[Number(id.slice(1))]!);
       title = res.output.title;
       logline = res.output.logline;
+      noteAiSuccess();
     } catch (err) {
       console.error(`story: pick attempt ${attempt} failed`, err instanceof Error ? err.message : err);
+      noteAiFailure(err);
+      if (aiResting()) break; // the service is down: don't wait for a second timeout
     }
   }
 
@@ -313,7 +323,7 @@ function byLandmarkness(places: Place[]): Place[] {
 
 function emitAll(result: StoryResult, emit: (e: StoryEvent) => void): StoryResult {
   emit({ type: "meta", title: result.title, logline: result.logline, source: result.source, walk: result.walk });
-  if (result.source === "template") emit({ type: "notice", message: result.logline });
+  if (result.notice) emit({ type: "notice", message: result.notice });
   for (const scene of result.scenes) emit({ type: "scene", scene });
   return result;
 }

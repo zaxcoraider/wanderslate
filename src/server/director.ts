@@ -1,7 +1,7 @@
 import "server-only";
 
 import { generateText, Output } from "ai";
-import { estimateCost, storyModel } from "./ai";
+import { aiResting, estimateCost, noteAiFailure, noteAiSuccess, storyModel } from "./ai";
 import { AI_TIMEOUT_MS } from "./config";
 import { comparePrompt, compareSchema, noteFromChecks, noteIsSafe, tidyNote, tidyWhy, notePrompt, noteSchema, verdictFrom, type NoteChecks, type NoteOptions, type ShotCardForNote, type Verdict } from "./prompts/note";
 
@@ -22,6 +22,8 @@ const FALLBACK_NOTE = "The director stepped out for a moment. Compare your shot 
 export async function reviewPhoto(card: ShotCardForNote, jpeg: Uint8Array, options: NoteOptions = {}): Promise<DirectorNote> {
   const p = notePrompt(card, options);
   let cost = 0;
+  // The AI service is down right now: the friendly fallback at once, not after a timeout.
+  if (aiResting()) return { verdict: null, note: FALLBACK_NOTE, checks: null, source: "fallback", costEstimate: 0 };
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const res = await generateText({
@@ -53,9 +55,11 @@ export async function reviewPhoto(card: ShotCardForNote, jpeg: Uint8Array, optio
         if (attempt === 1) continue;
         note = noteFromChecks(checks, card, options);
       }
+      noteAiSuccess();
       return { verdict, note, checks, source: "ai", costEstimate: cost };
     } catch (err) {
       console.error(`director: attempt ${attempt} failed`, err instanceof Error ? err.message : err);
+      noteAiFailure(err);
       if (err instanceof Error && /timeout|abort/i.test(err.name + err.message)) break;
     }
   }
