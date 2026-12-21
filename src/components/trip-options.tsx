@@ -11,6 +11,7 @@ import {
   partySize,
   type Preferences,
 } from "@/lib/planner";
+import { PartyIcon } from "./party-icon";
 
 const direction = {
   Solo: "Use a timer and let the city frame you.",
@@ -47,13 +48,13 @@ export function TripOptions({
     <div className="space-y-4">
       <fieldset>
         <legend className="title text-lg mb-2">Who’s travelling?</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {MODES.map((mode) => (
             <button
               type="button"
               key={mode}
               aria-pressed={plan.mode === mode}
-              className="btn min-w-20 flex-1 border border-board bg-white px-3 text-sm aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:shadow-[inset_0_-3px_var(--color-tape)]"
+              className="flex flex-col items-center rounded-lg border-2 border-board/60 bg-white px-1 pb-2 pt-1 text-sm font-bold text-ink hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:shadow-[inset_0_-4px_var(--color-tape)]"
               onClick={() =>
                 resize(
                   partySize(
@@ -64,6 +65,7 @@ export function TripOptions({
                 )
               }
             >
+              <PartyIcon mode={mode} />
               {mode}
             </button>
           ))}
@@ -75,41 +77,50 @@ export function TripOptions({
           {direction[plan.mode]}
         </p>
       </fieldset>
-      <details className="rounded border border-board bg-white px-3">
-        <summary className="cursor-pointer py-3 font-bold text-sm">
-          Names &amp; roles ({plan.cast.length})
-        </summary>
+      <fieldset className="space-y-2">
+        <legend className="title text-lg">The cast</legend>
         <p className="text-xs text-slate">
           Optional nicknames show only on your own shot cards. The script writer
           sees roles, never names.
         </p>
-        {plan.cast.map((p, i) => (
-          <div key={i} className="my-3 grid grid-cols-2 gap-2">
-            <input
-              aria-label={"Traveller " + (i + 1)}
-              placeholder={"Traveller " + (i + 1)}
-              className="field min-w-0 w-full px-2 text-sm"
-              maxLength={24}
-              autoComplete="off"
-              value={p.name}
-              onChange={(e) => edit(i, { name: e.target.value })}
-            />
-            <select
-              className="field min-w-0 w-full px-2 text-sm"
-              aria-label={"Role " + (i + 1)}
-              value={p.role}
-              onChange={(e) =>
-                edit(i, { role: e.target.value as typeof p.role })
-              }
-            >
-              {ROLES.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-          </div>
-        ))}
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {plan.cast.map((p, i) => (
+            <li key={i} className="overflow-hidden rounded-lg border-2 border-ink bg-white">
+              <div className="flex items-center justify-between bg-ink px-3 py-1 text-[0.65rem] tracking-[0.2em] text-paper">
+                <span>CAST · {String(i + 1).padStart(2, "0")}</span>
+                <span className="text-tape">{i === 0 ? "LEAD" : "CO-STAR"}</span>
+              </div>
+              <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5 p-2">
+                <span className="row-span-2 flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-paper title text-lg" aria-hidden>
+                  {(p.name.trim()[0] ?? p.role[0]).toUpperCase()}
+                </span>
+                <input
+                  aria-label={"Nickname, traveller " + (i + 1)}
+                  placeholder={"Nickname (optional)"}
+                  className="field min-h-9 min-w-0 w-full px-2 py-1 text-sm"
+                  maxLength={24}
+                  autoComplete="off"
+                  value={p.name}
+                  onChange={(e) => edit(i, { name: e.target.value })}
+                />
+                <select
+                  className="field min-h-9 min-w-0 w-full px-2 py-1 text-sm font-bold"
+                  aria-label={"Role, traveller " + (i + 1)}
+                  value={p.role}
+                  onChange={(e) =>
+                    edit(i, { role: e.target.value as typeof p.role })
+                  }
+                >
+                  {ROLES.map((r) => (
+                    <option key={r} value={r}>The {r}</option>
+                  ))}
+                </select>
+              </div>
+            </li>
+          ))}
+        </ul>
         {group && (
-          <div className="flex flex-wrap justify-between gap-2 pb-3">
+          <div className="flex flex-wrap justify-between gap-2">
             <button
               className="btn-secondary px-2 text-sm"
               type="button"
@@ -128,58 +139,60 @@ export function TripOptions({
             </button>
           </div>
         )}
-      </details>
-      <div className="grid grid-cols-2 gap-3">
-        <label>
-          <span className="title text-md">Time available</span>
-          <select
-            className="field mt-1 w-full px-2 text-sm"
-            value={plan.minutes}
-            onChange={(e) =>
-              change({
-                minutes: Number(e.target.value) as Preferences["minutes"],
-              })
-            }
-          >
-            {DURATIONS.map((n) => (
-              <option key={n} value={n}>
-                {n} min
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span className="title text-md">Walking limit</span>
-          <select
-            className="field mt-1 w-full px-2 text-sm"
-            value={plan.km}
-            onChange={(e) =>
-              change({ km: Number(e.target.value) as Preferences["km"] })
-            }
-          >
-            {DISTANCES.map((n) => (
-              <option key={n} value={n}>
-                {n} km
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="col-span-2">
-          <span className="title text-md">Favourite stops</span>
-          <select
-            className="field mt-1 w-full text-sm"
-            value={plan.interest}
-            onChange={(e) =>
-              change({ interest: e.target.value as Preferences["interest"] })
-            }
-          >
-            {INTERESTS.map((n) => (
-              <option key={n}>{n}</option>
-            ))}
-          </select>
-        </label>
-      </div>
+      </fieldset>
+      <Chips
+        label="Time available"
+        options={DURATIONS.map((n) => ({ value: n, text: n < 120 ? `${n} min` : `${n / 60} h` }))}
+        value={plan.minutes}
+        onPick={(minutes) => change({ minutes })}
+      />
+      <Chips
+        label="Walking limit"
+        options={DISTANCES.map((n) => ({ value: n, text: `${n} km` }))}
+        value={plan.km}
+        onPick={(km) => change({ km })}
+      />
+      <Chips
+        label="Favourite stops"
+        options={INTERESTS.map((n) => ({ value: n, text: n }))}
+        value={plan.interest}
+        onPick={(interest) => change({ interest })}
+      />
     </div>
+  );
+}
+
+
+/** A row of tap-to-pick choices (one chosen), instead of a dropdown. */
+function Chips<T extends string | number>({
+  label,
+  options,
+  value,
+  onPick,
+}: {
+  label: string;
+  options: { value: T; text: string }[];
+  value: T;
+  onPick: (v: T) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="title text-md mb-1.5">{label}</legend>
+      <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={value === o.value}
+            onClick={() => onPick(o.value)}
+            className={`min-h-11 rounded-full border-2 px-4 text-sm font-bold ${value === o.value ? "border-ink bg-tape text-ink" : "border-board/60 bg-white text-ink hover:border-ink"}`}
+          >
+            {o.text}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

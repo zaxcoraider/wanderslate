@@ -6,6 +6,7 @@ import { DEFAULT_PLAN, preferenceSchema } from "@/lib/planner";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { PlacePicker, type PickedPlace } from "@/components/place-picker";
+import { DestinationTicket } from "@/components/destination-ticket";
 import { RequireAuth } from "@/components/require-auth";
 import { backend, friendlyError } from "@/lib/backend";
 import { CONCEPTS, INTENSITIES, OCCASIONS, TONES, conceptFor, storyLabel, withStory, type StoryOptions } from "@/lib/story-options";
@@ -125,6 +126,9 @@ function NewDiaryForm() {
 
       {step === 0 && (
         <div className="space-y-2">
+          <div className="pb-3">
+            <DestinationTicket place={place} />
+          </div>
           <label htmlFor="place" id="step-heading" tabIndex={-1} className="title block text-xl outline-none">
             Where are you going?
           </label>
