@@ -29,6 +29,7 @@ export function DemoBook({ book }: { book: Book }) {
       <Flipbook
         placeKey="demo"
         book={{ ...book, design }}
+        downloads
         toolbar={
           <Link href="/trips/new" className="btn-primary w-full">
             Start your own trip

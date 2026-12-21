@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import type { Book } from "@/lib/book";
 import { nextStart, pageCount, pageLabel, prevStart, readPlace, spreadPages, spreadStart } from "@/lib/book-reading";
 import { BookPageView } from "./book-pages";
+import { ExportPanel } from "./export-panel";
 import { diaryFontVars } from "./fonts";
 import "./diary.css";
 
@@ -40,7 +41,7 @@ const canFullscreen = () => typeof document !== "undefined" && !!document.fullsc
  * a contents list, full screen, and it reopens where you stopped reading (when given a placeKey).
  * Every page is in the page (hidden on screen), so printing gives the whole book as A5 sheets.
  */
-export function Flipbook({ book, toolbar, placeKey }: { book: Book; toolbar?: ReactNode; placeKey?: string }) {
+export function Flipbook({ book, toolbar, placeKey, downloads }: { book: Book; toolbar?: ReactNode; placeKey?: string; /** Show the download panel (PDF, pictures, Instagram). */ downloads?: boolean }) {
   const total = book.pages.length;
   const two = useWide();
   const full = useFullscreen();
@@ -183,6 +184,7 @@ export function Flipbook({ book, toolbar, placeKey }: { book: Book; toolbar?: Re
         <FullscreenButton reader={reader} full={full} />
       </div>
       {toolbar && !full && <div className="mx-auto mt-4 max-w-3xl print:hidden">{toolbar}</div>}
+      {downloads && !full && <ExportPanel book={book} current={shown[0]} />}
     </div>
   );
 }

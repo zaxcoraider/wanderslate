@@ -137,12 +137,13 @@ function Viewer() {
       )}
       <Flipbook placeKey={`trip-${id}`}
         book={book}
+        downloads
         toolbar={
           <div className="space-y-3">
             <button type="button" className="btn-primary w-full" onClick={() => setEditing(true)} disabled={!!busy || editing || !book.editable}>
               ✎ Edit book: title, captions, memories
             </button>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {share ? (
                 <button type="button" className="btn-primary" onClick={() => copyLink(share.token)} disabled={!!busy}>
                   {copied ? "Link copied" : "Share storybook"}
@@ -152,9 +153,6 @@ function Viewer() {
                   Make a share link
                 </button>
               )}
-              <button type="button" className="btn-secondary" onClick={() => window.print()} disabled={!!busy}>
-                Export PDF
-              </button>
               <button type="button" className="btn-secondary" onClick={() => assemble()} disabled={!!busy}>
                 Make it again
               </button>
@@ -167,7 +165,6 @@ function Viewer() {
                 </button>
               </p>
             )}
-            <p className="text-xs text-slate">Export PDF opens your browser&apos;s print window. Choose &ldquo;Save as PDF&rdquo;, paper size A5.</p>
           </div>
         }
       />

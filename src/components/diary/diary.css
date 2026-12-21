@@ -305,6 +305,10 @@
     display: none;
   }
 }
+/* Map links are for reading on screen: left out of printed and downloaded pages (hidden before layout, so photos fill the room). */
+.export-stage .bk-maplinks {
+  display: none;
+}
 
 /* Map page */
 .bk-map {
@@ -914,8 +918,13 @@
     height: 210mm;
     aspect-ratio: auto;
     break-after: page;
+    break-inside: avoid;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+  /* No blank sheet after the last page. */
+  .book-print-all .book-slot:last-child .book-page {
+    break-after: auto;
   }
 }
 

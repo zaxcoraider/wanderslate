@@ -33,7 +33,7 @@ Wanderslate gives a walk a plot. A heist in Mumbai, a mystery in Kyoto, a romanc
 
 1. **Script.** Choose a place and one of six styles: adventure, heist, romance, mystery, comedy or sci-fi. Amazon Location finds real landmarks nearby and orders them into a walking route. Amazon Bedrock (Nova 2 Lite) writes one scene per stop. Scenes stream in one by one while you watch.
 2. **Shoot.** At each stop the shot card tells you where to stand, how to pose and what to say. Take the photo, and the **director** (Nova vision) looks at it: *"Take 2: step back. The top roof was cut off."* Pose and framing notes are advice only. You can always keep a take.
-3. **Storybook.** Your photos become a framed storybook: cover, route map, chapter cards, one page per scene with captions, and end credits. It has AI-painted page art for the city and style. Share it with a link (on/off) or save it as a PDF.
+3. **Storybook.** Your photos become a framed storybook: cover, route map, chapter cards, one page per scene with captions, and end credits. It has AI-painted page art for the city and style. Share it with a link (on/off), or download it: a print-ready PDF (A5 book or A4 home printer), page pictures, Instagram Story and square frames, or a cover poster. Downloads are made on your own device.
 
 **Photos stay real.** Wanderslate never edits faces, bodies or clothes. AI art only paints the frames, places and objects *around* your photos, and every picture is checked to contain no real people.
 
