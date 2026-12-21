@@ -28,6 +28,8 @@ export function ExportPanel({ book, current }: { book: Book; current: number }) 
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [last, setResult] = useState<Result | null>(null);
+  // The choice tapped last stays marked, so it is clear which file the Download button gives.
+  const [picked, setPicked] = useState<ExportKind | null>(null);
   // A new design or new edits make the last file out of date.
   const result = last && last.pages === book.pages && last.design === book.design ? last : null;
   const stageRef = useRef<HTMLDivElement>(null);
@@ -75,6 +77,7 @@ export function ExportPanel({ book, current }: { book: Book; current: number }) 
     cancelled.current = false;
     setError(null);
     setResult(null);
+    setPicked(kind);
     setBusy("Getting the pages ready…");
     try {
       await mount(pages);
@@ -140,18 +143,25 @@ export function ExportPanel({ book, current }: { book: Book; current: number }) 
       <summary className="cursor-pointer px-4 py-3 font-bold">⬇ Download: PDF, pictures, Instagram</summary>
       <div className="space-y-3 border-t border-board/40 px-4 pb-4 pt-3">
         <div className="grid gap-2 sm:grid-cols-2">
-          {EXPORTS.map((x) => (
+          {EXPORTS.map((x) => {
+            const on = picked === x.kind;
+            return (
             <button
               key={x.kind}
               type="button"
-              className="rounded border-2 border-board/60 px-3 py-2 text-left hover:border-ink disabled:opacity-50"
+              aria-pressed={on}
+              className={`rounded border-2 px-3 py-2 text-left ${on ? "border-ink bg-tape/30" : "border-board/60 hover:border-ink disabled:opacity-50"}`}
               onClick={() => make(x.kind)}
               disabled={!!busy}
             >
-              <span className="block font-bold">{x.kind === "page" ? `This page (${current + 1})` : x.name}</span>
+              <span className="block font-bold">
+                {on && <span aria-hidden>✓ </span>}
+                {x.kind === "page" ? `This page (${current + 1})` : x.name}
+              </span>
               <span className="block text-xs text-slate">{x.hint}</span>
             </button>
-          ))}
+            );
+          })}
         </div>
         <div aria-live="polite" className="min-h-6 text-sm">
           {busy && (
