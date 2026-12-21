@@ -1,7 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
-import { fitMap, MAP_SIZES, zoomFor2x, type MapShape } from "@/lib/map-fit";
+import { fitMap, simplifyLine, MAP_SIZES, zoomFor2x, type MapShape } from "@/lib/map-fit";
 import { looksTransliterated, ORGANISATION_NAME, STREET_NAME } from "@/lib/landmark-names";
 import { CANDIDATE_LIMIT, CANDIDATE_RADIUS_M, LOCATION_REGION, LOCATION_TIMEOUT_MS } from "./config";
 
@@ -332,7 +332,7 @@ export async function pinnedWalkingOrder<P extends { position: LngLat }>(
  * A static map image (PNG, 2x) centred and zoomed by fitMap, with the walking line drawn on it.
  * The numbered pins are drawn by the browser on top (same fitMap maths), so they stay large and readable.
  */
-export async function staticRouteMap(points: LngLat[], shape: MapShape = "strip"): Promise<ArrayBuffer> {
+export async function staticRouteMap(points: LngLat[], shape: MapShape = "strip", street?: LngLat[] | null): Promise<ArrayBuffer> {
   const [w, h] = MAP_SIZES[shape];
   const fit = fitMap(points, w, h);
   const coords = points.map(([lng, lat]) => `${lng.toFixed(5)},${lat.toFixed(5)}`);
@@ -345,11 +345,44 @@ export async function staticRouteMap(points: LngLat[], shape: MapShape = "strip"
     center: `${fit.center[0].toFixed(6)},${fit.center[1].toFixed(6)}`,
     zoom: String(zoomFor2x(fit.zoom)),
   });
-  if (points.length > 1) params.set("compact-overlay", `line:${coords.join(",")};color=#1D2B3A;width=3`);
+  // The walk along real streets when we have it (simplified to keep the request short), else straight lines.
+  const line = street && street.length > 1 ? simplifyLine(street).map(([lng, lat]) => `${lng.toFixed(5)},${lat.toFixed(5)}`) : coords;
+  if (points.length > 1) params.set("compact-overlay", `line:${line.join(",")};color=#1D2B3A;width=3`);
   const res = await fetch(`https://maps.geo.${LOCATION_REGION}.amazonaws.com/v2/static/map@2x?${params}`, {
     signal: AbortSignal.timeout(LOCATION_TIMEOUT_MS),
     cache: "no-store",
   });
   if (!res.ok || !res.headers.get("content-type")?.startsWith("image/")) throw new LocationError(`static map answered ${res.status}`);
   return res.arrayBuffer();
+}
+
+const routeSchema = z.object({
+  Routes: z
+    .array(
+      z.object({
+        Legs: z.array(z.object({ Geometry: z.object({ LineString: z.array(position).optional() }).partial().optional() })).default([]),
+        Summary: z.object({ Distance: z.number().optional(), Duration: z.number().optional() }).partial().optional(),
+      }),
+    )
+    .default([]),
+});
+
+/** The walking path along real streets through the stops, in order ([lng, lat] points), or null. */
+export async function walkingPath(stops: LngLat[]): Promise<{ path: LngLat[]; distanceM?: number; durationS?: number } | null> {
+  if (stops.length < 2) return null;
+  const data = await call(
+    "routes",
+    "routes",
+    {
+      Origin: stops[0],
+      Destination: stops[stops.length - 1],
+      ...(stops.length > 2 ? { Waypoints: stops.slice(1, -1).map((Position) => ({ Position, PassThrough: false })) } : {}),
+      TravelMode: "Pedestrian",
+      LegGeometryFormat: "Simple",
+    },
+    routeSchema,
+  );
+  const route = data.Routes[0];
+  const path = (route?.Legs ?? []).flatMap((l) => (l.Geometry?.LineString ?? []) as LngLat[]);
+  return path.length >= 2 ? { path, distanceM: route?.Summary?.Distance, durationS: route?.Summary?.Duration } : null;
 }

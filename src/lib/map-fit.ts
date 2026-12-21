@@ -82,3 +82,47 @@ export function spreadPins(pins: { left: number; top: number }[], w: number, h: 
   }
   return p.map((q) => ({ left: (q.x / w) * 100, top: (q.y / h) * 100 }));
 }
+
+/** Fewer points along a line (Douglas–Peucker in degrees), keeping its shape: at most `max` points. */
+export function simplifyLine(points: LngLat[], max = 120): LngLat[] {
+  if (points.length <= max) return points;
+  let tol = 1e-5;
+  let out = points;
+  while (out.length > max && tol < 1) {
+    out = dp(points, tol);
+    tol *= 2;
+  }
+  return out;
+}
+
+function dp(pts: LngLat[], tol: number): LngLat[] {
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const stack: [number, number][] = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop()!;
+    const [ax, ay] = pts[a]!;
+    const [bx, by] = pts[b]!;
+    const len = Math.hypot(bx - ax, by - ay) || 1e-12;
+    let far = -1;
+    let best = tol;
+    for (let i = a + 1; i < b; i++) {
+      const [px, py] = pts[i]!;
+      const d = Math.abs((bx - ax) * (ay - py) - (ax - px) * (by - ay)) / len;
+      if (d > best) [best, far] = [d, i];
+    }
+    if (far >= 0) {
+      keep[far] = 1;
+      stack.push([a, far], [far, b]);
+    }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+
+/** Where any point lands (in % of the w×h box) on a map fitted by fitMap. */
+export function placeOnMap(fit: MapFit, point: LngLat, w: number, h: number): { left: number; top: number } {
+  const [cx, cy] = project(fit.center);
+  const [x, y] = project(point);
+  const scale = TILE * 2 ** fit.zoom;
+  return { left: ((w / 2 + (x - cx) * scale) / w) * 100, top: ((h / 2 + (y - cy) * scale) / h) * 100 };
+}

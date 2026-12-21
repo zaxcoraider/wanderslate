@@ -20,6 +20,7 @@ import { TripOptions } from "./trip-options";
 import { AddLandmark } from "./add-landmark";
 import { SunHint } from "./sun-hint";
 import { WeatherHint } from "./weather-hint";
+import { StreetLine } from "./street-line";
 import type { DiaryRow } from "@/lib/types";
 
 type Props = {
@@ -45,6 +46,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
   const [skip, setSkip] = useState<Set<string>>(new Set());
   const [added, setAdded] = useState<Stop | null>(null);
   const [optimizing, setOptimizing] = useState(false);
+  const [streets, setStreets] = useState(false);
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
   const list = useRef<HTMLOListElement>(null);
   const request = useRef<Promise<{
@@ -249,7 +251,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
           </p>
           <p className="text-sm text-slate">
             Estimate · {e.walk} min walking + {route.length * 10} min shooting.
-            Check paths and access in Maps.
+            {streets ? " The map shows the walk on real streets." : " Check paths and access in Maps."}
           </p>
           {over && (
             <p className="mt-2 border-l-4 border-tape pl-3 text-sm">
@@ -278,13 +280,16 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
               </pattern>
             </defs>
             <rect width="400" height="150" fill="url(#squares)" />
-            <polyline
-              points={pins.map((p) => p.left * 4 + "," + p.top * 1.5).join(" ")}
-              fill="none"
-              strokeWidth="2"
-              strokeDasharray="5 4"
-              className="stroke-ink"
-            />
+            {!streets && (
+              <polyline
+                points={pins.map((p) => p.left * 4 + "," + p.top * 1.5).join(" ")}
+                fill="none"
+                strokeWidth="2"
+                strokeDasharray="5 4"
+                className="stroke-ink"
+              />
+            )}
+            <StreetLine tripId={trip.id} ids={ids} positions={route.map((p) => p.position)} onPath={setStreets} />
           </svg>
           {pins.map((pin, i) => (
             <button
@@ -304,7 +309,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
           ))}
         </div>
         <p className="mt-2 text-xs text-slate">
-          Stop order · tap a number to edit that stop · straight lines between landmarks
+          Stop order · tap a number to edit that stop · {streets ? "the line follows real streets" : "straight lines between landmarks"}
         </p>
         {whole && (
           <a

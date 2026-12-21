@@ -26,6 +26,9 @@ test("planner screenshots", async ({ page }, info) => {
   await page.getByRole("button", { name: "Next →" }).click();
   await page.getByRole("button", { name: "Review my walk →" }).click();
   await expect(page.getByRole("heading", { name: "Review your walk" })).toBeVisible({ timeout: 30_000 });
+  // The map draws the walk along real streets (Amazon Location, walking).
+  await expect(page.getByTestId("street-path")).toBeAttached({ timeout: 20_000 });
+  await expect(page.getByText("The map shows the walk on real streets.")).toBeVisible();
   await page.screenshot({ path: out + tag + "-1-walk.png", fullPage: true });
 
   await page.getByRole("button", { name: /^Edit / }).nth(1).click();

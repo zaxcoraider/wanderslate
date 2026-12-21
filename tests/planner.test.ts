@@ -163,3 +163,20 @@ test("map pins on top of each other are spread apart and stay inside the map", a
     }
   for (const p of out) assert.ok(p.left >= 0 && p.left <= 100 && p.top >= 0 && p.top <= 100);
 });
+
+test("street lines: simplified to a cap keeping the ends; any point lands where fitMap put the stops", async () => {
+  const { simplifyLine, placeOnMap, fitMap } = await import("../src/lib/map-fit");
+  const wiggle = Array.from({ length: 500 }, (_, i) => [135.77 + i * 0.00002, 35 + Math.sin(i / 20) * 0.001] as [number, number]);
+  const s = simplifyLine(wiggle, 120);
+  assert.ok(s.length <= 120 && s.length > 10);
+  assert.deepEqual(s[0], wiggle[0]);
+  assert.deepEqual(s.at(-1), wiggle.at(-1));
+  const short: [number, number][] = [[1, 1], [2, 2]];
+  assert.equal(simplifyLine(short), short);
+  const stops: [number, number][] = [[135.785, 34.9949], [135.781, 34.9985], [135.7786, 35.0037]];
+  const fit = fitMap(stops, 400, 150);
+  stops.forEach((p, i) => {
+    const q = placeOnMap(fit, p, 400, 150);
+    assert.ok(Math.abs(q.left - fit.pins[i]!.left) < 1e-6 && Math.abs(q.top - fit.pins[i]!.top) < 1e-6);
+  });
+});

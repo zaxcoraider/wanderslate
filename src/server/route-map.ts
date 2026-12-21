@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { adminDb } from "./db";
 import { fail } from "./http";
 import type { MapShape } from "@/lib/map-fit";
-import { locationConfigured, staticRouteMap, type LngLat } from "./location";
+import { locationConfigured, staticRouteMap, walkingPath, type LngLat } from "./location";
 import { putObject, readObject, storageConfigured } from "./storage";
 
 /**
@@ -16,7 +16,7 @@ import { putObject, readObject, storageConfigured } from "./storage";
 export async function cachedMap(points: LngLat[], shape: MapShape): Promise<Uint8Array> {
   const cache = storageConfigured();
   const key = `maps/${createHash("sha256")
-    .update(JSON.stringify({ v: 1, shape, points }))
+    .update(JSON.stringify({ v: 2, shape, points }))
     .digest("hex")
     .slice(0, 32)}.png`;
   try {
@@ -25,7 +25,9 @@ export async function cachedMap(points: LngLat[], shape: MapShape): Promise<Uint
     // not drawn yet
   }
   if ((await aiSpentThisMonth()) >= AI_MONTHLY_CAP_USD) throw new Error("Map budget reached");
-  const png = new Uint8Array(await staticRouteMap(points, shape));
+  // Real streets for the line (one routing call per new map; the picture is cached after that).
+  const street = points.length > 1 ? await walkingPath(points).then((r) => r?.path ?? null).catch(() => null) : null;
+  const png = new Uint8Array(await staticRouteMap(points, shape, street));
   if (cache) await putObject(key, png, "image/png").catch((err) => console.error("map cache write failed", err));
   return png;
 }
