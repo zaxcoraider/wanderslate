@@ -1,6 +1,7 @@
 "use client";
 
 import { StylePoster } from "@/components/style-poster";
+import { StylePreview } from "@/components/style-preview";
 import { TripOptions } from "@/components/trip-options";
 import { DEFAULT_PLAN, preferenceSchema } from "@/lib/planner";
 import { useRouter } from "next/navigation";
@@ -244,6 +245,7 @@ function NewDiaryForm() {
               </label>
             ))}
           </div>
+          <StylePreview style={style} place={placeName} />
           <StoryChoices style={style} story={story} onChange={setStory} />
         </fieldset>
       )}
