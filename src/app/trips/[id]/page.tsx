@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchRetry } from "@/lib/retry";
+
 import Link from "next/link";
 import { directionsUrl } from "@/lib/maps";
 import { useParams } from "next/navigation";
@@ -121,7 +123,7 @@ function Storyboard() {
       setSkippedState(readSkipped(id));
       setState("ready");
       if ((s.data ?? []).some((row) => (row as SceneRow).kept_photo_id)) {
-        const kept = await fetch(`/api/diaries/${id}/kept`)
+        const kept = await fetchRetry(`/api/diaries/${id}/kept`)
           .then((r) => r.json())
           .catch(() => null);
         if (alive && kept?.ok) setPhotos(kept.photos ?? {});

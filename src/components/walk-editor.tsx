@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchRetry } from "@/lib/retry";
+
 import { useEffect, useRef, useState } from "react";
 import {
   estimate,
@@ -162,7 +164,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
     if (!route.length) return false;
     setSave({ state: "saving" });
     const preferences = preferenceSchema.safeParse(plan);
-    const res = await fetch(`/api/diaries/${trip.id}/walk`, {
+    const res = await fetchRetry(`/api/diaries/${trip.id}/walk`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({

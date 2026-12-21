@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchRetry } from "@/lib/retry";
+
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { TripListSkeleton } from "@/components/skeleton";
@@ -53,7 +55,7 @@ function Library() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of a local preference
     setRemind(localStorage.getItem(REMIND_KEY) !== "off");
     void (async () => {
-      const res = await fetch("/api/library", { cache: "no-store" })
+      const res = await fetchRetry("/api/library", { cache: "no-store" })
         .then(async (r) => ({ ok: r.ok, body: await r.json().catch(() => null) }))
         .catch(() => null);
       if (res?.ok && res.body?.ok) return setTrips(res.body.trips as LibraryTrip[]);
@@ -72,7 +74,7 @@ function Library() {
     const favorite = !t.favorite;
     setStarError(null);
     setTrips((all) => all?.map((x) => (x.id === t.id ? { ...x, favorite } : x)) ?? null);
-    const res = await fetch(`/api/diaries/${t.id}/favorite`, {
+    const res = await fetchRetry(`/api/diaries/${t.id}/favorite`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ favorite }),

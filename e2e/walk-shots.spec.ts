@@ -66,13 +66,15 @@ test("walk: film strip, skip, scene navigation, retry, viewer, next stop", async
   await nav.getByRole("button", { name: /^Previous scene:/ }).click();
   await expect(nav.getByText(/^1 \/ \d+$/)).toBeVisible({ timeout: 30_000 });
 
-  // The first photo upload drops: the error offers "Try again with the same photo", which then works.
-  let dropped = false;
+  // The upload drops twice in a row (the automatic retry fails too): the traveller is told, with a retry button.
+  const drops = new Map<string, number>();
   await page.route(
     (url) => !url.pathname.startsWith("/api/") && url.origin !== new URL(base).origin,
     (route) => {
-      if (route.request().method() === "PUT" && !dropped) {
-        dropped = true;
+      const url = route.request().url().split("?")[0]!;
+      const total = [...drops.values()].reduce((a, b) => a + b, 0);
+      if (route.request().method() === "PUT" && !url.includes("-sm.") && total < 2) {
+        drops.set(url, (drops.get(url) ?? 0) + 1);
         return route.abort("connectionreset");
       }
       return route.continue();
@@ -80,7 +82,8 @@ test("walk: film strip, skip, scene navigation, retry, viewer, next stop", async
   );
   await page.locator('input[type="file"][accept^="image/jpeg"]').setInputFiles("e2e/fixtures/photo.jpg");
   await expect(page.getByText("The upload didn't finish. Check your connection and try again.")).toBeVisible({ timeout: 30_000 });
-  expect(dropped).toBe(true);
+  expect([...drops.values()]).toEqual([2]); // the same upload, tried twice
+  // "Try again with the same photo" then works.
   await page.getByRole("button", { name: "Try again with the same photo" }).click();
   await expect(page.getByRole("button", { name: "Use this take" })).toBeVisible({ timeout: 30_000 });
 

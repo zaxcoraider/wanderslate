@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchRetry } from "@/lib/retry";
+
 import { useEffect, useRef, useState } from "react";
 import type { BookEdits } from "@/lib/book-edits";
 import { COVER_DESIGNS, PAGE_DESIGNS, type EditableScene } from "@/lib/book";
@@ -35,7 +37,7 @@ export function BookEditor({
 
   useEffect(() => {
     let alive = true;
-    fetch(`/api/diaries/${tripId}/book-edits`)
+    fetchRetry(`/api/diaries/${tripId}/book-edits`)
       .then((r) => r.json())
       .then((json) => alive && setEdits(json?.ok ? json.edits : {}))
       .catch(() => alive && setState({ error: "We couldn't load your changes. Check your connection and try again." }));
@@ -59,7 +61,7 @@ export function BookEditor({
 
   async function save() {
     setState({ busy: true });
-    const res = await fetch(`/api/diaries/${tripId}/book-edits`, {
+    const res = await fetchRetry(`/api/diaries/${tripId}/book-edits`, {
       method: "PUT",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ edits }),

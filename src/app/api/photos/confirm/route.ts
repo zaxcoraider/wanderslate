@@ -30,6 +30,15 @@ export async function POST(request: Request) {
   const db = adminDb();
   const { data: scene } = await db.from("scenes").select("id").eq("id", scene_id).eq("user_id", user.id).maybeSingle();
   if (!scene) return fail(404, "not_found", "We couldn't find that scene.");
+
+  // Sent again after a lost answer (bad signal): this upload is already recorded, so answer the same way.
+  const { data: done } = await db.from("photos").select("id, kind").eq("s3_key", key).eq("user_id", user.id).maybeSingle();
+  if (done) {
+    const prior = done as { id: string; kind: string };
+    const { data: sc } = await db.from("scenes").select("kept_photo_id").eq("id", scene_id).eq("user_id", user.id).maybeSingle();
+    const kept = (sc as { kept_photo_id: string | null } | null)?.kept_photo_id === prior.id;
+    return ok({ photo_id: prior.id, kept, view_url: await presignView(prior.kind === "extra" ? smallKey(key) : key) });
+  }
   if (kind === "extra") {
     const { count } = await db.from("photos").select("id", { count: "exact", head: true }).eq("scene_id", scene_id).eq("user_id", user.id).eq("kind", "extra");
     if ((count ?? 0) >= EXTRAS_PER_SCENE) {

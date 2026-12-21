@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchRetry } from "@/lib/retry";
+
 import { PhotoError, preparePhoto } from "@/lib/prepare-photo";
 
 export type Prepared = Awaited<ReturnType<typeof preparePhoto>>;
@@ -22,10 +24,11 @@ export async function sendPrepared(sceneId: string, prepared: Prepared, kind: "t
   const total = prepared.blob.size + prepared.small.size;
   const sent = [0, 0];
   const tick = () => progress(`Uploading… ${Math.min(99, Math.round(((sent[0]! + sent[1]!) / total) * 100))}%`);
-  const puts = await Promise.all([
-    putWithProgress(link.url, prepared.blob, (n) => ((sent[0] = n), tick())),
-    putWithProgress(link.small_url, prepared.small, (n) => ((sent[1] = n), tick())),
-  ]);
+  // A PUT to the same signed link is safe to repeat: one more try each after a dropped connection.
+  const put = async (url: string, body: Blob, i: 0 | 1) =>
+    (await putWithProgress(url, body, (n) => ((sent[i] = n), tick()))) ||
+    (navigator.onLine !== false && (await new Promise((r) => setTimeout(r, 1500)), (sent[i] = 0), await putWithProgress(url, body, (n) => ((sent[i] = n), tick()))));
+  const puts = await Promise.all([put(link.url, prepared.blob, 0), put(link.small_url, prepared.small, 1)]);
   if (puts.some((okay) => !okay)) throw new PhotoError("The upload didn't finish. Check your connection and try again.", true);
   progress("Saving…");
   return postJson("/api/photos/confirm", {
@@ -52,7 +55,8 @@ function putWithProgress(url: string, body: Blob, onBytes: (n: number) => void) 
 }
 
 export async function postJson(url: string, body: unknown) {
-  const res = await fetch(url, {
+  // Asking for an upload link and confirming an upload are both safe to repeat (confirm answers the same way twice).
+  const res = await fetchRetry(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),

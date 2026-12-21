@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchRetry } from "@/lib/retry";
+
 import Link from "next/link";
 import { BookEditor } from "@/components/diary/book-editor";
 import { useParams } from "next/navigation";
@@ -186,7 +188,7 @@ function Viewer() {
 }
 
 async function fetchBook(id: string): Promise<State> {
-  const res = await fetch(`/api/diaries/${id}/book`).then((r) => r.json()).catch(() => null);
+  const res = await fetchRetry(`/api/diaries/${id}/book`).then((r) => r.json()).catch(() => null);
   if (!res?.ok) return { kind: "error", message: res?.message ?? "We couldn't load your storybook. Check your connection and try again." };
   return { kind: "ready", book: res.book, stale: !!res.stale, share: res.share };
 }
