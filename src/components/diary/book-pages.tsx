@@ -195,7 +195,13 @@ export function BookPageView({
               }
             >
               {page.names.map((n, i) => (
-                <li key={i}>{n}</li>
+                <li key={i} className={page.stickers?.[i] ? "bk-stop-art" : undefined}>
+                  {page.stickers?.[i] && (
+                    // eslint-disable-next-line @next/next/no-img-element -- landmark painting (places only)
+                    <img src={page.stickers[i]!} alt="" loading="eager" aria-hidden />
+                  )}
+                  {n}
+                </li>
               ))}
             </ol>
           </div>
@@ -218,6 +224,14 @@ export function BookPageView({
       return (
         <Page style={style} art={inside} design={design} label={`${w.part} ${page.act}`}>
           <div className="bk-inner bk-center">
+            {page.art && page.art.length > 0 && (
+              <div className="bk-chapter-art" aria-hidden>
+                {page.art.map((src, n) => (
+                  // eslint-disable-next-line @next/next/no-img-element -- landmark painting (places only)
+                  <img key={n} src={src} alt="" loading="eager" />
+                ))}
+              </div>
+            )}
             <p className="bk-kicker" style={{ fontSize: "4.4cqw" }}>
               {w.part} {ROMAN[page.act - 1]}
             </p>

@@ -5,6 +5,8 @@ import type { Book } from "@/lib/book";
 import { nextStart, pageCount, pageLabel, prevStart, readPlace, spreadPages, spreadStart } from "@/lib/book-reading";
 import { BookPageView } from "./book-pages";
 import { ExportPanel } from "./export-panel";
+import { PhotoZoom } from "./photo-zoom";
+import { Ambience } from "./ambience";
 import { diaryFontVars } from "./fonts";
 import "./diary.css";
 
@@ -52,6 +54,8 @@ export function Flipbook({ book, toolbar, placeKey, downloads }: { book: Book; t
   const start = useRef<number | null>(null);
   const reader = useRef<HTMLDivElement>(null);
   const contents = useRef<HTMLDetailsElement>(null);
+  const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
+  const touch = useRef(false);
   const locations = book.pages.flatMap((p) => (p.kind === "scene" ? [p.landmark] : []));
 
   const storeKey = placeKey ? `wanderslate:read:${placeKey}` : null;
@@ -107,7 +111,20 @@ export function Flipbook({ book, toolbar, placeKey, downloads }: { book: Book; t
       <div className="mx-auto w-full print:max-w-none" style={{ maxWidth: width }}>
         <div
           className={`relative touch-pan-y select-none ${two ? "grid grid-cols-2" : ""}`}
+          onClick={(e) => {
+            const el = e.target as HTMLElement;
+            // A photo opens full screen to zoom in.
+            const img = el.closest(".bk-photo img, .bk-extra img, .bk-polaroid img, .bk-cover-bleed img") as HTMLImageElement | null;
+            if (img?.currentSrc) return setZoom({ src: img.currentSrc, alt: img.alt || "Photo" });
+            // On a phone, a tap near the left or right edge turns the page (like a book app).
+            if (!touch.current || two || el.closest("a, button, input, textarea, select")) return;
+            const box = e.currentTarget.getBoundingClientRect();
+            const at = (e.clientX - box.left) / box.width;
+            if (at > 0.7) forward();
+            else if (at < 0.3) back();
+          }}
           onPointerDown={(e) => {
+            touch.current = e.pointerType !== "mouse";
             if (e.pointerType === "mouse") return;
             start.current = e.clientX;
           }}
@@ -181,10 +198,14 @@ export function Flipbook({ book, toolbar, placeKey, downloads }: { book: Book; t
             ))}
           </ol>
         </details>
-        <FullscreenButton reader={reader} full={full} />
+        <div className="flex items-center gap-4">
+          <Ambience style={book.style} />
+          <FullscreenButton reader={reader} full={full} />
+        </div>
       </div>
       {toolbar && !full && <div className="mx-auto mt-4 max-w-3xl print:hidden">{toolbar}</div>}
       {downloads && !full && <ExportPanel book={book} current={shown[0]} />}
+      {zoom && <PhotoZoom src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { applyEdits, readEdits, swapMain } from "@/lib/book-edits";
 
 import { createHash } from "node:crypto";
 import { generateText, Output } from "ai";
-import { ACT_HEADINGS, actStarts, type Book, type BookPage, type PhotoRef, type SceneLayout, type StoredPage } from "@/lib/book";
+import { ACT_HEADINGS, actStarts, type Book, type BookPage, type PhotoRef, type SceneLayout, type StoredPage, illustrate } from "@/lib/book";
 import { pickPhotos, type BookPhoto as PhotoRow } from "@/lib/kept-photos";
 import { type StoryStyle } from "@/lib/schemas";
 import { sceneTitle } from "@/lib/titles";
@@ -261,7 +261,7 @@ export async function loadBook(diaryId: string, mapSrc: string | null, forOwner 
     title: edits.title || dd.title,
     style: dd.style,
     place: dd.place_name,
-    pages: edited,
+    pages: illustrate(edited),
     mapSrc,
     art: { cover: art.cover, page: art.page },
     ...(edits.design ? { design: edits.design } : {}),

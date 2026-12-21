@@ -1,4 +1,4 @@
-import { ACT_HEADINGS, actStarts, type Book, type BookPage, type SceneLayout } from "./book";
+import { ACT_HEADINGS, actStarts, illustrate, type Book, type BookPage, type SceneLayout } from "./book";
 
 // The no-login demo storybook (phases.md, Phase 4): a Kyoto mystery along a real evening walk in Higashiyama.
 // Static data: no AI and no database at runtime. The art was made once by the app's own art pipeline
@@ -94,7 +94,7 @@ export function demoBook(): Book {
     title: "The lantern key",
     style: "mystery",
     place: "Kyoto, Japan",
-    pages,
+    pages: illustrate(pages),
     mapSrc: "/demo/map.jpg",
     art: { cover: `${ART}/cover.jpg`, page: `${ART}/page.jpg` },
     sample: true,

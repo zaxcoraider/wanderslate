@@ -1088,3 +1088,39 @@
 .bk-cover-minimal .bk-rule {
   margin-inline: 0;
 }
+
+/* Illustrated chapter openers and route stops: the landmark paintings the scenes already have. */
+.bk-chapter-art {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  margin-bottom: 4cqw;
+}
+.bk-chapter-art img {
+  width: 24cqw;
+  height: 24cqw;
+  object-fit: contain;
+  filter: drop-shadow(0 0.8cqw 1.2cqw rgb(0 0 0 / 0.18));
+}
+.bk-chapter-art img:nth-child(2) {
+  width: 30cqw;
+  height: 30cqw;
+  margin-inline: -3cqw;
+  z-index: 1;
+}
+.bk-stops li.bk-stop-art {
+  align-items: center;
+}
+.bk-stop-art img {
+  width: 8cqw;
+  height: 8cqw;
+  object-fit: contain;
+  flex: none;
+}
+
+/* Photos in the reader open full screen to zoom. */
+.book-reader .bk-photo img,
+.book-reader .bk-extra img,
+.book-reader .bk-polaroid img {
+  cursor: zoom-in;
+}

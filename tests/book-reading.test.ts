@@ -35,3 +35,21 @@ test("labels and saved places", () => {
   assert.equal(readPlace(null, 10), 0);
   assert.equal(readPlace("x", 10), 0);
 });
+
+test("chapters and the route page get the stops' own paintings", async () => {
+  const { illustrate } = await import("../src/lib/book");
+  type Pg = import("../src/lib/book").PageContent<string>;
+  const sc = (n: number, sticker: string | null): Pg => ({ kind: "scene", layout: "framed", scene: n, landmark: "L" + n, title: "t", caption: "c", dialogue: null, photo: null, sticker });
+  const out = illustrate<string>([
+    { kind: "map", points: [], names: ["L1", "L2", "L3"] },
+    { kind: "chapter", act: 1, heading: "A" },
+    sc(1, "s1"),
+    sc(2, null),
+    { kind: "chapter", act: 2, heading: "B" },
+    sc(3, "s3"),
+    { kind: "end", line: "x", place: "p", scenes: 3 },
+  ]);
+  assert.deepEqual((out[0] as { stickers?: unknown }).stickers, ["s1", null, "s3"]);
+  assert.deepEqual((out[1] as { art?: unknown }).art, ["s1"]);
+  assert.deepEqual((out[4] as { art?: unknown }).art, ["s3"]);
+});

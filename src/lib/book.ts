@@ -10,8 +10,8 @@ export type SceneLayout = "full" | "framed" | "bubble";
 
 export type PageContent<P> =
   | { kind: "cover"; title: string; quote: string; place: string; photo: P | null; /** The owner's cover design (missing = painted art). */ design?: CoverDesign }
-  | { kind: "map"; points: [number, number][]; names: string[] }
-  | { kind: "chapter"; act: number; heading: string }
+  | { kind: "map"; points: [number, number][]; names: string[]; /** Each stop's landmark painting (filled in when served). */ stickers?: (string | null)[] }
+  | { kind: "chapter"; act: number; heading: string; /** Paintings of this act's stops (filled in when served). */ art?: string[] }
   /** The owner's dedication, right after the cover (only when they wrote one). */
   | { kind: "dedication"; text: string }
   | {
@@ -100,4 +100,24 @@ export function coverPlaceSize(name: string, style: StoryStyle): string {
   const longest = Math.max(1, ...name.split(/\s+/).map((w) => w.length));
   const fit = 58 / (longest * PLACE_LETTER_EM[style] * 1.1);
   return `${Math.min(byCount, Math.floor(fit * 10) / 10)}cqw`;
+}
+
+/**
+ * Illustrated chapter and route pages from the landmark paintings the scenes already have (no extra AI):
+ * a chapter shows up to three paintings of its own stops; the route page puts each stop's painting by its name.
+ */
+export function illustrate<P>(pages: PageContent<P>[]): PageContent<P>[] {
+  const stickerOf = (p: PageContent<P>) => (p.kind === "scene" ? (p.sticker ?? null) : null);
+  const scenes = pages.filter((p) => p.kind === "scene");
+  return pages.map((p, i) => {
+    if (p.kind === "map") return { ...p, stickers: p.names.map((_, n) => (scenes[n] ? stickerOf(scenes[n]!) : null)) };
+    if (p.kind !== "chapter") return p;
+    const art: string[] = [];
+    for (const q of pages.slice(i + 1)) {
+      if (q.kind === "chapter" || q.kind === "end") break;
+      const s = stickerOf(q);
+      if (s && art.length < 3) art.push(s);
+    }
+    return art.length ? { ...p, art } : p;
+  });
 }
