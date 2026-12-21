@@ -151,13 +151,13 @@ export function playScore(ctx: AudioContext, out: AudioNode, style: StoryStyle, 
  */
 export function mixBus(ctx: AudioContext, out: AudioNode, lines: { start: number; end: number }[]): { music: AudioNode; voice: AudioNode } {
   const limiter = ctx.createDynamicsCompressor();
-  limiter.threshold.value = -10;
+  limiter.threshold.value = -12;
   limiter.knee.value = 6;
-  limiter.ratio.value = 8;
-  limiter.attack.value = 0.003;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.001;
   limiter.release.value = 0.2;
   const makeup = ctx.createGain();
-  makeup.gain.value = 1.6;
+  makeup.gain.value = 1.2;
   limiter.connect(makeup).connect(out);
 
   const music = ctx.createGain();
