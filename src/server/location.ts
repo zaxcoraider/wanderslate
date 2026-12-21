@@ -410,3 +410,24 @@ export async function placeHours(placeId: string): Promise<string[] | null> {
   await db.from("ai_cache").upsert({ hash, kind: "hours", model_id: "amazon-location", response_json: { hours } }, { onConflict: "hash" });
   return hours;
 }
+
+const countrySchema = z.object({
+  ResultItems: z.array(z.object({ Address: z.object({ Country: z.object({ Name: z.string().max(80) }).partial().optional() }).partial().optional() })).default([]),
+});
+
+/** The country a trip's place is in ("Hong Kong SAR" → "Hong Kong"), cached for good per place (ai_cache, kind "country"). */
+export async function countryOf(place: string, position: LngLat | null): Promise<string | null> {
+  const hash = createHash("sha256").update(JSON.stringify(["country", place.toLowerCase(), position?.map((n) => Math.round(n * 10) / 10)])).digest("hex");
+  const db = adminDb();
+  const { data: hit } = await db.from("ai_cache").select("response_json").eq("hash", hash).maybeSingle();
+  if (hit) return (hit as { response_json: { country: string | null } }).response_json?.country ?? null;
+  const data = await call(
+    "places",
+    "geocode",
+    { QueryText: place, MaxResults: 1, Language: "en", ...(position ? { BiasPosition: position } : {}) },
+    countrySchema,
+  );
+  const country = data.ResultItems[0]?.Address?.Country?.Name ?? null;
+  await db.from("ai_cache").upsert({ hash, kind: "country", model_id: "amazon-location", response_json: { country } }, { onConflict: "hash" });
+  return country;
+}
