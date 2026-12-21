@@ -120,14 +120,18 @@ export async function saveTripOffline(diary: DiaryRow, scenes: SceneRow[], progr
 
   const old = readOfflineTrip(id);
   const trips = await caches.open(TRIPS_CACHE);
-  if (list?.ok) await trips.put("/trips", list);
   const statics = await caches.open(STATIC_CACHE);
+  const code = new Set<string>();
+  if (list?.ok) {
+    // My trips' own code too, or the saved page can't start with no signal after an update.
+    for (const m of (await list.clone().text()).matchAll(/\/_next\/static\/[^"'\\\s)]+/g)) code.add(m[0]);
+    await trips.put("/trips", list);
+  }
   for (const url of old?.cached ?? []) await trips.delete(url, { ignoreSearch: true });
 
   const total = pages.length + pictures.size;
   let done = 0;
   const cached: string[] = [];
-  const code = new Set<string>();
   for (const page of pages) {
     const res = await fetch(page, { credentials: "same-origin" });
     if (!res.ok) throw new Error("Couldn't save the trip pages. Check your signal and try again.");
