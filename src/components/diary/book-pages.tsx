@@ -94,8 +94,18 @@ export function BookPageView({
       const name = shortPlace(page.place);
       const size = coverPlaceSize(name, style);
       return (
-        <Page style={style} art={art.cover} label="Cover">
-          <div className={`bk-cover-inner ${art.cover ? "bk-cover-art" : ""}`}>
+        <Page
+          style={style}
+          art={page.design === "photo" || page.design === "minimal" ? null : art.cover}
+          label="Cover"
+          extra={page.design ? `bk-cover-${page.design}` : ""}
+        >
+          {page.design === "photo" && page.photo && (
+            <div className="bk-cover-bleed" aria-hidden>
+              <Img photo={page.photo} alt="" />
+            </div>
+          )}
+          <div className={`bk-cover-inner ${art.cover && !page.design ? "bk-cover-art" : ""}`}>
             <p className="bk-kicker">{w.genre}</p>
             <h2
               className="bk-place"
@@ -112,7 +122,7 @@ export function BookPageView({
             >
               {page.title}
             </p>
-            {page.photo && (
+            {page.photo && page.design !== "photo" && (
               <div className="bk-polaroid">
                 <Img photo={page.photo} alt={`Cover photo: ${page.title}`} />
               </div>
@@ -331,7 +341,7 @@ export function BookPageView({
             <dl style={{ display: "grid", gap: "2.8cqw" }}>
               <div>
                 <dt>Starring</dt>
-                <dd>You</dd>
+                <dd>{page.starring || "You"}</dd>
               </div>
               {locations.length > 0 && (
                 <div>

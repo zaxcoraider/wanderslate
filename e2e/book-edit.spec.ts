@@ -66,6 +66,9 @@ test("edit the storybook: title, cover, dedication, memory, hidden scene, ending
   await sceneBox(3).getByLabel("Show this scene in the book").uncheck();
   await editor.getByLabel(/^Ending message/).fill("Same time next year?");
   await editor.getByText("Scrapbook", { exact: true }).click();
+  await editor.getByRole("radio", { name: "Your photo", exact: true }).click();
+  await editor.getByLabel(/^Starring/).fill("Mia and Joe");
+  await editor.getByLabel(/^Everyone named here has agreed/).check();
   await editor.screenshot({ path: out + "-editor.png" });
   await editor.getByRole("button", { name: "Save changes" }).click();
   await expect(editor.getByText("Saved. Your storybook shows your changes.")).toBeVisible({ timeout: 30_000 });
@@ -84,6 +87,12 @@ test("edit the storybook: title, cover, dedication, memory, hidden scene, ending
   await page.getByRole("region", { name: "Scene 1", exact: true }).screenshot({ path: out + "-memory.png" });
   await turnTo(page, "End credits");
   await expect(page.getByText("Same time next year?")).toBeVisible();
+  await expect(page.getByText("Mia and Joe")).toBeVisible();
+  await page.getByRole("region", { name: "End credits" }).screenshot({ path: out + "-credits.png" });
+  await page.getByText("Contents", { exact: true }).click();
+  await page.getByRole("list", { name: "Contents" }).getByRole("button").first().click();
+  await expect(page.locator("section.bk-cover-photo .bk-cover-bleed img")).toHaveCount(1);
+  await page.getByRole("region", { name: "Cover" }).screenshot({ path: out + "-cover-photo.png" });
 
   // "Make it again" keeps every change.
   const remade = page.waitForResponse((r) => r.url().includes("/assemble") && r.request().method() === "POST", { timeout: 90_000 });

@@ -77,3 +77,26 @@ test("page design: kept when chosen, classic is the default, unknown designs are
   assert.deepEqual(tidyEdits({ design: "classic" }), {});
   assert.deepEqual(readEdits({ design: "neon" }), {});
 });
+
+test("credits show names only with consent; cover design and main photo are applied", async () => {
+  const { applyEdits, swapMain, tidyEdits } = await import("../src/lib/book-edits");
+  type P = string;
+  const pages = [
+    { kind: "cover" as const, title: "T", quote: "q", place: "Rome", photo: "a" as P | null },
+    { kind: "scene" as const, layout: "framed" as const, scene: 1, landmark: "L", title: "t", caption: "c", dialogue: null, photo: "a" as P | null, extras: ["x1", "x2"] },
+    { kind: "end" as const, line: "l", place: "Rome", scenes: 1 },
+  ];
+  const noConsent = applyEdits(pages, tidyEdits({ starring: "Mia and Joe" }));
+  assert.equal((noConsent.at(-1) as { starring?: string }).starring, undefined);
+  const consent = applyEdits(pages, tidyEdits({ starring: "Mia and Joe", starringConsent: true, cover: "photo", scenes: { "1": { main: 2 } } }));
+  assert.equal((consent.at(-1) as { starring?: string }).starring, "Mia and Joe");
+  assert.equal((consent[0] as { design?: string }).design, "photo");
+  const scene = consent[1] as { photo: P; extras: P[] };
+  assert.equal(scene.photo, "x2");
+  assert.deepEqual(scene.extras, ["x1", "a"]);
+  // Out-of-range choice or no extras: nothing moves.
+  assert.deepEqual(swapMain("a", ["x1"], 3), { photo: "a", extras: ["x1"] });
+  assert.deepEqual(swapMain("a", undefined, 1), { photo: "a" });
+  // Consent without names is dropped; "art" is the default and not stored.
+  assert.deepEqual(tidyEdits({ starringConsent: true, cover: "art" }), {});
+});

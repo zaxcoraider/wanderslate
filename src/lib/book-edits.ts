@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PAGE_DESIGNS, type PageContent, type PageDesign } from "./book";
+import { COVER_DESIGNS, PAGE_DESIGNS, type CoverDesign, type PageContent, type PageDesign } from "./book";
 
 // The owner's own changes to a storybook. Stored apart from the generated pages (diaries.book_edits) and laid
 // over them every time the book is served, so "Update storybook" (new photos, new captions) never wipes them.
@@ -15,6 +15,8 @@ export const sceneEditSchema = z.object({
   caption: text(400).optional(),
   dialogue: text(160).optional(),
   memory: text(400).optional(),
+  /** Main photo: 0 = the kept take, n = extra shot n (the kept take then joins the extras). */
+  main: z.number().int().min(0).max(4).optional(),
 });
 
 export const bookEditsSchema = z.object({
@@ -29,6 +31,10 @@ export const bookEditsSchema = z.object({
   hideEmpty: z.boolean().optional(),
   scenes: z.record(z.string().regex(/^\d{1,2}$/), sceneEditSchema).optional(),
   design: z.enum(PAGE_DESIGNS.map((d) => d.id) as [PageDesign, ...PageDesign[]]).optional(),
+  cover: z.enum(COVER_DESIGNS.map((d) => d.id) as [CoverDesign, ...CoverDesign[]]).optional(),
+  /** Names for "Starring" in the end credits. Shown only when starringConsent is true. */
+  starring: text(120).optional(),
+  starringConsent: z.boolean().optional(),
 });
 export type BookEdits = z.infer<typeof bookEditsSchema>;
 
@@ -47,8 +53,11 @@ export function tidyEdits(e: BookEdits): BookEdits {
   if (e.hidden?.length) out.hidden = [...new Set(e.hidden)].sort((a, b) => a - b);
   if (e.hideEmpty) out.hideEmpty = true;
   if (e.design && e.design !== "classic") out.design = e.design;
+  if (e.cover && e.cover !== "art") out.cover = e.cover;
+  if (e.starring) out.starring = e.starring;
+  if (e.starring && e.starringConsent) out.starringConsent = true;
   const scenes = Object.entries(e.scenes ?? {}).flatMap(([n, s]) => {
-    const kept = Object.fromEntries(Object.entries(s).filter(([, v]) => v));
+    const kept = Object.fromEntries(Object.entries(s).filter(([, v]) => (typeof v === "number" ? v > 0 : v)));
     return Object.keys(kept).length ? [[n, kept] as const] : [];
   });
   if (scenes.length) out.scenes = Object.fromEntries(scenes);
@@ -79,12 +88,13 @@ export function applyEdits<P>(pages: PageContent<P>[], edits: BookEdits, coverPh
   for (const p of withScenes) {
     if (p.kind === "cover") {
       const chosen = edits.coverScene ? coverPhoto?.(edits.coverScene) : undefined;
-      out.push({ ...p, title: edits.title || p.title, photo: chosen ?? p.photo });
+      out.push({ ...p, title: edits.title || p.title, photo: chosen ?? p.photo, ...(edits.cover ? { design: edits.cover } : {}) });
       if (edits.dedication) out.push({ kind: "dedication", text: edits.dedication });
     } else if (p.kind === "scene") {
       const e = edits.scenes?.[String(p.scene)];
       out.push({
         ...p,
+        ...swapMain(p.photo, p.extras, e?.main),
         caption: e?.caption || p.caption,
         dialogue: e?.dialogue || p.dialogue,
         ...(e?.memory ? { memory: e.memory } : {}),
@@ -92,8 +102,22 @@ export function applyEdits<P>(pages: PageContent<P>[], edits: BookEdits, coverPh
         layout: p.layout === "bubble" && !(e?.dialogue || p.dialogue) ? "framed" : p.layout,
       });
     } else if (p.kind === "end") {
-      out.push({ ...p, scenes, ...(edits.ending ? { message: edits.ending } : {}) });
+      out.push({
+        ...p,
+        scenes,
+        ...(edits.ending ? { message: edits.ending } : {}),
+        ...(edits.starring && edits.starringConsent ? { starring: edits.starring } : {}),
+      });
     } else out.push(p);
   }
   return out;
+}
+
+/** The owner's chosen main photo: extra shot n moves into the big frame and the kept take takes its place in the strip. */
+export function swapMain<P>(photo: P | null, extras: P[] | undefined, main: number | undefined): { photo: P | null; extras?: P[] } {
+  if (!main || !extras || !photo || main > extras.length) return { photo, ...(extras ? { extras } : {}) };
+  const strip = [...extras];
+  const chosen = strip[main - 1]!;
+  strip[main - 1] = photo;
+  return { photo: chosen, extras: strip };
 }

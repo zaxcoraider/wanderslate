@@ -1,5 +1,5 @@
 import "server-only";
-import { applyEdits, readEdits } from "@/lib/book-edits";
+import { applyEdits, readEdits, swapMain } from "@/lib/book-edits";
 
 import { createHash } from "node:crypto";
 import { generateText, Output } from "ai";
@@ -252,10 +252,10 @@ export async function loadBook(diaryId: string, mapSrc: string | null, forOwner 
   const sceneOf = (n: number) => pages.find((p) => p.kind === "scene" && p.scene === n);
   const edited = applyEdits(pages, edits, (n) => {
     const p = sceneOf(n);
-    return p?.kind === "scene" ? p.photo : null;
+    return p?.kind === "scene" ? swapMain(p.photo, p.extras, edits.scenes?.[String(n)]?.main).photo : null;
   });
   const editable = forOwner
-    ? pages.flatMap((p) => (p.kind === "scene" ? [{ scene: p.scene, landmark: p.landmark, caption: p.caption, dialogue: p.dialogue, photo: p.photo }] : []))
+    ? pages.flatMap((p) => (p.kind === "scene" ? [{ scene: p.scene, landmark: p.landmark, caption: p.caption, dialogue: p.dialogue, photo: p.photo, extras: p.extras ?? [] }] : []))
     : undefined;
   return {
     title: edits.title || dd.title,

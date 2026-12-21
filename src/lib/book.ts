@@ -9,7 +9,7 @@ export type PhotoView = { url: string; width: number; height: number };
 export type SceneLayout = "full" | "framed" | "bubble";
 
 export type PageContent<P> =
-  | { kind: "cover"; title: string; quote: string; place: string; photo: P | null }
+  | { kind: "cover"; title: string; quote: string; place: string; photo: P | null; /** The owner's cover design (missing = painted art). */ design?: CoverDesign }
   | { kind: "map"; points: [number, number][]; names: string[] }
   | { kind: "chapter"; act: number; heading: string }
   /** The owner's dedication, right after the cover (only when they wrote one). */
@@ -31,9 +31,17 @@ export type PageContent<P> =
       /** The owner's own memory of this stop, as a handwritten note. */
       memory?: string;
     }
-  | { kind: "end"; line: string; place: string; scenes: number; /** The owner's ending message. */ message?: string };
+  | { kind: "end"; line: string; place: string; scenes: number; /** The owner's ending message. */ message?: string; /** Names in the credits, only with the owner's explicit consent. */ starring?: string };
 
 export type StoredPage = PageContent<PhotoRef>;
+
+/** Cover looks: the style's painted frame, your photo full-bleed under the title, or quiet type with a small photo. */
+export const COVER_DESIGNS = [
+  { id: "art", name: "Painted", hint: "The style's painted frame" },
+  { id: "photo", name: "Your photo", hint: "Your photo fills the cover" },
+  { id: "minimal", name: "Minimal", hint: "Big type, small photo" },
+] as const;
+export type CoverDesign = (typeof COVER_DESIGNS)[number]["id"];
 
 /** How the inside pages look. The cover always keeps the style's own art. */
 export const PAGE_DESIGNS = [
@@ -45,7 +53,7 @@ export const PAGE_DESIGNS = [
   { id: "comic", name: "Comic", hint: "Bold panels, speech bubbles, caption boxes" },
 ] as const;
 export type PageDesign = (typeof PAGE_DESIGNS)[number]["id"];
-export type EditableScene = { scene: number; landmark: string; caption: string; dialogue: string | null; photo: PhotoView | null };
+export type EditableScene = { scene: number; landmark: string; caption: string; dialogue: string | null; photo: PhotoView | null; /** Extra shots, in the order they were added (main photo choice swaps one in). */ extras?: PhotoView[] };
 export type BookPage = PageContent<PhotoView>;
 
 export type Book = {

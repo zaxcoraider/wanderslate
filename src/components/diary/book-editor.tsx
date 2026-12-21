@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { BookEdits } from "@/lib/book-edits";
-import { PAGE_DESIGNS, type EditableScene } from "@/lib/book";
+import { COVER_DESIGNS, PAGE_DESIGNS, type EditableScene } from "@/lib/book";
 
 type SceneEdit = NonNullable<BookEdits["scenes"]>[string];
 
@@ -113,6 +113,30 @@ export function BookEditor({
       )}
 
       <fieldset className="min-w-0 space-y-2 text-sm">
+        <legend className="font-bold">Cover design</legend>
+        <div role="radiogroup" aria-label="Cover design" className="flex flex-wrap gap-2">
+          {COVER_DESIGNS.map((d) => {
+            const on = (edits.cover ?? "art") === d.id;
+            const needsPhoto = d.id !== "art" && withPhotos.length === 0;
+            return (
+              <button
+                key={d.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                disabled={needsPhoto}
+                title={needsPhoto ? "Needs at least one photo" : d.hint}
+                onClick={() => set({ cover: d.id })}
+                className={`rounded-full border-2 px-4 py-1.5 font-bold disabled:opacity-40 ${on ? "border-ink bg-tape" : "border-board/60 bg-white"}`}
+              >
+                {d.name}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <fieldset className="min-w-0 space-y-2 text-sm">
         <legend className="font-bold">Page design</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {PAGE_DESIGNS.map((d) => {
@@ -174,6 +198,30 @@ export function BookEditor({
                   <input type="checkbox" className="size-5" checked={!hidden.has(s.scene)} onChange={() => toggleHidden(s.scene)} />
                   Show this scene in the book
                 </label>
+                {s.photo && (s.extras?.length ?? 0) > 0 && (
+                  <fieldset className="min-w-0 space-y-1 text-sm">
+                    <legend className="font-bold">Main photo</legend>
+                    <div className="flex gap-2 overflow-x-auto pb-1">
+                      {[s.photo, ...(s.extras ?? [])].map((ph, n) => {
+                        const on = (e.main ?? 0) === n;
+                        return (
+                          <button
+                            type="button"
+                            key={ph.url}
+                            aria-pressed={on}
+                            aria-label={n ? `Use extra shot ${n} as the main photo` : "Use your kept take as the main photo"}
+                            onClick={() => setScene(s.scene, { main: n })}
+                            className={`shrink-0 rounded border-2 p-0.5 ${on ? "border-ink shadow-[0_0_0_3px_var(--color-tape)]" : "border-board/50"}`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element -- signed owner-only photo */}
+                            <img src={ph.url} alt="" className="size-16 rounded-sm object-cover" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-xs text-slate">The others stay in the small strip under it.</p>
+                  </fieldset>
+                )}
                 <label className="block space-y-1 text-sm">
                   <span className="font-bold">Caption</span>
                   <textarea
@@ -223,6 +271,31 @@ export function BookEditor({
           onChange={(e) => set({ ending: e.target.value })}
         />
       </label>
+
+      <fieldset className="min-w-0 space-y-2 text-sm">
+        <legend className="font-bold">Credits</legend>
+        <label className="block space-y-1">
+          <span>Starring</span> <span className="text-slate">(leave empty for &ldquo;You&rdquo;)</span>
+          <input
+            className={field}
+            maxLength={120}
+            placeholder="Mia, Arjun and Grandpa Joe"
+            value={edits.starring ?? ""}
+            onChange={(e) => set({ starring: e.target.value, ...(e.target.value ? {} : { starringConsent: false }) })}
+          />
+        </label>
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-5 shrink-0"
+            checked={!!edits.starringConsent}
+            disabled={!edits.starring}
+            onChange={(e) => set({ starringConsent: e.target.checked })}
+          />
+          <span>Everyone named here has agreed to appear in the credits. Anyone you share the book with will see these names.</span>
+        </label>
+        {edits.starring && !edits.starringConsent && <p className="notice text-xs">Names show only after you tick the box.</p>}
+      </fieldset>
 
       <div aria-live="polite" className="min-h-5 text-sm">
         {state.error && (
