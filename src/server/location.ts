@@ -5,6 +5,7 @@ import { z } from "zod";
 import { adminDb } from "./db";
 import { dropStacked, fitMap, simplifyLine, MAP_SIZES, zoomFor2x, type MapShape } from "@/lib/map-fit";
 import { looksTransliterated, ORGANISATION_NAME, STREET_NAME } from "@/lib/landmark-names";
+import { memo } from "@/lib/memo";
 import { CANDIDATE_LIMIT, CANDIDATE_RADIUS_M, LOCATION_REGION, LOCATION_TIMEOUT_MS } from "./config";
 
 // Amazon Location Service (Places v2 + Routes v2) through its REST API with a restricted
@@ -438,11 +439,14 @@ const countrySchema = z.object({
 });
 
 /** The country a trip's place is in ("Hong Kong SAR" → "Hong Kong"), cached for good per place (ai_cache, kind "country"). */
+const countries = memo<string | null>();
+
 export async function countryOf(place: string, position: LngLat | null): Promise<string | null> {
   const hash = createHash("sha256").update(JSON.stringify(["country", place.toLowerCase(), position?.map((n) => Math.round(n * 10) / 10)])).digest("hex");
+  if (countries.has(hash)) return countries.get(hash)!;
   const db = adminDb();
   const { data: hit } = await db.from("ai_cache").select("response_json").eq("hash", hash).maybeSingle();
-  if (hit) return (hit as { response_json: { country: string | null } }).response_json?.country ?? null;
+  if (hit) return countries.set(hash, (hit as { response_json: { country: string | null } }).response_json?.country ?? null);
   const data = await call(
     "places",
     "geocode",
@@ -451,5 +455,5 @@ export async function countryOf(place: string, position: LngLat | null): Promise
   );
   const country = data.ResultItems[0]?.Address?.Country?.Name ?? null;
   await db.from("ai_cache").upsert({ hash, kind: "country", model_id: "amazon-location", response_json: { country } }, { onConflict: "hash" });
-  return country;
+  return countries.set(hash, country);
 }

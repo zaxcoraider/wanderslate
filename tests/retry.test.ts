@@ -36,3 +36,15 @@ test("gives up after the last try with the last answer or error", async () => {
   await assert.rejects(fetchRetry("/x", undefined, { delays: [1, 1] }), TypeError);
   assert.equal(calls.length, 3);
 });
+
+test("memo keeps answers, including null and false, and drops the oldest past its size", async () => {
+  const { memo } = await import("../src/lib/memo");
+  const m = memo<string | null | boolean>(2);
+  assert.equal(m.set("a", null), null);
+  m.set("b", false);
+  assert.equal(m.has("a"), true);
+  assert.equal(m.get("b"), false);
+  m.set("c", "x");
+  assert.equal(m.has("a"), false);
+  assert.equal(m.get("c"), "x");
+});

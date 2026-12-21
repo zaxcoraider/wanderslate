@@ -2,6 +2,7 @@ import "server-only";
 
 import jpeg from "jpeg-js";
 import { PNG } from "pngjs";
+import UPNG from "upng-js";
 
 // Shrinks AI page art into a small JPEG. Pure JavaScript, so it runs the same on any server.
 // Used only on generated art, never on people's photos (those are never edited).
@@ -125,5 +126,11 @@ export function stickerCutout(bytes: Uint8Array, maxW: number): Uint8Array {
     const from = (y * w + minX) * 4;
     Buffer.from(data.buffer, data.byteOffset + from, (maxX - minX + 1) * 4).copy(out.data, (y - minY) * out.width * 4);
   }
-  return new Uint8Array(PNG.sync.write(out));
+  return smallPng(out.data, out.width, out.height);
+}
+
+/** A 256-colour PNG with transparency: about a quarter of the size, and looks the same at sticker size. */
+export function smallPng(rgba: Uint8Array, width: number, height: number): Uint8Array {
+  const copy = new Uint8Array(rgba); // UPNG wants its own ArrayBuffer of exactly this image
+  return new Uint8Array(UPNG.encode([copy.buffer], width, height, 256));
 }

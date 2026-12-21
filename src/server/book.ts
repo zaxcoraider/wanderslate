@@ -13,6 +13,7 @@ import { bookArt, stickerKey } from "./art";
 import { AI_TIMEOUT_MS, CAPTION_PROMPT_VERSION } from "./config";
 import { adminDb } from "./db";
 import { captionsPrompt, captionsSchema, tidyCaption, type Captions, type SceneForCaption } from "./prompts/captions";
+import { memo } from "@/lib/memo";
 import { headObject, presignView, smallKey } from "./storage";
 
 type DiaryRow = { id: string; title: string; style: StoryStyle; place_name: string; cover_quote: string | null };
@@ -86,13 +87,22 @@ async function writeCaptions(
   return { captions: fallback, source: "template", cost };
 }
 
+const smallCopies = memo<boolean>(5000);
+
 async function photoRef(p: PhotoRow | undefined): Promise<PhotoRef | null> {
   if (!p) return null;
-  // Photos from before Phase 3 have no small copy; the viewer then uses the full photo.
-  const small = await headObject(smallKey(p.s3_key)).then(
-    () => true,
-    () => false,
-  );
+  // Photos from before Phase 3 have no small copy; the viewer then uses the full photo. The answer never changes
+  // for a photo, so each server checks storage once per photo, not on every storybook load.
+  const known = smallCopies.get(p.s3_key);
+  const small =
+    known ??
+    smallCopies.set(
+      p.s3_key,
+      await headObject(smallKey(p.s3_key)).then(
+        () => true,
+        () => false,
+      ),
+    );
   return { key: p.s3_key, small, width: p.width ?? 4, height: p.height ?? 5 };
 }
 
