@@ -96,6 +96,7 @@ export async function loadLibrary(userId: string): Promise<LibraryTrip[]> {
         shot: photos.length,
         favorite: r.favorite,
         cover: coverKey && storageConfigured() ? await presignView(smallKey(coverKey)).catch(() => null) : null,
+        coverFull: coverKey && storageConfigured() ? await presignView(coverKey).catch(() => null) : null,
         createdAt: r.created_at,
         updatedAt: r.updated_at,
       };

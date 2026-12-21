@@ -13,6 +13,8 @@ export type LibraryTrip = {
   shot: number;
   favorite: boolean;
   cover: string | null;
+  /** The full-size photo, for older photos that have no small copy. */
+  coverFull?: string | null;
   createdAt: string;
   updatedAt: string;
 };
