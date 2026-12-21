@@ -184,19 +184,19 @@ function NewDiaryForm() {
             <div className="flex items-center gap-4">
               <button
                 type="button"
-                className="btn-secondary w-11 px-0"
+                className="btn-secondary w-11 shrink-0 px-0"
                 aria-label="Fewer scenes"
                 disabled={scenes <= SCENE_MIN}
                 onClick={() => setScenes((n) => n - 1)}
               >
                 −
               </button>
-              <output className="title w-10 text-center text-2xl" aria-live="polite">
+              <output className="title w-10 shrink-0 text-center text-2xl" aria-live="polite">
                 {scenes}
               </output>
               <button
                 type="button"
-                className="btn-secondary w-11 px-0"
+                className="btn-secondary w-11 shrink-0 px-0"
                 aria-label="More scenes"
                 disabled={scenes >= SCENE_MAX}
                 onClick={() => setScenes((n) => n + 1)}
