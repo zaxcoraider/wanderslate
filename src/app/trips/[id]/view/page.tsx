@@ -138,6 +138,7 @@ function Viewer() {
       <Flipbook placeKey={`trip-${id}`}
         book={book}
         downloads
+        trailer="save"
         toolbar={
           <div className="space-y-3">
             <button type="button" className="btn-primary w-full" onClick={() => setEditing(true)} disabled={!!busy || editing || !book.editable}>

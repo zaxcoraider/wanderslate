@@ -1,4 +1,5 @@
 import "server-only";
+import { ROLES } from "@/lib/planner";
 import { applyEdits, readEdits, swapMain } from "@/lib/book-edits";
 
 import { createHash } from "node:crypto";
@@ -208,7 +209,7 @@ async function viewPhoto(p: PhotoRef | null) {
 export async function loadBook(diaryId: string, mapSrc: string | null, forOwner = false): Promise<Book | null> {
   const db = adminDb();
   const [{ data: diary }, { data: rows }, { data: sceneRows }, art] = await Promise.all([
-    db.from("diaries").select("title, style, place_name, user_id, book_edits").eq("id", diaryId).maybeSingle(),
+    db.from("diaries").select("title, style, place_name, user_id, book_edits, preferences").eq("id", diaryId).maybeSingle(),
     db.from("pages").select("content_json").eq("diary_id", diaryId).order("order_index"),
     db.from("scenes").select("id, user_id, kept_photo_id, order_index, landmark_lat, landmark_lng").eq("diary_id", diaryId).order("order_index"),
     bookArt(diaryId).catch(() => ({ cover: null, page: null, stickers: {} as Record<string, string> })),
@@ -246,7 +247,11 @@ export async function loadBook(diaryId: string, mapSrc: string | null, forOwner 
       return p;
     }),
   );
-  const dd = diary as { title: string; style: StoryStyle; place_name: string; book_edits: unknown };
+  const dd = diary as { title: string; style: StoryStyle; place_name: string; book_edits: unknown; preferences: unknown };
+  // Roles only (never names) so a shared book or trailer can say "Starring the Detective and the Lookout".
+  const roles = (dd.preferences as { cast?: { role?: unknown }[] } | null)?.cast
+    ?.map((c) => c.role)
+    .filter((r): r is string => typeof r === "string" && (ROLES as readonly string[]).includes(r));
   // The owner's edits go over the generated pages every time, so re-making the book never loses them.
   const edits = readEdits(dd.book_edits);
   const sceneOf = (n: number) => pages.find((p) => p.kind === "scene" && p.scene === n);
@@ -266,5 +271,6 @@ export async function loadBook(diaryId: string, mapSrc: string | null, forOwner 
     art: { cover: art.cover, page: art.page },
     ...(edits.design ? { design: edits.design } : {}),
     ...(editable ? { editable } : {}),
+    ...(roles?.length ? { cast: roles } : {}),
   };
 }

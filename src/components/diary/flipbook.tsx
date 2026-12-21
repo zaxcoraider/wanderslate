@@ -7,6 +7,7 @@ import { BookPageView } from "./book-pages";
 import { ExportPanel } from "./export-panel";
 import { PhotoZoom } from "./photo-zoom";
 import { Ambience } from "./ambience";
+import { TrailerPanel } from "./trailer-panel";
 import { diaryFontVars } from "./fonts";
 import "./diary.css";
 
@@ -43,7 +44,21 @@ const canFullscreen = () => typeof document !== "undefined" && !!document.fullsc
  * a contents list, full screen, and it reopens where you stopped reading (when given a placeKey).
  * Every page is in the page (hidden on screen), so printing gives the whole book as A5 sheets.
  */
-export function Flipbook({ book, toolbar, placeKey, downloads }: { book: Book; toolbar?: ReactNode; placeKey?: string; /** Show the download panel (PDF, pictures, Instagram). */ downloads?: boolean }) {
+export function Flipbook({
+  book,
+  toolbar,
+  placeKey,
+  downloads,
+  trailer,
+}: {
+  book: Book;
+  toolbar?: ReactNode;
+  placeKey?: string;
+  /** Show the download panel (PDF, pictures, Instagram). */
+  downloads?: boolean;
+  /** The trailer: "save" lets the reader save it as a video, "play" only plays it (shared links). */
+  trailer?: "save" | "play";
+}) {
   const total = book.pages.length;
   const two = useWide();
   const full = useFullscreen();
@@ -205,6 +220,7 @@ export function Flipbook({ book, toolbar, placeKey, downloads }: { book: Book; t
       </div>
       {toolbar && !full && <div className="mx-auto mt-4 max-w-3xl print:hidden">{toolbar}</div>}
       {downloads && !full && <ExportPanel book={book} current={shown[0]} />}
+      {trailer && !full && <TrailerPanel book={book} canSave={trailer === "save"} />}
       {zoom && <PhotoZoom src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
     </div>
   );

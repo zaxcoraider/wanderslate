@@ -69,6 +69,8 @@ export type Book = {
   sample?: boolean;
   /** The owner's chosen page design (missing = classic). */
   design?: PageDesign;
+  /** The cast's roles from Start a trip ("Detective", "Lookout"), never their names. */
+  cast?: string[];
   /** Owner only: every scene as generated (before their edits), for the book editor. */
   editable?: EditableScene[];
 };

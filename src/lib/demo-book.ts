@@ -95,6 +95,7 @@ export function demoBook(): Book {
     style: "mystery",
     place: "Kyoto, Japan",
     pages: illustrate(pages),
+    cast: ["Detective", "Lookout"],
     mapSrc: "/demo/map.jpg",
     art: { cover: `${ART}/cover.jpg`, page: `${ART}/page.jpg` },
     sample: true,

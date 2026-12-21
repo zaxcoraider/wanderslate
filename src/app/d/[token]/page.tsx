@@ -30,6 +30,7 @@ export default async function SharedDiaryPage({ params }: PageProps<"/d/[token]"
       <h1 className="title text-lg print:hidden">{book.title}</h1>
       <Flipbook placeKey={`share-${token}`}
         book={book}
+        trailer="play"
         toolbar={
           <p className="text-sm">
             Made with Wanderslate.{" "}
