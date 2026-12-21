@@ -70,3 +70,16 @@ export async function hasExif(key: string): Promise<boolean> {
 export async function deleteObject(key: string) {
   await client().send(new DeleteObjectCommand({ Bucket: bucket(), Key: key }));
 }
+
+/**
+ * Removes every stored copy of the user's photos: the full photo and its small copy. The bucket has never had
+ * versioning, so a successful delete is permanent. Keys outside the user's own folder are never touched.
+ * Returns how many photos may still have a copy, so callers keep their records and say so honestly.
+ */
+export async function removePhotoFiles(userId: string, keys: string[]): Promise<{ failed: number }> {
+  const mine = keys.filter((k) => k.startsWith(`photos/${userId}/`));
+  const results = await Promise.all(
+    mine.map(async (key) => (await Promise.allSettled([deleteObject(key), deleteObject(smallKey(key))])).every((r) => r.status === "fulfilled")),
+  );
+  return { failed: results.filter((ok) => !ok).length };
+}

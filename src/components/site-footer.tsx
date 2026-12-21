@@ -39,6 +39,11 @@ export function SiteFooter() {
                 My trips
               </Link>
             </li>
+            <li>
+              <Link href="/privacy" className="footer-link">
+                Privacy
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>

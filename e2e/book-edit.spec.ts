@@ -102,4 +102,30 @@ test("edit the storybook: title, cover, dedication, memory, hidden scene, ending
   await expect(page.getByRole("heading", { level: 1, name: "Our Kowloon Caper" })).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('section[aria-label="Scene 3"]')).toHaveCount(0);
   await expect(page.locator('section[aria-label="Dedication"]')).toHaveCount(1);
+
+  // Share with a 7-day link and a password; a stranger needs the password; turning it off ends the link.
+  await page.getByRole("button", { name: "Make a share link" }).click();
+  const setup = page.getByRole("form", { name: "Share link options" });
+  await setup.getByRole("radio", { name: "7 days" }).click();
+  await setup.getByLabel(/^Password/).fill("lantern42");
+  await setup.getByRole("button", { name: "Make the link" }).click();
+  await expect(page.getByText(/Anyone with the link can view this storybook until .*they need the password/)).toBeVisible({ timeout: 15_000 });
+  const { share } = await page.evaluate(async (url) => (await fetch(url)).json(), new URL(page.url()).pathname.replace("/view", "").replace("/trips/", "/api/diaries/") + "/book");
+  expect(share.locked).toBe(true);
+  const stranger = await page.context().browser()!.newContext();
+  const reader = await stranger.newPage();
+  await reader.goto(`${base}/d/${share.token}`);
+  await expect(reader.getByRole("heading", { name: "This storybook needs a password" })).toBeVisible();
+  expect((await reader.request.get(`${base}/api/share/${share.token}/map`)).status()).toBe(404);
+  await reader.getByLabel("Password").fill("wrong-one");
+  await reader.getByRole("button", { name: "Open the storybook" }).click();
+  await expect(reader.getByRole("form", { name: "Unlock storybook" }).getByRole("alert")).toHaveText("That password isn't right.");
+  await reader.getByLabel("Password").fill("lantern42");
+  await reader.getByRole("button", { name: "Open the storybook" }).click();
+  await expect(reader.getByRole("heading", { level: 1, name: "Our Kowloon Caper" })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Turn off the link" }).click();
+  await expect(page.getByRole("button", { name: "Make a share link" })).toBeVisible();
+  await reader.reload();
+  await expect(reader.getByRole("heading", { name: "This storybook isn't shared" })).toBeVisible();
+  await stranger.close();
 });

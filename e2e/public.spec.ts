@@ -43,3 +43,11 @@ test("private API routes refuse a signed-out visitor", async ({ request }) => {
   expect((await request.get("/api/places/search?q=Kyoto")).status()).toBe(401);
   expect((await request.get("/api/share/not-a-real-token/map")).status()).toBe(404);
 });
+
+test("privacy page explains storage, sharing and deleting, linked from the footer", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Privacy" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Your photos and your privacy" })).toBeVisible();
+  for (const h of ["What we keep", "What stays on your phone", "Who can see your trips", "What sharing does", "Deleting"])
+    await expect(page.getByRole("heading", { level: 2, name: h })).toBeVisible();
+});

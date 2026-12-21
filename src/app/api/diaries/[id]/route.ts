@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getServerUser } from "@/server/auth";
 import { adminDb } from "@/server/db";
 import { fail, ok } from "@/server/http";
-import { deleteObject, smallKey, storageConfigured } from "@/server/storage";
+import { removePhotoFiles, storageConfigured } from "@/server/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -23,11 +23,14 @@ export async function DELETE(_request: Request, ctx: RouteContext<"/api/diaries/
   if (sceneIds.length && storageConfigured()) {
     const { data: photos, error } = await db.from("photos").select("s3_key").in("scene_id", sceneIds).eq("user_id", user.id);
     if (error) return fail(500, "db_error", "We couldn't delete the trip. Try again.");
-    for (const { s3_key } of (photos ?? []) as { s3_key: string }[]) {
-      // Only the user's own folder, whatever the row says.
-      if (!s3_key.startsWith(`photos/${user.id}/`)) continue;
-      await Promise.all([deleteObject(s3_key), deleteObject(smallKey(s3_key))]).catch(() => undefined);
-    }
+    // Only the user's own folder, whatever the rows say. If any copy can't be removed, the trip stays so
+    // nothing is orphaned: the person is told, and trying again removes the rest.
+    const { failed } = await removePhotoFiles(
+      user.id,
+      ((photos ?? []) as { s3_key: string }[]).map((p) => p.s3_key),
+    );
+    if (failed)
+      return fail(502, "storage_error", `We couldn't remove ${failed === 1 ? "1 photo" : `${failed} photos`} from storage, so the trip is still here. Try again.`);
   }
 
   const { error } = await db.from("diaries").delete().eq("id", id.data).eq("user_id", user.id);

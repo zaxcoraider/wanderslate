@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Flipbook } from "@/components/diary/flipbook";
 import { RequireAuth } from "@/components/require-auth";
+import { ShareSetup, shareSummary, type ShareChoice, type ShareInfo } from "@/components/share-options";
 import type { Book } from "@/lib/book";
 import { useTripArt } from "@/lib/use-trip-art";
 
@@ -13,7 +14,7 @@ export default function DiaryViewerPage() {
   return <RequireAuth>{() => <Viewer />}</RequireAuth>;
 }
 
-type State = { kind: "loading" } | { kind: "ready"; book: Book | null; stale: boolean; share: { token: string } | null } | { kind: "error"; message: string };
+type State = { kind: "loading" } | { kind: "ready"; book: Book | null; stale: boolean; share: ShareInfo | null } | { kind: "error"; message: string };
 
 function Viewer() {
   const { id } = useParams<{ id: string }>();
@@ -22,6 +23,7 @@ function Viewer() {
   const [notice, setNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [setup, setSetup] = useState(false);
 
   const load = useCallback(async () => setState(await fetchBook(id)), [id]);
   // Finish any art still being painted, and show each new picture as it lands.
@@ -56,11 +58,14 @@ function Viewer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once when the book turns out to be stale
   }, [stale]);
 
-  async function setSharing(on: boolean) {
+  async function setSharing(on: boolean, choice: ShareChoice = {}) {
     setBusy(on ? "Making a share link…" : "Turning off the link…");
-    const res = await post(`/api/diaries/${id}/share`, { public: on });
+    const res = await post(`/api/diaries/${id}/share`, { public: on, ...choice });
     if (!res.ok) setNotice(res.message);
-    else setState((s) => (s.kind === "ready" ? { ...s, share: res.share } : s));
+    else {
+      setState((s) => (s.kind === "ready" ? { ...s, share: res.share } : s));
+      setSetup(false);
+    }
     setCopied(false);
     setBusy(null);
   }
@@ -150,7 +155,7 @@ function Viewer() {
                   {copied ? "Link copied" : "Share storybook"}
                 </button>
               ) : (
-                <button type="button" className="btn-primary" onClick={() => setSharing(true)} disabled={!!busy}>
+                <button type="button" className="btn-primary" onClick={() => setSetup(true)} disabled={!!busy || setup}>
                   Make a share link
                 </button>
               )}
@@ -158,9 +163,10 @@ function Viewer() {
                 Make it again
               </button>
             </div>
+            {setup && !share && <ShareSetup busy={!!busy} onMake={(c) => setSharing(true, c)} onCancel={() => setSetup(false)} />}
             {share && (
               <p className="text-xs text-slate">
-                Anyone with the link can view this storybook.{" "}
+                {shareSummary(share)}{" "}
                 <button type="button" className="underline underline-offset-4" onClick={() => setSharing(false)} disabled={!!busy}>
                   Turn off the link
                 </button>
