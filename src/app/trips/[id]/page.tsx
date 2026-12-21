@@ -4,7 +4,7 @@ import Link from "next/link";
 import { directionsUrl } from "@/lib/maps";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { readPlan, type Preferences } from "@/lib/planner";
+import { dayCount, readPlan, splitDays, type Preferences } from "@/lib/planner";
 import { WalkEditor } from "@/components/walk-editor";
 import { CastLine } from "@/components/trip-options";
 import { DeleteTrip } from "@/components/delete-trip";
@@ -37,6 +37,12 @@ function Storyboard() {
   const [version, setVersion] = useState(0); // bump to reload
   const [live, setLive] = useState<LiveScript | null>(null);
   const plan = useMemo(() => readPlan(diary?.preferences), [diary?.preferences]);
+  // Multi-day trips: the same balanced split the planner showed (scenes keep the walk's order).
+  const dayStarts = useMemo(() => {
+    const days = dayCount(plan, scenes.length);
+    if (days < 2 || scenes.some((x) => x.landmark_lat == null || x.landmark_lng == null)) return [0];
+    return splitDays(scenes.map((x) => ({ position: [x.landmark_lng!, x.landmark_lat!] as [number, number] })), days);
+  }, [plan, scenes]);
   const [change, setChange] = useState<{
     id: string;
     busy: boolean;
@@ -281,11 +287,20 @@ function Storyboard() {
           <ArtProgress art={art} />
           <ol className="space-y-5">
             {scenes.map((s, i) => {
-              const walk = walkBetween(scenes[i - 1], s);
+              const day = dayStarts.indexOf(i);
+              const walk = day > 0 ? null : walkBetween(scenes[i - 1], s);
               const isNext = nextScene(scenes, skipped)?.id === s.id;
               const isSkipped = skipped.has(s.id) && !s.kept_photo_id;
               return (
                 <li key={s.id} id={`scene-${s.order_index + 1}`} className="drop-in scroll-mt-20" style={{ animationDelay: `${i * 90}ms` }}>
+                  {day >= 0 && dayStarts.length > 1 && (
+                    <h2 className="title mb-3 rounded bg-ink px-3 py-1.5 text-lg text-paper">
+                      Day {day + 1}
+                      <span className="ml-2 text-xs font-normal text-paper/80">
+                        Scenes {i + 1}–{dayStarts[day + 1] ?? scenes.length}
+                      </span>
+                    </h2>
+                  )}
                   {walk && (
                     <p className="-mt-2 mb-3 ml-4 border-l-2 border-dashed border-board py-1 pl-4 text-xs text-slate">
                       ↓ ~{distanceLabel(walk.metres)} · {walk.minutes} min walk

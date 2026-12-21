@@ -180,3 +180,20 @@ test("street lines: simplified to a cap keeping the ends; any point lands where 
     assert.ok(Math.abs(q.left - fit.pins[i]!.left) < 1e-6 && Math.abs(q.top - fit.pins[i]!.top) < 1e-6);
   });
 });
+
+test("multi-day: walks split into balanced days in order; limits are per day", async () => {
+  const { splitDays, dayIndex, dayCount, preferenceSchema, DEFAULT_PLAN } = await import("../src/lib/planner");
+  const at = (lng: number) => ({ id: String(lng), name: "x", address: "", position: [lng, 35] as [number, number] });
+  // Six stops: two tight clusters far apart. Two days should split between the clusters.
+  const stops = [at(135.7), at(135.701), at(135.702), at(135.8), at(135.801), at(135.802)];
+  assert.deepEqual(splitDays(stops, 2), [0, 3]);
+  assert.deepEqual(splitDays(stops, 1), [0]);
+  assert.equal(splitDays(stops, 3).length, 3);
+  assert.deepEqual(splitDays(stops.slice(0, 2), 3), [0, 1]);
+  assert.deepEqual([0, 2, 3, 5].map((i) => dayIndex([0, 3], i)), [0, 0, 1, 1]);
+  assert.equal(dayCount({ days: 3 }, 2), 2);
+  assert.equal(dayCount(null, 6), 1);
+  assert.ok(preferenceSchema.safeParse({ ...DEFAULT_PLAN, days: 2 }).success);
+  assert.ok(preferenceSchema.safeParse(DEFAULT_PLAN).success, "old plans without days still read");
+  assert.ok(!preferenceSchema.safeParse({ ...DEFAULT_PLAN, days: 5 }).success);
+});

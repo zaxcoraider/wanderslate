@@ -204,7 +204,9 @@ function NewDiaryForm() {
                 +
               </button>
               <span className="text-sm text-slate">
-                {custom && plan.minutes <= scenes * 10 ? "Allow more time for walking." : "About " + scenes * 10 + " min for photos, plus walking."}
+                {custom && plan.minutes * Math.min(plan.days ?? 1, scenes) <= scenes * 10
+                  ? "Allow more time for walking."
+                  : "About " + scenes * 10 + " min for photos, plus walking."}
               </span>
             </div>
           </fieldset>
@@ -278,7 +280,13 @@ function NewDiaryForm() {
                 <dt className="text-slate">Scenes</dt>
                 <dd>{scenes} stops</dd>
                 <dt className="text-slate">Time</dt>
-                <dd>{custom ? `Up to ${minutes} min, ${plan.km} km` : `About ${minutes} min with walking`}</dd>
+                <dd>
+                  {custom
+                    ? (plan.days ?? 1) > 1
+                      ? `${plan.days} days, up to ${minutes} min and ${plan.km} km each day`
+                      : `Up to ${minutes} min, ${plan.km} km`
+                    : `About ${minutes} min with walking`}
+                </dd>
                 <dt className="text-slate">Stops</dt>
                 <dd>{custom ? "You review and reorder them next." : "We pick real landmarks in walking order."}</dd>
               </dl>

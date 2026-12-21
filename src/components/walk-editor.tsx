@@ -8,6 +8,11 @@ import {
   scoutSchema,
   selectedStops,
   shorterWalk,
+  dayCount,
+  dayIndex,
+  preferenceSchema,
+  savedWalkSchema,
+  splitDays,
   breakAfter,
   withoutStop,
   type Ends,
@@ -23,6 +28,7 @@ import { WeatherHint } from "./weather-hint";
 import { StreetLine } from "./street-line";
 import { useStopHours } from "@/lib/use-stop-hours";
 import type { DiaryRow } from "@/lib/types";
+import Link from "next/link";
 
 type Props = {
   trip: DiaryRow;
@@ -50,6 +56,10 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
   const [streets, setStreets] = useState(false);
   const hours = useStopHours(trip.id, route.map((p) => p.id));
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+  // Saved on the trip as the traveller edits (so the walk survives closing the tab and opens from My trips).
+  const [save, setSave] = useState<{ state: "idle" | "saving" | "saved" | "failed"; at?: string }>({ state: "idle" });
+  const [parked, setParked] = useState(false);
+  const loaded = useRef(false);
   const list = useRef<HTMLOListElement>(null);
   const request = useRef<Promise<{
     ok: boolean;
@@ -72,6 +82,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
           return;
         }
         const places = scoutSchema.parse(body.places);
+        const server = savedWalkSchema.safeParse(body.walk).data ?? null;
         if (places.length < trip.scene_count) {
           setError(
             "Only " +
@@ -99,6 +110,15 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
         } catch {
           /* Private browsing may not have storage. */
         }
+        // Nothing in this tab: open the walk saved on the trip (another visit, another device).
+        if (!saved && server) {
+          saved = selectedStops(places, server.ids, trip.scene_count);
+          if (saved) {
+            removed = new Set(server.skip);
+            setEnds({ start: !!server.ends.start, end: !!server.ends.end });
+            setSave({ state: "saved" });
+          }
+        }
         // Never hide so many places that a full walk can't be made.
         if (places.filter((p) => !removed.has(p.id)).length < trip.scene_count)
           removed = new Set();
@@ -106,6 +126,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
         setRoute(
           saved ?? recommend(places, trip.scene_count, initial, removed),
         );
+        loaded.current = true;
       })
       .catch(() => {
         if (live)
@@ -136,6 +157,40 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
       );
     } catch {}
   }
+  async function saveWalk(): Promise<boolean> {
+    if (!route.length) return false;
+    setSave({ state: "saving" });
+    const preferences = preferenceSchema.safeParse(plan);
+    const res = await fetch(`/api/diaries/${trip.id}/walk`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        walk: { ids: route.map((p) => p.id), ends, skip: [...skip] },
+        ...(preferences.success ? { preferences: preferences.data } : {}),
+      }),
+    })
+      .then((r) => r.json())
+      .catch(() => null);
+    setSave(res?.ok ? { state: "saved", at: res.savedAt } : { state: "failed" });
+    return !!res?.ok;
+  }
+  const saveRef = useRef(saveWalk);
+  useEffect(() => {
+    saveRef.current = saveWalk;
+  });
+  // Save a moment after each change (one request per burst of edits).
+  const changeKey = JSON.stringify([route.map((p) => p.id), ends, [...skip], plan]);
+  const firstKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (!loaded.current || !route.length) return;
+    firstKey.current ??= changeKey;
+    if (firstKey.current === changeKey) return; // what was just loaded is already saved (or is a fresh suggestion)
+    firstKey.current = "";
+    const t = setTimeout(() => void saveRef.current(), 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- changeKey stands for the walk and plan
+  }, [changeKey]);
+
   /** Moving a stop into or out of a pinned end unpins that end. */
   function unpinned(i: number, j: number): Ends {
     const last = route.length - 1;
@@ -233,14 +288,23 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
       </div>
     );
   if (!route.length) return <p role="status">Scouting nearby landmarks…</p>;
-  const e = estimate(route);
+  const days = dayCount(plan, route.length);
+  const starts = splitDays(route, days);
+  const dayStops = starts.map((s, d) => route.slice(s, starts[d + 1] ?? route.length));
+  const dayEst = dayStops.map((d) => estimate(d));
+  // Totals add up the days: getting from one day's end to the next day's start isn't part of the walk.
+  const e = dayEst.reduce((t, d) => ({ metres: t.metres + d.metres, walk: t.walk + d.walk, minutes: t.minutes + d.minutes }), { metres: 0, walk: 0, minutes: 0 });
   // Close stops would hide each other's numbers on a phone: spread them so each can be read and tapped.
   const pins = spreadPins(fitMap(route.map((p) => p.position), 400, 150).pins, 400, 150, 36);
-  const over = e.metres > plan.km * 1000 || e.minutes > plan.minutes;
+  // Limits are per day; walking between days doesn't count.
+  const overKm = dayEst.some((d) => d.metres > plan.km * 1000);
+  const over = overKm || dayEst.some((d) => d.minutes > plan.minutes);
   const others = pool.filter((p) => !route.includes(p) && !skip.has(p.id));
   const ids = route.map((p) => p.id);
   const parts = legs(route);
-  const breaks = breakAfter(parts.map((l) => l.minutes));
+  // Breaks restart each day, and there's no walk from one day's last stop to the next day's first.
+  const breaks = starts.flatMap((s, d) => breakAfter(legs(dayStops[d]!).map((l) => l.minutes)).map((i) => s + i));
+  const dayEnd = (i: number) => days > 1 && starts.includes(i + 1);
   const whole = routeUrl(route);
   const last = route.length - 1;
   return (
@@ -249,7 +313,8 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
         <h2 className="title text-xl">Review your walk</h2>
         <div className="my-3" aria-live="polite">
           <p className="title text-lg">
-            ~{(e.metres / 1000).toFixed(1)} km · {e.minutes} min
+            {days > 1 ? `${days} days · ` : ""}~{(e.metres / 1000).toFixed(1)} km · {e.minutes} min
+            {days > 1 && <span className="text-sm text-slate"> in all</span>}
           </p>
           <p className="text-sm text-slate">
             Estimate · {e.walk} min walking + {route.length * 10} min shooting.
@@ -257,7 +322,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
           </p>
           {over && (
             <p className="mt-2 border-l-4 border-tape pl-3 text-sm">
-              Over your {e.metres > plan.km * 1000 ? "walking" : "time"} limit.
+              Over your {overKm ? "walking" : "time"} limit{days > 1 ? " on a day" : ""}.
               Swap a stop or change your plan.
             </p>
           )}
@@ -313,7 +378,18 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
         <p className="mt-2 text-xs text-slate">
           Stop order · tap a number to edit that stop · {streets ? "the line follows real streets" : "straight lines between landmarks"}
         </p>
-        {whole && (
+        {days > 1 ? (
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            {dayStops.map((d, i) => {
+              const url = routeUrl(d);
+              return url ? (
+                <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="btn-secondary flex items-center justify-center">
+                  Day {i + 1} in Maps ↗
+                </a>
+              ) : null;
+            })}
+          </div>
+        ) : whole && (
           <a
             href={whole}
             target="_blank"
@@ -327,7 +403,8 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
         <WeatherHint position={route[0]!.position} minutes={e.minutes} />
         <details>
           <summary className="cursor-pointer py-3 text-sm underline underline-offset-4">
-            {plan.mode} · {plan.minutes} min · {plan.km} km · Edit plan
+            {plan.mode} · {days > 1 ? `${days} days · ` : ""}
+            {plan.minutes} min · {plan.km} km{days > 1 ? " a day" : ""} · Edit plan
           </summary>
           <TripOptions plan={plan} onChange={setPlan} />
           <button
@@ -358,6 +435,14 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
               (drag && drag.to === i && drag.from !== i ? (drag.to < drag.from ? "shadow-[inset_0_4px_var(--color-tape)]" : "shadow-[inset_0_-4px_var(--color-tape)]") : "")
             }
           >
+            {days > 1 && starts.includes(i) && (
+              <p className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 rounded bg-ink px-3 py-1.5 text-paper">
+                <span className="title text-md">Day {dayIndex(starts, i) + 1}</span>
+                <span className="text-xs text-paper/80">
+                  {dayStops[dayIndex(starts, i)]!.length} stops · ~{(dayEst[dayIndex(starts, i)]!.metres / 1000).toFixed(1)} km · {dayEst[dayIndex(starts, i)]!.minutes} min
+                </span>
+              </p>
+            )}
             <div className="flex items-center gap-3">
               {/* Pointer drag (mouse and touch). Keyboard and screen-reader users have the move buttons under Edit. */}
               <span
@@ -518,7 +603,8 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
                 )}
               </div>
             )}
-            {parts[i] && (
+            {dayEnd(i) && <p className="mt-2 pl-11 text-xs text-slate">🌙 End of day {dayIndex(starts, i) + 1}.</p>}
+            {parts[i] && !dayEnd(i) && (
               <p className="mt-2 pl-11 text-xs text-slate">
                 ↓ ~
                 {parts[i]!.metres < 1000
@@ -623,6 +709,36 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
       <p className="text-sm text-slate" role="status">
         {notice}
       </p>
+      <div className="flex flex-wrap items-center gap-3 rounded border border-board bg-white p-3">
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={save.state === "saving"}
+          onClick={async () => {
+            if (await saveWalk()) setParked(true);
+          }}
+        >
+          Save walk for later
+        </button>
+        <span className="text-sm text-slate" role="status" data-testid="walk-save">
+          {save.state === "saving"
+            ? "Saving…"
+            : save.state === "saved"
+              ? "✓ Walk saved to this trip."
+              : save.state === "failed"
+                ? "Couldn't save. Your changes stay in this tab."
+                : "Changes save to this trip as you go."}
+        </span>
+        {parked && (
+          <p className="w-full text-sm">
+            Saved. Pick it up any time from{" "}
+            <Link href="/trips" className="font-semibold underline underline-offset-4">
+              My trips
+            </Link>
+            .
+          </p>
+        )}
+      </div>
       <p className="text-sm">
         Writing the script locks these stops in this order. You can still
         rewrite individual unshot scenes.

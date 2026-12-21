@@ -16,6 +16,7 @@ type Row = {
   status: LibraryTrip["status"];
   scene_count: number;
   favorite: boolean;
+  walk: unknown;
   cover_photo_key: string | null;
   created_at: string;
   updated_at: string;
@@ -29,7 +30,7 @@ export async function loadLibrary(userId: string): Promise<LibraryTrip[]> {
   const db = adminDb();
   const { data, error } = await db
     .from("diaries")
-    .select("id, title, place_name, place_lat, place_lng, style, status, scene_count, favorite, cover_photo_key, created_at, updated_at")
+    .select("id, title, place_name, place_lat, place_lng, style, status, scene_count, favorite, walk, cover_photo_key, created_at, updated_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(200);
@@ -95,6 +96,7 @@ export async function loadLibrary(userId: string): Promise<LibraryTrip[]> {
         scenes: r.scene_count,
         shot: photos.length,
         favorite: r.favorite,
+        walkSaved: r.status === "draft" && r.walk != null,
         cover: coverKey && storageConfigured() ? await presignView(smallKey(coverKey)).catch(() => null) : null,
         coverFull: coverKey && storageConfigured() ? await presignView(coverKey).catch(() => null) : null,
         createdAt: r.created_at,

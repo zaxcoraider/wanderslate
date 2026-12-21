@@ -5,6 +5,8 @@ export const ROLES = ["Detective", "Lookout", "Witness", "Photographer", "Guide"
 export const INTERESTS = ["Highlights", "Views & walks", "Art & culture", "History"] as const;
 export const DURATIONS = [60, 90, 120, 180] as const;
 export const DISTANCES = [1, 2, 3, 5] as const;
+/** A trip can span a few days: time and walking limits are per day. */
+export const DAYS = [1, 2, 3] as const;
 
 export const preferenceSchema = z
   .object({
@@ -16,6 +18,7 @@ export const preferenceSchema = z
     interest: z.enum(INTERESTS),
     minutes: z.union(DURATIONS.map((n) => z.literal(n))),
     km: z.union(DISTANCES.map((n) => z.literal(n))),
+    days: z.union(DAYS.map((n) => z.literal(n))).optional(),
   })
   .refine((p) => p.cast.length === partySize(p.mode, p.cast.length), "Check the number of travellers.");
 export type Preferences = z.infer<typeof preferenceSchema>;
@@ -170,7 +173,9 @@ export function recommend(pool: Stop[], count: number, plan: Preferences, skip: 
   pool = pool.filter((p) => !skip.has(p.id));
   const match = interests[plan.interest];
   const ranked = pool.map((p, i) => ({ p, rank: i - (match?.test(p.name + " " + p.category) ? 9 : 0) })).sort((a, b) => a.rank - b.rank);
-  const allowed = Math.min(plan.km * 1000, Math.max(0, plan.minutes - count * 10) * 70);
+  // Limits are per day; legs between days don't count (each day starts fresh).
+  const days = Math.min(plan.days ?? 1, count);
+  const allowed = days * Math.min(plan.km * 1000, Math.max(0, plan.minutes - Math.ceil(count / days) * 10) * 70);
   const routes = ranked.map(({ p }) => {
     const picked = [p];
     while (picked.length < Math.min(count, pool.length)) {
@@ -184,3 +189,50 @@ export function recommend(pool: Stop[], count: number, plan: Preferences, skip: 
   });
   return shorterWalk(routes.sort((a, b) => a.score - b.score)[0]?.picked ?? []);
 }
+
+/** Days in this plan (never more than there are stops). */
+export function dayCount(plan: Pick<Preferences, "days"> | null | undefined, stops: number) {
+  return Math.max(1, Math.min(plan?.days ?? 1, stops));
+}
+
+/**
+ * Splits a walk, in order, into `days` parts of about the same walking + shooting time. Each day keeps at least one
+ * stop and the stops stay in their order. Returns the index each day starts at (first is always 0).
+ */
+export function splitDays(stops: Pick<Stop, "position">[], days: number): number[] {
+  const n = stops.length;
+  days = Math.max(1, Math.min(days, n));
+  if (days === 1) return [0];
+  const as = stops as Stop[];
+  const dayMinutes = (a: number, b: number) => estimate(as.slice(a, b)).minutes;
+  let best: { starts: number[]; worst: number; spread: number } | null = null;
+  const choose = (starts: number[]) => {
+    if (starts.length === days) {
+      const ends = [...starts.slice(1), n];
+      const mins = starts.map((s, i) => dayMinutes(s, ends[i]!));
+      const worst = Math.max(...mins);
+      const spread = worst - Math.min(...mins);
+      if (!best || worst < best.worst || (worst === best.worst && spread < best.spread)) best = { starts, worst, spread };
+      return;
+    }
+    const from = starts.at(-1)! + 1;
+    for (let s = from; s <= n - (days - starts.length); s++) choose([...starts, s]);
+  };
+  choose([0]);
+  return best!.starts;
+}
+
+/** Which day (0-based) the stop at index i falls on, given the day starts from splitDays. */
+export function dayIndex(starts: number[], i: number) {
+  let d = 0;
+  while (d + 1 < starts.length && i >= starts[d + 1]!) d++;
+  return d;
+}
+
+/** A walk still being planned, as saved on the trip. IDs only: names and positions come from the scouted list. */
+export const savedWalkSchema = z.object({
+  ids: z.array(z.string().min(1).max(1024)).min(1).max(10),
+  ends: z.object({ start: z.boolean().optional(), end: z.boolean().optional() }).default({}),
+  skip: z.array(z.string().min(1).max(1024)).max(30).default([]),
+});
+export type SavedWalk = z.infer<typeof savedWalkSchema>;

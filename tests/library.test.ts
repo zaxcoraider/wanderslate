@@ -26,6 +26,7 @@ test("stages and next steps follow the trip's progress", () => {
   assert.equal(nextStep(trip({ status: "shooting", shot: 2 })), "Shoot scene 3 of 6");
   assert.equal(nextStep(trip({ status: "shooting", shot: 6 })), "Make the storybook");
   assert.match(nextStep(trip({ status: "draft" })), /script/);
+  assert.equal(nextStep(trip({ status: "draft", walkSaved: true })), "Finish planning your walk");
 });
 
 test("continue picks the most recently touched unfinished trip", () => {

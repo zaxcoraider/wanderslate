@@ -12,6 +12,8 @@ export type LibraryTrip = {
   scenes: number;
   shot: number;
   favorite: boolean;
+  /** A walk is saved but the script isn't written yet. */
+  walkSaved?: boolean;
   cover: string | null;
   /** The full-size photo, for older photos that have no small copy. */
   coverFull?: string | null;
@@ -32,8 +34,8 @@ export function stageOf(t: Pick<LibraryTrip, "status">): Stage {
 }
 
 /** What to do next on an unfinished trip, as a button label. */
-export function nextStep(t: Pick<LibraryTrip, "status" | "scenes" | "shot">): string {
-  if (t.status === "draft") return "Plan the walk and write the script";
+export function nextStep(t: Pick<LibraryTrip, "status" | "scenes" | "shot" | "walkSaved">): string {
+  if (t.status === "draft") return t.walkSaved ? "Finish planning your walk" : "Plan the walk and write the script";
   if (t.status === "assembled") return "Open the storybook";
   if (t.shot >= t.scenes) return "Make the storybook";
   return `Shoot scene ${t.shot + 1} of ${t.scenes}`;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  DAYS,
   DISTANCES,
   DURATIONS,
   INTERESTS,
@@ -141,13 +142,19 @@ export function TripOptions({
         )}
       </fieldset>
       <Chips
-        label="Time available"
+        label="Days"
+        options={DAYS.map((n) => ({ value: n, text: n === 1 ? "1 day" : `${n} days` }))}
+        value={plan.days ?? 1}
+        onPick={(days) => change({ days })}
+      />
+      <Chips
+        label={(plan.days ?? 1) > 1 ? "Time available each day" : "Time available"}
         options={DURATIONS.map((n) => ({ value: n, text: n < 120 ? `${n} min` : `${n / 60} h` }))}
         value={plan.minutes}
         onPick={(minutes) => change({ minutes })}
       />
       <Chips
-        label="Walking limit"
+        label={(plan.days ?? 1) > 1 ? "Walking limit each day" : "Walking limit"}
         options={DISTANCES.map((n) => ({ value: n, text: `${n} km` }))}
         value={plan.km}
         onPick={(km) => change({ km })}
