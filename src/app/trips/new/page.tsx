@@ -204,9 +204,7 @@ function NewDiaryForm() {
                 +
               </button>
               <span className="text-sm text-slate">
-                {custom && plan.minutes * Math.min(plan.days ?? 1, scenes) <= scenes * 10
-                  ? "Allow more time for walking."
-                  : "About " + scenes * 10 + " min for photos, plus walking."}
+                {sceneHint(custom ? (plan.days ?? 1) : 1, scenes, custom ? plan.minutes : null)}
               </span>
             </div>
           </fieldset>
@@ -379,4 +377,15 @@ function Choice<T extends string>({ label, options, value, set }: { label: strin
       </div>
     </div>
   );
+}
+
+/** The line beside the scene count: photo time, per day on multi-day trips. */
+function sceneHint(days: number, scenes: number, minutesPerDay: number | null) {
+  days = Math.min(days, scenes);
+  const perDay = Math.ceil(scenes / days);
+  if (minutesPerDay != null && minutesPerDay <= perDay * 10) return "Allow more time for walking.";
+  if (days === 1) return "About " + scenes * 10 + " min for photos, plus walking.";
+  const low = Math.floor(scenes / days);
+  const spread = low === perDay ? `${perDay}` : `${low}–${perDay}`;
+  return `${spread} scenes a day: about ${perDay * 10} min of photos a day, plus walking.` + (perDay < 3 && scenes < 10 ? " Add scenes for fuller days." : "");
 }

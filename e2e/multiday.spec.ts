@@ -21,6 +21,7 @@ test("multi-day walk, saved for later, picked up in a new tab", async ({ page, c
   await page.getByRole("button", { name: "Plan my walk" }).click();
   await page.getByRole("radio", { name: "2 days" }).click();
   await expect(page.getByRole("radiogroup", { name: "Time available each day" })).toBeVisible();
+  await expect(page.getByText(/^\d(–\d)? scenes a day: about \d+ min of photos a day, plus walking\./)).toBeVisible();
   await page.getByRole("button", { name: "Next →" }).click();
   await page.getByRole("radio", { name: /Adventure A map/ }).check({ force: true });
   await page.getByRole("button", { name: "Next →" }).click();
