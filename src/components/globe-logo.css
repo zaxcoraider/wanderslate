@@ -1,4 +1,4 @@
-/* The globe logo (globe-logo.tsx). The markers are plain DOM elements placed by globe.gl. */
+/* The globe logo (globe-logo.tsx). The markers are plain DOM elements placed each frame over the tiny WebGL globe. */
 .hg-box {
   position: relative;
   width: 100%;
@@ -20,7 +20,7 @@
   position: absolute;
   inset: 0;
 }
-/* globe.gl's layers clip by default; landmarks near the rim must show in full */
+/* landmarks near the rim must show in full */
 .hg-box,
 .hg-box * {
   overflow: visible !important;

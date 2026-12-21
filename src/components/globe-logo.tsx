@@ -2,10 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import "./globe-logo.css";
+import { createTinyGlobe, type Pt } from "@/lib/tiny-globe";
 
 // The Wanderslate logo: a painted globe; a plane flies a loop between world landmarks, and each landmark pops up
-// as the plane arrives. The same logo on every page. The 3D library (~0.6 MB gzip) loads after the
-// page is up, and only with WebGL; until then (and without WebGL) the still poster shows. It is not interactive:
+// as the plane arrives. Drawn by a tiny WebGL2 shader (src/lib/tiny-globe.ts, a few KB) after the page is
+// up; until then (and without WebGL2) the still poster shows. It is not interactive:
 // the header link around it takes a tap.
 // Earth texture: painted once from Natural Earth land shapes (public domain); the landmarks are the app's own AI stickers, cut out.
 
@@ -84,113 +85,75 @@ export function GlobeLogo() {
     let stopped = false;
     let cleanup = () => {};
 
-    import("globe.gl").then(({ default: Globe }) => {
-      if (stopped) return;
+    // This run's own container (a quick remount may have made another one).
+    const host = el.appendChild(Object.assign(document.createElement("div"), { className: "hg-host" }));
+    void createTinyGlobe(host, "/globe/earth.webp").then((world) => {
+      if (stopped || !world) {
+        world?.destroy();
+        host.remove();
+        return;
+      }
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const legs = STOPS.map(
-        (s, i) => [s, STOPS[(i + 1) % STOPS.length]!] as const,
-      );
-      const paths = legs.map(([a, b]) =>
-        Array.from({ length: 80 }, (_, i) => legPoint(a, b, i / 79)),
-      );
+      const legs = STOPS.map((s, i) => [s, STOPS[(i + 1) % STOPS.length]!] as const);
+      const paths = legs.map(([a, b]) => Array.from({ length: 80 }, (_, i) => legPoint(a, b, i / 79)));
       const fly = legs.map(([a, b]) => 2300 + deg(arc(a, b)) * 32); // ocean crossings take longer
-      const starts = fly.reduce<number[]>(
-        (acc, ms, i) => [...acc, acc[i]! + ms + HOLD_MS],
-        [0],
-      );
+      const starts = fly.reduce<number[]>((acc, ms, i) => [...acc, acc[i]! + ms + HOLD_MS], [0]);
       const loop = starts[legs.length]!;
 
+      // Landmarks and the plane are plain DOM elements placed over the globe each frame.
+      const place = (node: HTMLElement, p: Pt) => {
+        const s = world.project(p);
+        node.style.transform = `translate(${s.x}px, ${s.y}px) translate(-50%, -50%)`;
+        node.style.opacity = s.visible ? "1" : "0";
+        return s;
+      };
+      const layer = (node: HTMLElement) => {
+        node.style.position = "absolute";
+        node.style.left = node.style.top = "0";
+        host.appendChild(node);
+        return node;
+      };
       const marks = STOPS.map((s) => {
         const d = document.createElement("div");
         d.className = "hg-mark";
         d.innerHTML = `<div class="hg-pin"></div><div class="hg-card"><span></span><img alt="" src="/globe/${s.img}.webp" decoding="async"></div>`;
         d.querySelector("span")!.textContent = s.name;
-        return { ...s, alt: 0.01, el: d };
+        return { ...s, alt: 0.01, el: layer(d) };
       });
-      const plane = document.createElement("div");
+      const plane = layer(document.createElement("div"));
       plane.className = "hg-plane";
       plane.innerHTML = PLANE_SVG;
       const planeSvg = plane.firstChild as SVGElement;
 
-      const host = document.createElement("div");
-      host.className = "hg-host";
-      el.appendChild(host);
-
-      type Pt = { lat: number; lng: number; alt: number };
-      type Html = Pt & { el: HTMLElement };
-      const world = new Globe(host, {
-        rendererConfig: { alpha: true, antialias: true },
-      })
-        .backgroundColor("rgba(0,0,0,0)")
-        .globeImageUrl("/globe/earth.webp")
-        .showAtmosphere(true)
-        .atmosphereColor("#A9CBDA")
-        .atmosphereAltitude(0.14)
-        .pathPoints((p) => p as Pt[])
-        .pathPointLat((p) => (p as Pt).lat)
-        .pathPointLng((p) => (p as Pt).lng)
-        .pathPointAlt((p) => (p as Pt).alt)
-        .pathColor(() => "#C98F00")
-        .pathStroke(1.1)
-        .pathDashLength(0.012)
-        .pathDashGap(0.012)
-        .pathDashAnimateTime(0)
-        .htmlLat((d) => (d as Html).lat)
-        .htmlLng((d) => (d as Html).lng)
-        .htmlAltitude((d) => (d as Html).alt)
-        .htmlElement((d) => (d as Html).el)
-        .htmlElementVisibilityModifier((e, visible) => {
-          e.style.opacity = visible ? "1" : "0";
-        })
-        .ringColor(() => (t: number) => `rgba(201,143,0,${1 - t})`)
-        .ringMaxRadius(4)
-        .ringPropagationSpeed(4)
-        .ringRepeatPeriod(900);
-      const mat = world.globeMaterial() as unknown as {
-        shininess: number;
-        specular: { set(c: string): void };
-      };
-      mat.shininess = 0;
-      mat.specular.set("#000000");
-      const controls = world.controls() as unknown as { enabled: boolean };
-      controls.enabled = false; // a logo, not a toy: taps go to the link around it
-
       const fit = () => {
         const w = Math.round(el.getBoundingClientRect().width);
-        if (w) world.width(w).height(w);
+        if (w) world.setSize(w);
       };
       fit();
       const sizer = new ResizeObserver(fit);
       sizer.observe(el);
 
-      const show = (i: number, on: boolean) =>
-        marks[i]!.el.classList.toggle("hg-show", on);
+      const show = (i: number, on: boolean) => marks[i]!.el.classList.toggle("hg-show", on);
       const startLeg = (i: number, ms: number) => {
         const [a, b] = legs[i]!;
         const m = slerp(a, b, 0.55);
-        world.pathsData([paths[i]!]);
-        world.pointOfView(
-          {
-            lat: m.lat - 4,
-            lng: m.lng,
-            altitude: Math.min(2.4, 1.85 + deg(arc(a, b)) / 250),
-          },
-          ms,
-        );
+        world.setPath(paths[i]!);
+        world.setView({ lat: m.lat - 4, lng: m.lng, altitude: Math.min(2.4, 1.85 + deg(arc(a, b)) / 250) }, ms);
       };
-
-      // Ready: fade the poster out once the first frame is drawn.
-      requestAnimationFrame(() => el.classList.add("hg-ready"));
+      const placeMarks = () => marks.forEach((m) => place(m.el, m));
 
       if (reduce) {
         // Still picture: the opening view with Paris's landmark up, no flight.
-        world.htmlElementsData(marks);
         startLeg(0, 0);
-        world.pathsData([]);
+        world.setPath(null);
+        plane.style.display = "none";
+        world.render(performance.now());
+        placeMarks();
         show(0, true);
+        requestAnimationFrame(() => el.classList.add("hg-ready"));
         cleanup = () => {
           sizer.disconnect();
-          world._destructor();
+          world.destroy();
           host.remove();
         };
         return;
@@ -202,6 +165,7 @@ export function GlobeLogo() {
       let visible = true;
       let t0 = performance.now();
       let pausedAt = 0;
+      let first = true;
       const frame = (now: number) => {
         const T = Math.max(0, now - t0) % loop;
         let i = 0;
@@ -214,19 +178,21 @@ export function GlobeLogo() {
         const f = Math.min(1, (T - starts[i]!) / fly[i]!);
         const e = ease(f);
         const p = legPoint(a, b, e);
-        // a new object each frame: the globe only re-places elements whose data changed
-        world.htmlElementsData([...marks, { ...p, el: plane }]);
+        world.setRing(f >= 1 ? { lat: b.lat, lng: b.lng } : null);
+        world.render(now);
+        placeMarks();
+        const s1 = place(plane, p);
         if (f < 1) {
-          const q = legPoint(a, b, Math.min(1, e + 0.01));
-          const s1 = world.getScreenCoords(p.lat, p.lng, p.alt),
-            s2 = world.getScreenCoords(q.lat, q.lng, q.alt);
+          const s2 = world.project(legPoint(a, b, Math.min(1, e + 0.01)));
           planeSvg.style.transform = `rotate(${Math.atan2(s2.y - s1.y, s2.x - s1.x)}rad) scale(${0.8 + 0.4 * Math.sin(Math.PI * e)})`;
         }
         const to = (i + 1) % STOPS.length;
-        marks.forEach((_, k) =>
-          show(k, (k === i && f < 0.3) || (k === to && f > 0.72)),
-        );
-        world.ringsData(f >= 1 ? [{ lat: b.lat, lng: b.lng }] : []);
+        marks.forEach((_, k) => show(k, (k === i && f < 0.3) || (k === to && f > 0.72)));
+        if (first) {
+          first = false;
+          // Ready: fade the poster out once the first frame is drawn.
+          el.classList.add("hg-ready");
+        }
         raf = requestAnimationFrame(frame);
       };
       raf = requestAnimationFrame(frame);
@@ -238,12 +204,10 @@ export function GlobeLogo() {
         visible = now;
         if (now) {
           t0 += performance.now() - pausedAt;
-          world.resumeAnimation();
           raf = requestAnimationFrame(frame);
         } else {
           pausedAt = performance.now();
           cancelAnimationFrame(raf);
-          world.pauseAnimation();
         }
       });
       seen.observe(el);
@@ -252,9 +216,12 @@ export function GlobeLogo() {
         cancelAnimationFrame(raf);
         seen.disconnect();
         sizer.disconnect();
-        world._destructor();
+        world.destroy();
         host.remove();
       };
+    }).catch(() => {
+      // No WebGL2 or the picture failed: the still poster stays.
+      host.remove();
     });
 
     return () => {
