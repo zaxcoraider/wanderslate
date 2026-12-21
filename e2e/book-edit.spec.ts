@@ -103,6 +103,12 @@ test("edit the storybook: title, cover, dedication, memory, hidden scene, ending
   await expect(page.locator('section[aria-label="Scene 3"]')).toHaveCount(0);
   await expect(page.locator('section[aria-label="Dedication"]')).toHaveCount(1);
 
+  // The owner's trailer narration: lines with start times and real MP3 audio (Polly; local profile here).
+  const voice = await page.evaluate(async (url) => (await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ length: 30 }) })).json(), new URL(page.url()).pathname.replace("/view", "").replace("/trips/", "/api/diaries/") + "/narration");
+  expect(voice.ok).toBe(true);
+  expect(voice.clips.length).toBeGreaterThan(1);
+  expect(atob(voice.clips[0].audio).slice(0, 3)).toMatch(/^(ID3|\xff)/);
+
   // Two storybook builds at the same instant (two tabs, a double tap): one runs, the other is told to wait.
   const statuses = await page.evaluate(async (url) => {
     const go = () => fetch(url, { method: "POST" }).then((r) => r.status);

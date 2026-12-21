@@ -1,0 +1,40 @@
+{
+ "voice": "Brian",
+ "clips": [
+  {
+   "start": 0.3,
+   "text": "Six streets. One folded note. Somebody knew I was coming.",
+   "src": "/demo/voice/line-8.mp3"
+  },
+  {
+   "start": 20.47,
+   "text": "Down the old stone slope.",
+   "src": "/demo/voice/line-5.mp3"
+  },
+  {
+   "start": 27.03,
+   "text": "The pagoda had seen everything.",
+   "src": "/demo/voice/line-6.mp3"
+  },
+  {
+   "start": 33.6,
+   "text": "At the shrine the lanterns flickered on.",
+   "src": "/demo/voice/line-9.mp3"
+  },
+  {
+   "start": 40.17,
+   "text": "Under the willows.",
+   "src": "/demo/voice/line-7.mp3"
+  },
+  {
+   "start": 46.73,
+   "text": "In the narrowest alley in Kyoto, the key turned.",
+   "src": "/demo/voice/line-10.mp3"
+  },
+  {
+   "start": 53.3,
+   "text": "The lantern key.",
+   "src": "/demo/voice/line-3.mp3"
+  }
+ ]
+}

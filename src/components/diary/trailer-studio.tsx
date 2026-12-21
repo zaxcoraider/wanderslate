@@ -31,11 +31,40 @@ function readFonts(): Fonts {
   return { title: pick("--bk-title", "Georgia, serif"), label: pick("--bk-label", "Georgia, serif"), body: pick("--bk-body", "Georgia, serif") };
 }
 
-export function TrailerStudio({ book, canSave }: { book: Book; canSave: boolean }) {
+/** Where the narrator's lines come from: the owner's trip (made on demand) or the demo's ready-made files. */
+export type NarrationSource = { kind: "trip"; id: string } | { kind: "demo" };
+type Clip = { start: number; text: string; bytes: ArrayBuffer };
+
+async function loadNarration(source: NarrationSource, length: TrailerLength): Promise<Clip[] | string> {
+  if (source.kind === "demo") {
+    const res = await fetch(`/demo/voice/${length}.json`).catch(() => null);
+    if (!res?.ok) return "The narrator isn't available right now.";
+    const { clips } = (await res.json()) as { clips: { start: number; text: string; src: string }[] };
+    return Promise.all(clips.map(async (c) => ({ start: c.start, text: c.text, bytes: await (await fetch(c.src)).arrayBuffer() })));
+  }
+  const res = await fetch(`/api/diaries/${source.id}/narration`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ length }),
+  })
+    .then((r) => r.json())
+    .catch(() => null);
+  if (!res?.ok) return res?.message ?? "The narrator didn't answer. The trailer still has music and subtitles.";
+  return (res.clips as { start: number; text: string; audio: string }[]).map((c) => ({
+    start: c.start,
+    text: c.text,
+    bytes: Uint8Array.from(atob(c.audio), (ch) => ch.charCodeAt(0)).buffer,
+  }));
+}
+
+export function TrailerStudio({ book, canSave, narration }: { book: Book; canSave: boolean; narration?: NarrationSource }) {
   const [length, setLength] = useState<TrailerLength>(30);
   const [shape, setShape] = useState<TrailerShape>("vertical");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [progress, setProgress] = useState(0);
+  const [narrate, setNarrate] = useState(!!narration);
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  const voices = useRef(new Map<string, Clip[]>());
   const canvas = useRef<HTMLCanvasElement>(null);
   const assets = useRef<Promise<Assets> | null>(null);
   const stopRef = useRef<() => void>(() => {});
@@ -85,6 +114,18 @@ export function TrailerStudio({ book, canSave }: { book: Book; canSave: boolean 
       // fonts are a nicety
     }
     const loaded = await load();
+    // The narrator's lines for this length (kept for the session, so replays don't ask again).
+    let clips: Clip[] = [];
+    setVoiceNote(null);
+    if (narrate && narration) {
+      const key = `${narration.kind}:${length}`;
+      const got = voices.current.get(key) ?? (await loadNarration(narration, length));
+      if (typeof got === "string") setVoiceNote(got);
+      else {
+        voices.current.set(key, got);
+        clips = got;
+      }
+    }
     const stage = { ctx, w, h, style: book.style, shots, assets: loaded, fonts };
     drawFrame(stage, 0);
 
@@ -102,7 +143,19 @@ export function TrailerStudio({ book, canSave }: { book: Book; canSave: boolean 
       recorder.start(500);
     }
     const t0 = audio.currentTime + 0.2;
-    const stopMusic = playScore(audio, out, book.style, length, t0);
+    const stopMusic = playScore(audio, out, book.style, length, t0, clips.length ? 0.3 : 0.5);
+    const voiceGain = audio.createGain();
+    voiceGain.gain.value = 1.1;
+    voiceGain.connect(out);
+    const sayers = await Promise.all(
+      clips.map(async (c) => {
+        const src = audio.createBufferSource();
+        src.buffer = await audio.decodeAudioData(c.bytes.slice(0));
+        src.connect(voiceGain);
+        src.start(t0 + c.start);
+        return src;
+      }),
+    ).catch(() => [] as AudioBufferSourceNode[]);
     let frame = 0;
     let finished = false;
     const finish = (saved: boolean, error?: string) => {
@@ -111,6 +164,12 @@ export function TrailerStudio({ book, canSave }: { book: Book; canSave: boolean 
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", hidden);
       stopMusic();
+      for (const s of sayers)
+        try {
+          s.stop();
+        } catch {
+          // already done
+        }
       const close = () => void audio.close().catch(() => {});
       if (recorder && recorder.state !== "inactive") {
         recorder.onstop = () => {
@@ -167,7 +226,7 @@ export function TrailerStudio({ book, canSave }: { book: Book; canSave: boolean 
       <div className="space-y-4 text-sm">
         <p>
           A {length}-second film from your storybook: title, cast, route, {scenes} {scenes === 1 ? "scene" : "scenes"} with subtitles, and end credits. The
-          music is original and made in your browser.
+          music is original and made in your browser{narration ? "; the narrator is an AI voice" : ""}.
         </p>
         <fieldset className="space-y-1" disabled={busy}>
           <legend className="font-bold">Length</legend>
@@ -203,6 +262,15 @@ export function TrailerStudio({ book, canSave }: { book: Book; canSave: boolean 
             ))}
           </div>
         </fieldset>
+        {narration && (
+          <label className="flex items-center gap-2">
+            <input type="checkbox" className="size-5" checked={narrate} disabled={busy} onChange={(e) => setNarrate(e.target.checked)} />
+            <span>
+              🎙 Narrator <span className="text-slate">(AI voice by Amazon Polly)</span>
+            </span>
+          </label>
+        )}
+        {voiceNote && <p className="notice text-xs">{voiceNote}</p>}
         <div className="flex flex-wrap gap-2">
           {busy ? (
             <button type="button" className="btn-secondary" onClick={() => stopRef.current()}>

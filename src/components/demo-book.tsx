@@ -31,6 +31,7 @@ export function DemoBook({ book }: { book: Book }) {
         book={{ ...book, design }}
         downloads
         trailer="save"
+        narration={{ kind: "demo" }}
         toolbar={
           <Link href="/trips/new" className="btn-primary w-full">
             Start your own trip

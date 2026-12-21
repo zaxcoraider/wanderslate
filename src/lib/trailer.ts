@@ -128,3 +128,46 @@ export function pickVideoType(supported: (type: string) => boolean): { mime: str
     if (supported(mime)) return { mime, ext: mime.startsWith("video/mp4") ? "mp4" : "webm" };
   return null;
 }
+
+/** The trailer narrator per genre (Amazon Polly neural voices available in ap-south-1). */
+export const NARRATOR: Record<StoryStyle, { voice: string; lang: "en-US" | "en-GB" }> = {
+  adventure: { voice: "Matthew", lang: "en-US" },
+  heist: { voice: "Gregory", lang: "en-US" },
+  romance: { voice: "Joanna", lang: "en-US" },
+  mystery: { voice: "Brian", lang: "en-GB" },
+  comedy: { voice: "Joey", lang: "en-US" },
+  scifi: { voice: "Stephen", lang: "en-US" },
+};
+
+const WORDS_PER_SECOND = 2.3;
+
+/** The longest whole sentence or clause of `text` that can be said in `seconds`, or null if none fits. */
+export function sayable(text: string, seconds: number): string | null {
+  const budget = Math.floor(seconds * WORDS_PER_SECOND);
+  const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
+  const sentences = text.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s/);
+  const first = sentences[0] ?? "";
+  if (first && words(first) <= budget) {
+    // As many whole sentences as fit.
+    let said = first;
+    for (const next of sentences.slice(1)) {
+      if (words(said + " " + next) > budget) break;
+      said += " " + next;
+    }
+    return said;
+  }
+  const clause = first.split(/,\s|;\s|\s[–—]\s/)[0]?.replace(/[,;]$/, "") ?? "";
+  return clause && words(clause) >= 3 && words(clause) <= budget ? clause.replace(/[.!?]?$/, ".") : null;
+}
+
+/** What the narrator says and when: the tagline over the title, a line per scene, the title over the credits. */
+export function narrationLines(shots: Shot[], captions: Record<number, string>): { start: number; text: string }[] {
+  const out: { start: number; text: string }[] = [];
+  for (const s of shots) {
+    const room = s.dur - 0.6;
+    const text =
+      s.kind === "title" ? sayable(s.tagline, room) : s.kind === "scene" ? sayable(captions[s.scene] ?? "", room) : s.kind === "credits" ? sayable(s.title + ".", room) : null;
+    if (text) out.push({ start: Math.round((s.start + 0.3) * 100) / 100, text });
+  }
+  return out;
+}

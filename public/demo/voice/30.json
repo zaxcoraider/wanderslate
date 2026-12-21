@@ -1,0 +1,30 @@
+{
+ "voice": "Brian",
+ "clips": [
+  {
+   "start": 0.3,
+   "text": "Six streets. One folded note.",
+   "src": "/demo/voice/line-4.mp3"
+  },
+  {
+   "start": 12.13,
+   "text": "Down the old stone slope.",
+   "src": "/demo/voice/line-5.mp3"
+  },
+  {
+   "start": 14.97,
+   "text": "The pagoda had seen everything.",
+   "src": "/demo/voice/line-6.mp3"
+  },
+  {
+   "start": 20.63,
+   "text": "Under the willows.",
+   "src": "/demo/voice/line-7.mp3"
+  },
+  {
+   "start": 26.3,
+   "text": "The lantern key.",
+   "src": "/demo/voice/line-3.mp3"
+  }
+ ]
+}

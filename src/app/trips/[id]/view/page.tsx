@@ -144,6 +144,7 @@ function Viewer() {
         book={book}
         downloads
         trailer="save"
+        narration={{ kind: "trip", id }}
         toolbar={
           <div className="space-y-3">
             <button type="button" className="btn-primary w-full" onClick={() => setEditing(true)} disabled={!!busy || editing || !book.editable}>

@@ -11,6 +11,7 @@ import { PhotoZoom } from "./photo-zoom";
 import { WARM_EVENT } from "@/lib/book-loading";
 import { Ambience } from "./ambience";
 import { TrailerPanel } from "./trailer-panel";
+import type { NarrationSource } from "./trailer-studio";
 import { diaryFontVars } from "./fonts";
 import "./diary.css";
 
@@ -53,6 +54,7 @@ export function Flipbook({
   placeKey,
   downloads,
   trailer,
+  narration,
 }: {
   book: Book;
   toolbar?: ReactNode;
@@ -61,6 +63,8 @@ export function Flipbook({
   downloads?: boolean;
   /** The trailer: "save" lets the reader save it as a video, "play" only plays it (shared links). */
   trailer?: "save" | "play";
+  /** Where the trailer's narrator comes from (owner's trip or the demo); none on shared links. */
+  narration?: NarrationSource;
 }) {
   const total = book.pages.length;
   const two = useWide();
@@ -240,7 +244,7 @@ export function Flipbook({
       </div>
       {toolbar && !full && <div className="mx-auto mt-4 max-w-3xl print:hidden">{toolbar}</div>}
       {downloads && !full && <ExportPanel book={book} current={shown[0]} />}
-      {trailer && !full && <TrailerPanel book={book} canSave={trailer === "save"} />}
+      {trailer && !full && <TrailerPanel book={book} canSave={trailer === "save"} narration={narration} />}
       {zoom && <PhotoZoom src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
     </div>
   );

@@ -17,7 +17,7 @@ const SCALE: Record<StoryStyle, { root: number; chords: number[][] }> = {
 const hz = (root: number, semis: number) => root * 2 ** (semis / 12);
 
 /** Schedules the whole score from `at` for `seconds` into `out`. Returns a stop function. */
-export function playScore(ctx: AudioContext, out: AudioNode, style: StoryStyle, seconds: number, at = ctx.currentTime): () => void {
+export function playScore(ctx: AudioContext, out: AudioNode, style: StoryStyle, seconds: number, at = ctx.currentTime, level = 0.5): () => void {
   const { bpm } = GENRE_EDIT[style];
   const { root, chords } = SCALE[style];
   const beat = 60 / bpm;
@@ -27,8 +27,8 @@ export function playScore(ctx: AudioContext, out: AudioNode, style: StoryStyle, 
 
   const master = ctx.createGain();
   master.gain.setValueAtTime(0.0001, at);
-  master.gain.exponentialRampToValueAtTime(0.5, at + 1.2);
-  master.gain.setValueAtTime(0.5, end - 1.6);
+  master.gain.exponentialRampToValueAtTime(level, at + 1.2);
+  master.gain.setValueAtTime(level, end - 1.6);
   master.gain.linearRampToValueAtTime(0, end);
   master.connect(out);
 

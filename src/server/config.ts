@@ -10,6 +10,8 @@ export const DAILY_LIMITS = {
   assemble: 10,
   /** Each new picture counts once; reused art is free and not counted. About 2 new trips' worth. */
   art: 16,
+  /** Trailer narration: one per trailer made (each new line is a few hundred characters of Polly). */
+  voice: 10,
 } as const;
 
 export type UsageKind = keyof typeof DAILY_LIMITS;

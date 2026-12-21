@@ -73,3 +73,17 @@ test("helpers: spread keeps ends, shotAt clamps, video type prefers MP4", () => 
   assert.equal(pickVideoType((t) => t === "video/mp4")!.ext, "mp4");
   assert.equal(pickVideoType(() => false), null);
 });
+
+test("narration: whole sentences that fit their shot, at the shot's start", async () => {
+  const { narrationLines, sayable } = await import("../src/lib/trailer");
+  assert.equal(sayable("The tip arrived at dawn. Nobody knew who sent it.", 3), "The tip arrived at dawn.");
+  assert.equal(sayable("Under the lanterns, the whole street held its breath and waited for the signal.", 2.5), "Under the lanterns.");
+  assert.equal(sayable("Supercalifragilistic expialidocious words everywhere all at once forever", 1), null);
+  const b = book(Array.from({ length: 4 }, (_, i) => scene(i + 1, true)));
+  const shots = planTrailer(b, 30);
+  const lines = narrationLines(shots, { 1: "A note waited under the door.", 2: "x".repeat(5) + " is it." });
+  assert.equal(lines[0]!.text, "A city of secrets.");
+  assert.ok(lines.some((l) => l.text === "A note waited under the door."));
+  assert.equal(lines.at(-1)!.text, "The Kyoto Job.");
+  for (const l of lines) assert.ok(shots.some((s) => Math.abs(s.start + 0.3 - l.start) < 0.01));
+});

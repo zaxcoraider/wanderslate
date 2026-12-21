@@ -11,6 +11,7 @@ test("trailer: plays, and saves a real video", async ({ page }, info) => {
   await page.getByText("🎬 Trailer: your trip as a short film").click();
   const studio = page.locator("details", { has: page.getByText("🎬 Trailer") });
   await studio.getByRole("radio", { name: "15 s" }).click();
+  await expect(studio.getByLabel(/Narrator/)).toBeChecked();
   if (info.project.name === "desktop") await studio.getByRole("radio", { name: /^Horizontal/ }).click();
   await studio.getByRole("button", { name: "▶ Play trailer" }).click();
   const canvas = studio.locator("canvas");
