@@ -5,6 +5,10 @@ test("reading: illustrations, zoom, edge taps, ambience", async ({ page }, info)
   await page.goto("/demo");
   const next = page.getByRole("button", { name: "Next →" });
   await expect(next).toBeVisible({ timeout: 30_000 });
+  // Progressive loading: far pages wait, then the whole book loads a few seconds later.
+  const lazyImgs = page.locator('.book-print-all img[loading="lazy"]');
+  expect(await lazyImgs.count()).toBeGreaterThan(0);
+  await expect(lazyImgs).toHaveCount(0, { timeout: 8_000 });
   await expect(page.locator(".bk-stop-art img").first()).toBeAttached();
   await expect(page.locator(".bk-chapter-art img").first()).toBeAttached();
 

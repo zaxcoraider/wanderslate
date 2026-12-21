@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { domToCanvas } from "modern-screenshot";
 import type { Book, BookPage } from "@/lib/book";
+import { loadWholeBook } from "@/lib/book-loading";
 import { buildPdf, type PdfImage } from "@/lib/export-pdf";
 import { buildZip } from "@/lib/export-zip";
 import { EXPORTS, PAGE_PX, POSTER_PX, fileName, pagesFor, sizeLabel, squareFrame, storyFrame, type ExportKind, type Frame } from "@/lib/export-formats";
@@ -184,7 +185,7 @@ export function ExportPanel({ book, current }: { book: Book; current: number }) 
         </div>
         <p className="text-xs text-slate">
           Made on your device; nothing is uploaded. Prefer paper?{" "}
-          <button type="button" className="underline underline-offset-4" onClick={() => window.print()}>
+          <button type="button" className="underline underline-offset-4" onClick={() => void loadWholeBook().then(() => window.print())}>
             Print from your browser
           </button>{" "}
           (A5 paper).

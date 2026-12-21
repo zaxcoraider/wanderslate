@@ -1,11 +1,14 @@
 "use client";
 
+import { flushSync } from "react-dom";
+
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Book } from "@/lib/book";
 import { nextStart, pageCount, pageLabel, prevStart, readPlace, spreadPages, spreadStart } from "@/lib/book-reading";
 import { BookPageView } from "./book-pages";
 import { ExportPanel } from "./export-panel";
 import { PhotoZoom } from "./photo-zoom";
+import { WARM_EVENT } from "@/lib/book-loading";
 import { Ambience } from "./ambience";
 import { TrailerPanel } from "./trailer-panel";
 import { diaryFontVars } from "./fonts";
@@ -91,6 +94,23 @@ export function Flipbook({
     setChosen(next);
     if (storeKey) localStorage.setItem(storeKey, String(next));
   }
+  // Progressive loading: pages near the one being read load their pictures first; the rest follow a few seconds
+  // later (not on data-saver or slow connections) or right before printing, so the whole book is always there.
+  const [warm, setWarm] = useState(false);
+  useEffect(() => {
+    const warmUp = () => flushSync(() => setWarm(true));
+    window.addEventListener("beforeprint", warmUp);
+    window.addEventListener(WARM_EVENT, warmUp);
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const slow = !!net?.saveData || /2g|3g/.test(net?.effectiveType ?? "");
+    const timer = slow ? 0 : window.setTimeout(() => setWarm(true), 3000);
+    return () => {
+      window.removeEventListener("beforeprint", warmUp);
+      window.removeEventListener(WARM_EVENT, warmUp);
+      clearTimeout(timer);
+    };
+  }, []);
+  const near = (i: number) => warm || (i >= shown[0]! - 2 && i <= shown.at(-1)! + 3);
   const forward = () => go(nextStart(at, total, two), "next");
   const back = () => go(prevStart(at, two), "prev");
 
@@ -169,7 +189,7 @@ export function Flipbook({
                 style={on && drag && !two ? { transform: `translateX(${drag}px) rotate(${drag / 60}deg)` } : undefined}
                 aria-hidden={!on}
               >
-                <BookPageView page={page} style={book.style} mapSrc={book.mapSrc} locations={locations} art={book.art} sample={!!book.sample} design={book.design} />
+                <BookPageView page={page} style={book.style} mapSrc={book.mapSrc} locations={locations} art={book.art} sample={!!book.sample} design={book.design} lazy={!near(i)} />
                 {on && two && shown.length === 2 && <div aria-hidden className={`book-gutter ${i === shown[0] ? "book-gutter-left" : "book-gutter-right"} print:hidden`} />}
               </div>
             );

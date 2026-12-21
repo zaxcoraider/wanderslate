@@ -22,9 +22,9 @@ const WORDS: Record<StoryStyle, { genre: string; part: string; end: string }> =
   };
 const ROMAN = ["I", "II", "III", "IV", "V"];
 
-function Img({ photo, alt }: { photo: PhotoView; alt: string }) {
+function Img({ photo, alt, lazy = false }: { photo: PhotoView; alt: string; lazy?: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element -- short-lived signed S3 URL or a demo file; never filtered
-  return <img src={photo.url} alt={alt} loading="eager" decoding="async" />;
+  return <img src={photo.url} alt={alt} loading={lazy ? "lazy" : "eager"} decoding="async" />;
 }
 
 function Page({
@@ -78,7 +78,10 @@ export function BookPageView({
   art,
   sample = false,
   design = "classic",
+  lazy = false,
 }: {
+  /** Far-off pages in the reader wait to load their pictures until they're near (exports and print never pass it). */
+  lazy?: boolean;
   page: BookPage;
   style: StoryStyle;
   mapSrc: string | null;
@@ -102,7 +105,7 @@ export function BookPageView({
         >
           {page.design === "photo" && page.photo && (
             <div className="bk-cover-bleed" aria-hidden>
-              <Img photo={page.photo} alt="" />
+              <Img photo={page.photo} alt="" lazy={lazy} />
             </div>
           )}
           <div className={`bk-cover-inner ${art.cover && !page.design ? "bk-cover-art" : ""}`}>
@@ -124,7 +127,7 @@ export function BookPageView({
             </p>
             {page.photo && page.design !== "photo" && (
               <div className="bk-polaroid">
-                <Img photo={page.photo} alt={`Cover photo: ${page.title}`} />
+                <Img photo={page.photo} alt={`Cover photo: ${page.title}`} lazy={lazy} />
               </div>
             )}
             <p className="bk-small" style={{ maxWidth: art.cover ? "84%" : "95%" }}>
@@ -152,7 +155,7 @@ export function BookPageView({
                 <img
                   src={`${mapSrc}?shape=page&v=${v}`}
                   alt={`Map of the ${page.points.length} locations in walking order`}
-                  loading="eager"
+                  loading={lazy ? "lazy" : "eager"}
                 />
               ) : (
                 <div className="bk-empty">Map</div>
@@ -198,7 +201,7 @@ export function BookPageView({
                 <li key={i} className={page.stickers?.[i] ? "bk-stop-art" : undefined}>
                   {page.stickers?.[i] && (
                     // eslint-disable-next-line @next/next/no-img-element -- landmark painting (places only)
-                    <img src={page.stickers[i]!} alt="" loading="eager" aria-hidden />
+                    <img src={page.stickers[i]!} alt="" loading={lazy ? "lazy" : "eager"} aria-hidden />
                   )}
                   {n}
                 </li>
@@ -228,7 +231,7 @@ export function BookPageView({
               <div className="bk-chapter-art" aria-hidden>
                 {page.art.map((src, n) => (
                   // eslint-disable-next-line @next/next/no-img-element -- landmark painting (places only)
-                  <img key={n} src={src} alt="" loading="eager" />
+                  <img key={n} src={src} alt="" loading={lazy ? "lazy" : "eager"} />
                 ))}
               </div>
             )}
@@ -265,7 +268,7 @@ export function BookPageView({
                   className="bk-sticker"
                   src={page.sticker}
                   alt={`Sticker of ${page.landmark}`}
-                  loading="eager"
+                  loading={lazy ? "lazy" : "eager"}
                 />
               )}
             </header>
@@ -273,15 +276,14 @@ export function BookPageView({
               {page.photo ? (
                 <Img
                   photo={page.photo}
-                  alt={`${page.title} at ${page.landmark}`}
-                />
+                  alt={`${page.title} at ${page.landmark}`} lazy={lazy} />
               ) : painting ? (
                 <div className="bk-painting">
                   {/* eslint-disable-next-line @next/next/no-img-element -- static demo art */}
                   <img
                     src={painting}
                     alt={`Painting of ${page.landmark}`}
-                    loading="eager"
+                    loading={lazy ? "lazy" : "eager"}
                   />
                   <span>Your photo goes here</span>
                 </div>
@@ -296,8 +298,7 @@ export function BookPageView({
                   <li key={x.url} className="bk-extra">
                     <Img
                       photo={x}
-                      alt={`Extra shot ${n + 1} at ${page.landmark}`}
-                    />
+                      alt={`Extra shot ${n + 1} at ${page.landmark}`} lazy={lazy} />
                   </li>
                 ))}
               </ul>
