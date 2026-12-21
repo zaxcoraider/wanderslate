@@ -4,7 +4,7 @@ import { adminDb } from "@/server/db";
 import { LOCATION_COST_PER_SEARCH } from "@/server/config";
 import { fail, ok } from "@/server/http";
 import { checkLimit, recordUsage } from "@/server/limits";
-import { locationConfigured, walkingPath } from "@/server/location";
+import { locationConfigured, cachedWalkingPath, walkingPath } from "@/server/location";
 import { scoutSchema } from "@/lib/planner";
 import { simplifyLine } from "@/lib/map-fit";
 
@@ -31,13 +31,19 @@ export async function POST(request: Request, ctx: RouteContext<"/api/diaries/[id
   const byId = new Map(pool.data.map((p) => [p.id, p]));
   const stops = input.data.ids.map((i) => byId.get(i));
   if (stops.some((s) => !s)) return fail(400, "bad_request", "One of those stops isn't on this walk any more. Reload and try again.");
+  const positions = stops.map((s) => s!.position);
+  const shape = (r: { path: [number, number][]; distanceM?: number; durationS?: number }) =>
+    ok({ path: simplifyLine(r.path, 150), metres: r.distanceM ?? null, seconds: r.durationS ?? null });
+  // Seen this month: free, and doesn't count against today's limit.
+  const cached = await cachedWalkingPath(positions).catch(() => null);
+  if (cached) return shape(cached);
   const limit = await checkLimit(user.id, "search");
   if (!limit.ok) return fail(429, limit.reason, "Street paths are paused for today. The straight-line map still works.");
   try {
     await recordUsage(user.id, "search", LOCATION_COST_PER_SEARCH);
-    const route = await walkingPath(stops.map((s) => s!.position));
+    const route = await walkingPath(positions);
     if (!route) return fail(502, "maps_error", "The street path didn't load.");
-    return ok({ path: simplifyLine(route.path, 150), metres: route.distanceM ?? null, seconds: route.durationS ?? null });
+    return shape(route);
   } catch (err) {
     console.error("scout/path failed", err);
     return fail(502, "maps_error", "The street path didn't load.");

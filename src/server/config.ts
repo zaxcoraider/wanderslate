@@ -36,7 +36,8 @@ export const AI_TIMEOUT_MS = 12_000;
 export const AI_STORY_TOTAL_MS = 40_000;
 
 /** Rough Nova 2 Lite on-demand prices (USD per 1K tokens), for usage_events.cost_estimate only. */
-export const AI_PRICE_PER_1K = { input: 0.0003, output: 0.0025 } as const;
+// Measured from the AWS bill, Dec 2026 (Nova 2 Lite, global cross-region): $0.227 for 648.7K input, $0.2015 for 68.3K output.
+export const AI_PRICE_PER_1K = { input: 0.00035, output: 0.00295 } as const;
 
 /** Bump to invalidate cached scripts when prompts change. */
 export const PROMPT_VERSION = "story-v10";

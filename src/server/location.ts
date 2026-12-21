@@ -370,9 +370,30 @@ const routeSchema = z.object({
     .default([]),
 });
 
-/** The walking path along real streets through the stops, in order ([lng, lat] points), or null. */
-export async function walkingPath(stops: LngLat[]): Promise<{ path: LngLat[]; distanceM?: number; durationS?: number } | null> {
+type WalkRoute = { path: LngLat[]; distanceM?: number; durationS?: number };
+
+// Street paths are cached for 30 days per set of stops (ai_cache, kind "path"): reopening a walk doesn't pay again.
+const pathHash = (stops: LngLat[]) =>
+  createHash("sha256").update(JSON.stringify(["path", Math.floor(Date.now() / (30 * 24 * 3600 * 1000)), stops])).digest("hex");
+
+/** The cached street path through these stops, if one was fetched this month (free: no Amazon Location call). */
+export async function cachedWalkingPath(stops: LngLat[]): Promise<WalkRoute | null> {
   if (stops.length < 2) return null;
+  const { data } = await adminDb().from("ai_cache").select("response_json").eq("hash", pathHash(stops)).maybeSingle();
+  return data ? (data as { response_json: WalkRoute }).response_json : null;
+}
+
+/** The walking path along real streets through the stops, in order ([lng, lat] points), or null. Cached, then stored for reuse. */
+export async function walkingPath(stops: LngLat[]): Promise<WalkRoute | null> {
+  if (stops.length < 2) return null;
+  const cached = await cachedWalkingPath(stops).catch(() => null);
+  if (cached) return cached;
+  const route = await streetRoute(stops);
+  if (route) await adminDb().from("ai_cache").upsert({ hash: pathHash(stops), kind: "path", model_id: "amazon-location", response_json: route }, { onConflict: "hash" });
+  return route;
+}
+
+async function streetRoute(stops: LngLat[]): Promise<WalkRoute | null> {
   const data = await call(
     "routes",
     "routes",
