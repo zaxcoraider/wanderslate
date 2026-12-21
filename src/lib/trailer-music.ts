@@ -142,3 +142,59 @@ export function playScore(ctx: AudioContext, out: AudioNode, style: StoryStyle, 
     master.disconnect();
   };
 }
+
+/**
+ * The trailer's mixer. Music goes to `music`, the narrator to `voice`. While a line is spoken the music dips and
+ * loses most of its bass, so the voice sits on top instead of fighting the drums and drones; between lines the
+ * music plays at full level. The voice is cleaned up (rumble cut, a little clarity, levelled), and a gentle limiter
+ * on the whole mix keeps it loud enough on phone speakers without distorting.
+ */
+export function mixBus(ctx: AudioContext, out: AudioNode, lines: { start: number; end: number }[]): { music: AudioNode; voice: AudioNode } {
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -10;
+  limiter.knee.value = 6;
+  limiter.ratio.value = 8;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.2;
+  const makeup = ctx.createGain();
+  makeup.gain.value = 1.6;
+  limiter.connect(makeup).connect(out);
+
+  const music = ctx.createGain();
+  const bass = ctx.createBiquadFilter();
+  bass.type = "lowshelf";
+  bass.frequency.value = 220;
+  bass.gain.value = 0;
+  const duck = ctx.createGain();
+  music.connect(bass).connect(duck).connect(limiter);
+  for (const l of lines) {
+    const down = Math.max(ctx.currentTime, l.start - 0.25);
+    duck.gain.setTargetAtTime(0.32, down, 0.06);
+    bass.gain.setTargetAtTime(-14, down, 0.06);
+    duck.gain.setTargetAtTime(1, l.end + 0.15, 0.25);
+    bass.gain.setTargetAtTime(0, l.end + 0.15, 0.25);
+  }
+
+  const voice = ctx.createGain();
+  const rumble = ctx.createBiquadFilter();
+  rumble.type = "highpass";
+  rumble.frequency.value = 120;
+  const mud = ctx.createBiquadFilter();
+  mud.type = "peaking";
+  mud.frequency.value = 300;
+  mud.Q.value = 1;
+  mud.gain.value = -3;
+  const clarity = ctx.createBiquadFilter();
+  clarity.type = "peaking";
+  clarity.frequency.value = 3200;
+  clarity.Q.value = 0.9;
+  clarity.gain.value = 3;
+  const level = ctx.createDynamicsCompressor();
+  level.threshold.value = -22;
+  level.ratio.value = 3;
+  level.attack.value = 0.005;
+  level.release.value = 0.15;
+  voice.gain.value = 1.2;
+  voice.connect(rumble).connect(mud).connect(clarity).connect(level).connect(limiter);
+  return { music, voice };
+}

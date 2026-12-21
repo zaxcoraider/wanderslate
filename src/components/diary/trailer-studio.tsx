@@ -5,7 +5,7 @@ import type { Book } from "@/lib/book";
 import { slug } from "@/lib/export-formats";
 import { pickVideoType, planTrailer, TRAILER_LENGTHS, TRAILER_SHAPES, type TrailerLength, type TrailerShape } from "@/lib/trailer";
 import { drawFrame, photoKey, type Assets, type Fonts } from "@/lib/trailer-draw";
-import { playScore } from "@/lib/trailer-music";
+import { mixBus, playScore } from "@/lib/trailer-music";
 
 // The trailer studio: pick a length and a shape, watch it, save it as a video. Everything happens in this
 // browser (no upload, no AI call, no cost): photos and pages it already has, music synthesised on the spot.
@@ -142,20 +142,20 @@ export function TrailerStudio({ book, canSave, narration }: { book: Book; canSav
       recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       recorder.start(500);
     }
+    // Decode the narrator's lines first, so they start exactly on their shots.
+    const said = await Promise.all(clips.map(async (c) => ({ start: c.start, buffer: await audio.decodeAudioData(c.bytes.slice(0)) }))).catch(
+      () => [] as { start: number; buffer: AudioBuffer }[],
+    );
     const t0 = audio.currentTime + 0.2;
-    const stopMusic = playScore(audio, out, book.style, length, t0, clips.length ? 0.3 : 0.5);
-    const voiceGain = audio.createGain();
-    voiceGain.gain.value = 1.1;
-    voiceGain.connect(out);
-    const sayers = await Promise.all(
-      clips.map(async (c) => {
-        const src = audio.createBufferSource();
-        src.buffer = await audio.decodeAudioData(c.bytes.slice(0));
-        src.connect(voiceGain);
-        src.start(t0 + c.start);
-        return src;
-      }),
-    ).catch(() => [] as AudioBufferSourceNode[]);
+    const { music, voice } = mixBus(audio, out, said.map((c) => ({ start: t0 + c.start, end: t0 + c.start + c.buffer.duration })));
+    const stopMusic = playScore(audio, music, book.style, length, t0);
+    const sayers = said.map((c) => {
+      const src = audio.createBufferSource();
+      src.buffer = c.buffer;
+      src.connect(voice);
+      src.start(t0 + c.start);
+      return src;
+    });
     let frame = 0;
     let finished = false;
     const finish = (saved: boolean, error?: string) => {
