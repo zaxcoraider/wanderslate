@@ -7,6 +7,7 @@ import { ServiceWorker } from "@/components/service-worker";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SPLASH_SCRIPT, Splash } from "@/components/splash";
+import { ACCOUNT_SCRIPT } from "@/lib/account-script";
 import "./globals.css";
 
 const courierPrime = Courier_Prime({
@@ -46,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning className={`${courierPrime.variable} ${bigShoulders.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT + ACCOUNT_SCRIPT }} />
         <Splash overlay />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-paper focus:px-3 focus:py-2">
           Skip to content

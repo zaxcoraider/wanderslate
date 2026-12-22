@@ -10,12 +10,13 @@ import { deleteEverything, downloadEverything, finishGoogle, signOut } from "@/l
 import { isGuestEmail } from "@/lib/account-rules";
 import { ensureGuest } from "@/lib/guest";
 import { savedGuestPass } from "@/lib/guest-pass";
-import { rememberedAccount } from "@/lib/remembered-account";
+import { rememberedAccount, useRememberedAccount } from "@/lib/remembered-account";
 import { useSession } from "@/lib/use-session";
 
 // Optional: Wanderslate works without this page. Opening it never creates a guest.
 export default function AccountPage() {
   const session = useSession();
+  const remembered = useRememberedAccount();
   const [result, setResult] = useState<{ moved: number; warning?: string } | null>(null);
   const [known, setKnown] = useState<string | null>(null);
 
@@ -38,7 +39,8 @@ export default function AccountPage() {
     if (!account && savedGuestPass()) ensureGuest().catch(() => {});
   }, [session.status]);
 
-  if (session.status === "checking" || (session.status === "signed-out" && known === null)) return <CardSkeleton label="Checking your account…" />;
+  // Someone who signed in here before sees their account at once, while the check runs.
+  if ((session.status === "checking" && !remembered) || (session.status === "signed-out" && known === null)) return <CardSkeleton label="Checking your account…" />;
   if (session.status === "unreachable")
     return (
       <p role="alert" className="alert">
@@ -46,7 +48,7 @@ export default function AccountPage() {
       </p>
     );
 
-  const user = session.status === "signed-in" ? session.user : null;
+  const user = session.status === "signed-in" ? session.user : session.status === "checking" && remembered ? { email: remembered } : null;
   const account = user && !isGuestEmail(user.email) ? user : null;
   return (
     <div className="mx-auto w-full max-w-xl space-y-8">

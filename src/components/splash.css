@@ -79,3 +79,7 @@
     animation: none;
   }
 }
+
+/* Between pages: only show up when the next page is really slow, so quick taps don't flash a loading screen. */
+.ws-splash:not(.ws-splash-overlay) { animation: ws-splash-late 0.2s ease-out 0.5s backwards; }
+@keyframes ws-splash-late { from { opacity: 0; } }

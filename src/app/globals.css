@@ -183,3 +183,10 @@ body {
     padding-bottom: var(--bottom-nav);
   }
 }
+
+/* Header account button: "Sign in" for guests, the first letter of the email for someone signed in. */
+.account-letter { display: none; }
+.account-letter::before { content: var(--account-letter, ""); }
+.account-guest { display: inline-flex; }
+.has-account .account-letter { display: grid; }
+.has-account .account-guest { display: none; }

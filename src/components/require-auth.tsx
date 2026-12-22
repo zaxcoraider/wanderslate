@@ -87,6 +87,7 @@ export function RequireAuth({ children }: { children: (user: SessionUser) => Rea
       </div>
     );
   }
-  if (session.status !== "signed-in" || moving) return <CardSkeleton label="Getting your trips ready…" />;
+  // Only someone with guest trips still to move has anything to wait for.
+  if (session.status !== "signed-in" || (moving && !isGuestEmail(session.user.email) && savedGuestPass())) return <CardSkeleton label="Getting your trips ready…" />;
   return <>{children(session.user)}</>;
 }

@@ -80,7 +80,7 @@ test("google: hidden until switched on, cancel changes nothing, guest trips move
   await expect(page.getByText("Done. Your trip is now saved to this account.")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(email)).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("wanderslate:guest"))).toBeNull();
-  await expect(page.getByRole("banner").getByRole("link", { name: "Your account" })).toHaveText(email[0]!);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Your account" })).toBeVisible();
   await page.getByRole("link", { name: "Open My trips" }).click();
   await expect(page.getByRole("list", { name: "Your trips" }).getByRole("listitem")).toHaveCount(1, { timeout: 30_000 });
   await page.screenshot({ path: `test-results/header-account-${info.project.name}.png` });

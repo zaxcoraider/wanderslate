@@ -14,9 +14,17 @@ export type SessionState =
   | { status: "signed-out" }
   | { status: "signed-in"; user: SessionUser };
 
-/** Reads the signed-in user in browser code. Renders "checking" first, never blocks the page. */
+// The last answer, kept while the site stays open. Moving between pages shows it at once and checks again quietly,
+// instead of flashing a loading screen every time. Always null for the first page, so it matches the server's HTML.
+let lastAnswer: SessionState | null = null;
+/** After signing out or deleting everything: the next page must ask again. */
+export const forgetSessionAnswer = () => {
+  lastAnswer = null;
+};
+
+/** Reads the signed-in user in browser code. Renders "checking" on the first page, never blocks the page. */
 export function useSession(): SessionState {
-  const [state, setState] = useState<SessionState>({ status: "checking" });
+  const [state, setState] = useState<SessionState>(() => lastAnswer ?? { status: "checking" });
 
   useEffect(() => {
     let alive = true;
@@ -44,7 +52,9 @@ export function useSession(): SessionState {
       try {
         if (user) localStorage.setItem(LAST_USER, JSON.stringify({ id: user.id, email: user.email ?? "", name: user.name }));
       } catch {}
-      setState(user ? { status: "signed-in", user: { id: user.id, email: user.email ?? "", name: user.name } } : { status: "signed-out" });
+      const answer: SessionState = user ? { status: "signed-in", user: { id: user.id, email: user.email ?? "", name: user.name } } : { status: "signed-out" };
+      lastAnswer = user ? answer : null;
+      setState(answer);
     };
     void read();
     const off = onAuthChange(() => void read());

@@ -10,6 +10,7 @@ import { forgetGuestPass, savedGuestPass } from "./guest-pass";
 import { listAllPending, removePending } from "./offline-queue";
 import { offlineIndex, removeOfflineTrip, TRIPS_CACHE } from "./offline-trip";
 import { forgetAccount, rememberAccount } from "./remembered-account";
+import { forgetSessionAnswer } from "./use-session";
 
 const OFFLINE = "We can't reach Wanderslate. Check your connection and try again.";
 type Answer<T = object> = ({ ok: true } & T) | { ok: false; code?: string; message: string };
@@ -95,6 +96,7 @@ async function clearDevice() {
   setCurrentTrip(null);
   for (const key of Object.keys(localStorage)) if (key.startsWith("wanderslate:")) localStorage.removeItem(key);
   forgetAccount(); // tells the header
+  forgetSessionAnswer();
 }
 
 export async function signOut(): Promise<Answer> {
