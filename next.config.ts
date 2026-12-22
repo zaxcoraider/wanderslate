@@ -57,6 +57,17 @@ const nextConfig: NextConfig = {
       { source: "/signin", destination: "/trips", permanent: false },
     ];
   },
+  // Amplify's Next.js adapter (1.1.1) answers every request for a static page with its HTML, even when the router only
+  // asks for the page's data (the "rsc" header). The router then reloads the whole page on every tap. These rules run
+  // before the static files and send just those requests to the server. Normal visits still get the static page.
+  async rewrites() {
+    const pages = ["/", "/demo", "/account", "/privacy", "/trips", "/trips/new"];
+    return {
+      beforeFiles: pages.map((page) => ({ source: page, has: [{ type: "header" as const, key: "rsc", value: "1" }], destination: page })),
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   turbopack: {
     rules: {
       "*.css": {

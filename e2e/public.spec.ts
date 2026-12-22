@@ -59,3 +59,15 @@ test("a busy connection that can't start a new guest still offers sign-in", asyn
   await page.getByRole("link", { name: "Sign in instead" }).click();
   await expect(page.getByRole("button", { name: "Continue with Google" }).or(page.getByRole("button", { name: "Email me a code" })).first()).toBeVisible({ timeout: 20_000 });
 });
+
+test("moving between pages never reloads the whole page", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => ((window as unknown as { stayed: boolean }).stayed = true));
+  for (const [href, path] of [["/account", "/account"], ["/demo", "/demo"], ["/privacy", "/privacy"], ["/", "/"]]) {
+    await page.locator(`a[href="${href}"]:visible`).first().click();
+    await page.waitForURL((u) => u.pathname === path);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed), `${href} kept the page`).toBe(true);
+  }
+});
