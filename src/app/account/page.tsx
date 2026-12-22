@@ -25,7 +25,7 @@ export default function AccountPage() {
     const query = new URLSearchParams(window.location.search);
     if (query.get("from") !== "google") return;
     window.history.replaceState(null, "", "/account");
-    void finishGoogle(query.has("error")).then((res) => (res.ok ? setResult(res) : setGoogleError(res.message)));
+    void finishGoogle(query.get("error")).then((res) => (res.ok ? setResult(res) : setGoogleError(res.message)));
   }, []);
 
   useEffect(() => {

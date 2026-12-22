@@ -6,6 +6,17 @@ import { createClient } from "@aws-amplifygen3/backend-client-js";
 // (next.config.ts `env`) and are safe in the browser: RLS protects every row.
 // sessionStore 'cookie' keeps the session in a cookie on our own host, so server
 // routes can read the signed-in user with createServerAuth (src/server/auth.ts).
+// When Google sign-in fails or is cancelled, the backend shows its own dead-end page unless it's told where to go.
+// The SDK has no option for that address, so it is added to that one request here.
+const withErrorReturn: typeof fetch = (input, init) => {
+  const url = input instanceof Request ? input.url : String(input);
+  if (url.endsWith("/auth/sign-in/social") && typeof init?.body === "string") {
+    const errorCallbackURL = `${window.location.origin}/account?from=google`;
+    init = { ...init, body: JSON.stringify({ ...JSON.parse(init.body), errorCallbackURL }) };
+  }
+  return globalThis.fetch(input, init);
+};
+
 let client: ReturnType<typeof createClient> | undefined;
 
 export function backend() {
@@ -13,7 +24,7 @@ export function backend() {
     client = createClient(
       process.env.AMPLIFY_BACKEND_URL!,
       process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY!,
-      { auth: { sessionStore: "cookie" } },
+      { auth: { sessionStore: "cookie" }, global: { fetch: withErrorReturn } },
     );
   }
   return client;

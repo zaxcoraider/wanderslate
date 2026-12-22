@@ -74,10 +74,11 @@ export async function startGoogle(): Promise<Answer> {
 }
 
 /** Back from Google: finishes the sign-in. The guest stays signed in as they were when it didn't work. */
-export async function finishGoogle(failed: boolean): Promise<Answer<{ moved: number; warning?: string }>> {
+export async function finishGoogle(failure: string | null): Promise<Answer<{ moved: number; warning?: string }>> {
   const { data } = await backend().auth.getSession().catch(() => ({ data: null }));
   const email = data?.session?.user?.email;
-  if (failed || !email || isGuestEmail(email)) return { ok: false, message: "Google sign-in didn't finish. Nothing has changed: try again, or use your email." };
+  if (failure === "account_not_linked") return { ok: false, message: "That email already has an account here. Use an email code below to open it." };
+  if (failure || !email || isGuestEmail(email)) return { ok: false, message: "Google sign-in didn't finish. Nothing has changed: try again, or use your email." };
   return settleAccount(email);
 }
 

@@ -16,7 +16,8 @@ async function standInForGoogle(page: Page, email: string, answer: { cancel: boo
     await r.fulfill({ response: res, json: { ...(await res.json()), social: [{ id: "google", name: "Google" }] } });
   });
   await page.route("**/auth/sign-in/social", (r) => {
-    const { provider, callbackURL } = r.request().postDataJSON() as { provider: string; callbackURL: string };
+    const { provider, callbackURL, errorCallbackURL } = r.request().postDataJSON() as Record<string, string>;
+    expect(errorCallbackURL).toBe(`${base}/account?from=google`);
     expect(provider).toBe("google");
     expect(callbackURL).toBe(`${base}/account?from=google`);
     return r.fulfill({

@@ -18,6 +18,9 @@
       // Optional accounts: a 6-digit code by email, no password. Guests keep working without one.
       "plugins": { "emailOtp": { "enabled": true } },
       // Continue with Google. The client ID is public; the secret is a BACKEND secret (locally: .secrets/client_secrets.env).
+      // The same person by email code or by Google opens one account. Off by default. Safe here because Google proves the
+      // address, email codes prove it too, and nobody can sign up with a password.
+      "account": { "accountLinking": { "enabled": true, "trustedProviders": ["google"] } },
       "socialProviders": {
         "google": {
           "clientId": "4198107465-f0ksnifagje7kqg7odqoij3bnl99rnal.apps.googleusercontent.com",
