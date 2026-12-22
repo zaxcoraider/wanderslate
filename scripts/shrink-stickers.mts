@@ -21,7 +21,7 @@ do {
     if (small.length > bytes.length * 0.8) { after += bytes.length; continue; }
     after += small.length;
     changed++;
-    if (apply) await s3.send(new PutObjectCommand({ Bucket, Key: o.Key, Body: small, ContentType: "image/png" }));
+    if (apply) await s3.send(new PutObjectCommand({ Bucket, Key: o.Key, Body: small, ContentType: "image/png", CacheControl: "public, max-age=31536000, immutable" }));
   }
   token = page.NextContinuationToken;
 } while (token);
