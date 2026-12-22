@@ -114,7 +114,18 @@ export function Flipbook({
       clearTimeout(timer);
     };
   }, []);
-  const near = (i: number) => warm || (i >= shown[0]! - 2 && i <= shown.at(-1)! + 3);
+  // The page you're looking at gets the whole connection first; its neighbours load once everything on screen has.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const done = () => setSettled(true);
+    const t = document.readyState === "complete" ? setTimeout(done, 300) : undefined;
+    window.addEventListener("load", done, { once: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("load", done);
+    };
+  }, []);
+  const near = (i: number) => warm || shown.includes(i) || (settled && i >= shown[0]! - 2 && i <= shown.at(-1)! + 3);
   const forward = () => go(nextStart(at, total, two), "next");
   const back = () => go(prevStart(at, two), "prev");
 
