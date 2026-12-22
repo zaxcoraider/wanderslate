@@ -9,17 +9,7 @@ import { buildZip, type ZipFile } from "./export-zip";
 import { forgetGuestPass, savedGuestPass } from "./guest-pass";
 import { listAllPending, removePending } from "./offline-queue";
 import { offlineIndex, removeOfflineTrip, TRIPS_CACHE } from "./offline-trip";
-
-/** The email last signed in on this device. When its session runs out we ask to sign in, never start a new guest. */
-const ACCOUNT = "wanderslate:account";
-export const rememberedAccount = () => {
-  try {
-    return localStorage.getItem(ACCOUNT);
-  } catch {
-    return null;
-  }
-};
-export const forgetAccount = () => localStorage.removeItem(ACCOUNT);
+import { forgetAccount, rememberAccount } from "./remembered-account";
 
 const OFFLINE = "We can't reach Wanderslate. Check your connection and try again.";
 type Answer<T = object> = ({ ok: true } & T) | { ok: false; code?: string; message: string };
@@ -50,7 +40,7 @@ export async function signInWithCode(email: string, raw: string): Promise<Answer
 
 /** After any sign-in: remember the account on this device and bring this browser's guest trips along. */
 async function settleAccount(email: string) {
-  localStorage.setItem(ACCOUNT, email);
+  rememberAccount(email);
   const claim = await claimGuestTrips();
   announceAuthChange();
   return claim.ok ? { ok: true as const, moved: claim.moved } : { ok: true as const, moved: 0, warning: claim.message };
@@ -104,6 +94,7 @@ async function clearDevice() {
   if ("caches" in window) await caches.delete(TRIPS_CACHE).catch(() => false);
   setCurrentTrip(null);
   for (const key of Object.keys(localStorage)) if (key.startsWith("wanderslate:")) localStorage.removeItem(key);
+  forgetAccount(); // tells the header
 }
 
 export async function signOut(): Promise<Answer> {

@@ -5,10 +5,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { EmailSignIn } from "@/components/email-sign-in";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { CardSkeleton } from "@/components/skeleton";
-import { claimGuestTrips, forgetAccount, rememberedAccount } from "@/lib/account";
+import { claimGuestTrips } from "@/lib/account";
 import { isGuestEmail } from "@/lib/account-rules";
 import { ensureGuest } from "@/lib/guest";
 import { savedGuestPass } from "@/lib/guest-pass";
+import { forgetAccount, rememberAccount, rememberedAccount } from "@/lib/remembered-account";
 import { useSession, type SessionUser } from "@/lib/use-session";
 
 /**
@@ -35,6 +36,7 @@ export function RequireAuth({ children }: { children: (user: SessionUser) => Rea
     if (email === null) return;
     let alive = true;
     void (async () => {
+      if (email && !isGuestEmail(email) && !rememberedAccount()) rememberAccount(email);
       if (!isGuestEmail(email) && savedGuestPass()) await claimGuestTrips();
       if (alive) setMoving(false);
     })();

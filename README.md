@@ -49,7 +49,7 @@ Wanderslate gives a walk a plot. A heist in Mumbai, a mystery in Kyoto, a romanc
 4. **Storybook.** Your photos become an illustrated book with a cover, route map, captions and end credits. Edit it, pick a page design, then share it with a link (optional password and end date) or download it as a PDF, page pictures or a poster.
 5. **Trailer.** The same trip becomes a 15 to 60 second film with music and a narrator, made in your browser.
 
-You can start without signing up. Adding an email (6-digit code, no password) moves your trips to an account you can open on any device.
+You can start without signing up. Signing in with Google or an emailed 6-digit code moves your trips to an account you can open on any device.
 
 **Photos stay real.** Wanderslate never edits faces, bodies or clothes. AI art only paints the frames, places and objects *around* your photos, and every picture is checked to contain no real people.
 
@@ -57,7 +57,7 @@ You can start without signing up. Adding an email (6-digit code, no password) mo
 
 | Service | What it does here |
 |---|---|
-| **AWS Amplify Gen 3** | Hosting (Next.js SSR), preview + production environments, Postgres with row-level security and SQL migrations, guest sessions, email-code sign-in, secrets, S3 and Bedrock integrations |
+| **AWS Amplify Gen 3** | Hosting (Next.js SSR), preview + production environments, Postgres with row-level security and SQL migrations, guest sessions, Google and email-code sign-in, secrets, S3 and Bedrock integrations |
 | **Amazon Bedrock** (Nova 2 Lite) | Story scripts (streamed), director's notes on photos (vision), storybook captions, safety check on every AI painting |
 | **Amazon Location Service** | Place search, nearby landmarks, opening hours, walking order (OptimizeWaypoints), street paths (CalculateRoutes), static route maps |
 | **Amazon S3** | Private photo storage (presigned uploads locked to the exact file size), cached AI art, narration and route maps |

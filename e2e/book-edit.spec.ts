@@ -48,6 +48,12 @@ test("edit the storybook: title, cover, dedication, memory, hidden scene, ending
 
   await page.getByRole("link", { name: "Open the storybook" }).last().click();
   await page.getByRole("button", { name: "Make the storybook" }).click();
+  // A guest's finished storybook reminds them, once and quietly, that it can be kept.
+  const keep = page.getByRole("link", { name: "Save it to an account" });
+  await expect(keep).toHaveAttribute("href", "/account", { timeout: 60_000 });
+  await keep.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/book-guest-${test.info().project.name}.png` });
+  await page.evaluate(() => scrollTo(0, 0));
   await expect(page.getByText(/^Page 1 of \d+$/)).toBeVisible({ timeout: 90_000 });
 
   await expect(page.locator('section[aria-label="Scene 3"]')).toHaveCount(1);

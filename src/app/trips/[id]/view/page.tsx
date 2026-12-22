@@ -9,16 +9,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Flipbook } from "@/components/diary/flipbook";
 import { RequireAuth } from "@/components/require-auth";
 import { ShareSetup, shareSummary, type ShareChoice, type ShareInfo } from "@/components/share-options";
+import { isGuestEmail } from "@/lib/account-rules";
 import type { Book } from "@/lib/book";
 import { useTripArt } from "@/lib/use-trip-art";
 
 export default function DiaryViewerPage() {
-  return <RequireAuth>{() => <Viewer />}</RequireAuth>;
+  return <RequireAuth>{(user) => <Viewer guest={isGuestEmail(user.email)} />}</RequireAuth>;
 }
 
 type State = { kind: "loading" } | { kind: "ready"; book: Book | null; stale: boolean; share: ShareInfo | null } | { kind: "error"; message: string };
 
-function Viewer() {
+function Viewer({ guest }: { guest: boolean }) {
   const { id } = useParams<{ id: string }>();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [busy, setBusy] = useState<string | null>(null);
@@ -178,6 +179,11 @@ function Viewer() {
           </div>
         }
       />
+      {guest && (
+        <p className="notice print:hidden">
+          Keep this storybook safe: it opens only in this browser. <Link href="/account" className="font-semibold underline underline-offset-4">Save it to an account</Link>
+        </p>
+      )}
       {editing && book.editable && (
         <div className="print:hidden">
           <BookEditor tripId={id} title={book.title} scenes={book.editable} onSaved={load} onClose={() => setEditing(false)} />

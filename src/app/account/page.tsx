@@ -6,10 +6,11 @@ import { useEffect, useState } from "react";
 import { EmailSignIn } from "@/components/email-sign-in";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { CardSkeleton } from "@/components/skeleton";
-import { deleteEverything, downloadEverything, finishGoogle, rememberedAccount, signOut } from "@/lib/account";
+import { deleteEverything, downloadEverything, finishGoogle, signOut } from "@/lib/account";
 import { isGuestEmail } from "@/lib/account-rules";
 import { ensureGuest } from "@/lib/guest";
 import { savedGuestPass } from "@/lib/guest-pass";
+import { rememberedAccount } from "@/lib/remembered-account";
 import { useSession } from "@/lib/use-session";
 
 // Optional: Wanderslate works without this page. Opening it never creates a guest.
@@ -78,7 +79,7 @@ export default function AccountPage() {
             Keep your trips safe
           </h2>
           <p>
-            You don&apos;t need an account to use Wanderslate. Sign in to open your trips on any phone or computer, and to get them back if
+            You&apos;re using Wanderslate as a guest, and everything works that way. Sign in if you want to open your trips on any phone or computer, and to get them back if
             you lose this one. Trips made in this browser move with you.
           </p>
           {googleError && (

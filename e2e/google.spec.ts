@@ -64,8 +64,10 @@ test("google: hidden until switched on, cancel changes nothing, guest trips move
   await page.getByRole("button", { name: "Use a ready-made script" }).last().click();
   await expect(page.getByText(/^Next up · scene 1$/)).toBeVisible({ timeout: 30_000 });
 
+  // The header offers sign-in.
   await page.goto("/trips");
-  await page.getByRole("link", { name: "Save them to an account" }).click();
+  await page.screenshot({ path: `test-results/header-guest-${info.project.name}.png` });
+  await page.getByRole("banner").getByRole("link", { name: "Sign in" }).click();
   await expect(google).toBeVisible();
   await page.screenshot({ path: `test-results/google-${info.project.name}.png` });
   await google.click();
@@ -78,8 +80,10 @@ test("google: hidden until switched on, cancel changes nothing, guest trips move
   await expect(page.getByText("Done. Your trip is now saved to this account.")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(email)).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("wanderslate:guest"))).toBeNull();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Your account" })).toHaveText(email[0]!);
   await page.getByRole("link", { name: "Open My trips" }).click();
   await expect(page.getByRole("list", { name: "Your trips" }).getByRole("listitem")).toHaveCount(1, { timeout: 30_000 });
+  await page.screenshot({ path: `test-results/header-account-${info.project.name}.png` });
 
   // The session runs out: Google is offered again, never an empty guest shelf.
   const cookies = await page.context().cookies();
@@ -93,4 +97,5 @@ test("google: hidden until switched on, cancel changes nothing, guest trips move
   await page.getByRole("button", { name: "Delete everything" }).click();
   await page.getByRole("button", { name: "Delete everything for good" }).click();
   await page.waitForURL(base + "/", { timeout: 30_000 });
+  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
 });
