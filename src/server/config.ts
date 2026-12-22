@@ -75,5 +75,6 @@ export const ART_MAX_ATTEMPTS = 2;
 export const ART_MONTHLY_CAP_USD = 15;
 
 /** Guest passes (no sign-up): hidden accounts made by /api/guest. Caps stop anyone minting guests to drain the AI budget. */
-export const GUEST_PASSES_PER_IP_PER_DAY = 5;
+// 30, not fewer: phones on one mobile network, a café or an office share an address. The monthly caps guard the budget.
+export const GUEST_PASSES_PER_IP_PER_DAY = 30;
 export const GUEST_PASSES_PER_DAY_TOTAL = 500;

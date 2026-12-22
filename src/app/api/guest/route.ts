@@ -25,7 +25,7 @@ export async function POST() {
   if (countError || typeof count !== "number") return fail(503, "guest_unavailable", "We can't start a new trip right now. Try again in a minute.");
   // The local dev server skips the per-connection cap (every test run shares one address).
   if (count > GUEST_PASSES_PER_IP_PER_DAY && process.env.NODE_ENV === "production") {
-    return fail(429, "guest_ip_limit", "This connection has started a lot of new sessions today. Try again tomorrow, or use the browser you started with.");
+    return fail(429, "guest_ip_limit", "This connection has started a lot of new sessions today. Sign in to carry on, or try again tomorrow.");
   }
 
   const email = `guest-${randomUUID()}@guest.wanderslate.app`;

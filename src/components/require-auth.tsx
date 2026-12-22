@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { EmailSignIn } from "@/components/email-sign-in";
 import { GoogleSignIn } from "@/components/google-sign-in";
@@ -49,9 +50,17 @@ export function RequireAuth({ children }: { children: (user: SessionUser) => Rea
         <p role="alert" className="alert">
           {message}
         </p>
-        <button type="button" onClick={() => window.location.reload()} className="btn-secondary">
-          Try again
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" onClick={() => window.location.reload()} className="btn-secondary">
+            Try again
+          </button>
+          {/* No new guest right now (a busy shared connection): an account still opens. */}
+          {session.status === "signed-out" && (
+            <Link href="/account" className="btn-primary">
+              Sign in instead
+            </Link>
+          )}
+        </div>
       </div>
     );
   }

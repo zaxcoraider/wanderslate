@@ -51,3 +51,11 @@ test("privacy page explains storage, sharing and deleting, linked from the foote
   for (const h of ["What we keep", "What stays on your phone", "Who can see your trips", "What sharing does", "Deleting"])
     await expect(page.getByRole("heading", { level: 2, name: h })).toBeVisible();
 });
+
+test("a busy connection that can't start a new guest still offers sign-in", async ({ page }) => {
+  await page.route("**/api/guest", (r) => r.fulfill({ status: 429, json: { ok: false, code: "guest_ip_limit", message: "This connection has started a lot of new sessions today." } }));
+  await page.goto("/trips");
+  await expect(page.locator("main").getByRole("alert")).toContainText("a lot of new sessions");
+  await page.getByRole("link", { name: "Sign in instead" }).click();
+  await expect(page.getByRole("button", { name: "Continue with Google" }).or(page.getByRole("button", { name: "Email me a code" })).first()).toBeVisible({ timeout: 20_000 });
+});
