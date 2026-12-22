@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { EmailSignIn } from "@/components/email-sign-in";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { CardSkeleton } from "@/components/skeleton";
 import { claimGuestTrips, forgetAccount, rememberedAccount } from "@/lib/account";
 import { isGuestEmail } from "@/lib/account-rules";
@@ -58,7 +59,8 @@ export function RequireAuth({ children }: { children: (user: SessionUser) => Rea
     return (
       <div className="mx-auto w-full max-w-xl space-y-5 pt-4">
         <h1 className="title text-3xl">Welcome back</h1>
-        <p>You&apos;ve been signed out. Sign in with your email to open your trips.</p>
+        <p>You&apos;ve been signed out. Sign in to open your trips.</p>
+        <GoogleSignIn />
         <EmailSignIn email={expired} />
         <button
           type="button"

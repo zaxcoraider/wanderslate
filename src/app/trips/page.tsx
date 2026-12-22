@@ -304,8 +304,8 @@ function Library({ guest }: { guest: boolean }) {
 
       {guest ? (
         <p className="notice">
-          These trips open only in this browser. <Link href="/account" className="font-semibold underline underline-offset-4">Add your email</Link> to keep
-          them if you clear your data or change phones. No password needed.
+          These trips open only in this browser. <Link href="/account" className="font-semibold underline underline-offset-4">Save them to an account</Link> to
+          keep them if you clear your data or change phones. No password needed.
         </p>
       ) : (
         <p className="border-t border-ink/10 pt-4 text-sm text-slate">

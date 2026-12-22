@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Big_Shoulders, Courier_Prime } from "next/font/google";
+import { AuthLanding } from "@/components/auth-landing";
 import { BottomNav } from "@/components/bottom-nav";
 import { OfflineBanner } from "@/components/offline-banner";
 import { ServiceWorker } from "@/components/service-worker";
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <OfflineBanner />
         <ServiceWorker />
+        <AuthLanding />
         <SiteHeader />
         <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-5 pt-6 pb-20 sm:pt-10 print:p-0">
           {children}

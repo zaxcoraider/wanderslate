@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { EmailSignIn } from "@/components/email-sign-in";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { CardSkeleton } from "@/components/skeleton";
-import { deleteEverything, downloadEverything, rememberedAccount, signOut } from "@/lib/account";
+import { deleteEverything, downloadEverything, finishGoogle, rememberedAccount, signOut } from "@/lib/account";
 import { isGuestEmail } from "@/lib/account-rules";
 import { ensureGuest } from "@/lib/guest";
 import { savedGuestPass } from "@/lib/guest-pass";
@@ -16,6 +17,16 @@ export default function AccountPage() {
   const session = useSession();
   const [result, setResult] = useState<{ moved: number; warning?: string } | null>(null);
   const [known, setKnown] = useState<string | null>(null);
+
+  const [googleError, setGoogleError] = useState<string | null>(null);
+
+  // Back from Google (?from=google, plus ?error=… when it was cancelled). Read once, then tidy the address.
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    if (query.get("from") !== "google") return;
+    window.history.replaceState(null, "", "/account");
+    void finishGoogle(query.has("error")).then((res) => (res.ok ? setResult(res) : setGoogleError(res.message)));
+  }, []);
 
   useEffect(() => {
     if (session.status !== "signed-out") return;
@@ -53,7 +64,7 @@ export default function AccountPage() {
                 (result.moved ? `Done. ${result.moved === 1 ? "Your trip is" : `Your ${result.moved} trips are`} now saved to this account.` : "Done. You're signed in.")}
             </p>
           )}
-          <p>To open your trips on another phone or computer, go to this page there and use the same email.</p>
+          <p>To open your trips on another phone or computer, go to this page there and sign in with the same email or Google account.</p>
           <div className="flex flex-wrap gap-3">
             <Link href="/trips" className="btn-primary">
               Open My trips
@@ -67,9 +78,15 @@ export default function AccountPage() {
             Keep your trips safe
           </h2>
           <p>
-            You don&apos;t need an account to use Wanderslate. Add your email to open your trips on any phone or computer, and to get them back if
+            You don&apos;t need an account to use Wanderslate. Sign in to open your trips on any phone or computer, and to get them back if
             you lose this one. Trips made in this browser move with you.
           </p>
+          {googleError && (
+            <p role="alert" className="alert">
+              {googleError}
+            </p>
+          )}
+          <GoogleSignIn />
           <EmailSignIn email={known ?? ""} onDone={setResult} />
           <p className="text-sm text-slate">
             No password. We only email you sign-in codes. <Link href="/privacy" className="underline underline-offset-4">How we handle your data</Link>

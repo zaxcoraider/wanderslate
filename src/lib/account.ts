@@ -2,7 +2,7 @@
 
 // Optional email accounts. A guest adds an email with a 6-digit code (no password); their trips move to the
 // account, and the same email opens them on any phone or computer. Also: sign out, download and delete.
-import { cleanCode, cleanEmail, fileSafe } from "./account-rules";
+import { cleanCode, cleanEmail, fileSafe, isGuestEmail } from "./account-rules";
 import { announceAuthChange, backend } from "./backend";
 import { setCurrentTrip } from "./current-trip";
 import { buildZip, type ZipFile } from "./export-zip";
@@ -45,10 +45,40 @@ export async function signInWithCode(email: string, raw: string): Promise<Answer
     if ((error?.status ?? 0) >= 500) return { ok: false, message: "We couldn't sign you in right now. Try again in a minute." };
     return { ok: false, message: "That code didn't work. It may be mistyped or too old; you can ask for a new one." };
   }
+  return settleAccount(email);
+}
+
+/** After any sign-in: remember the account on this device and bring this browser's guest trips along. */
+async function settleAccount(email: string) {
   localStorage.setItem(ACCOUNT, email);
   const claim = await claimGuestTrips();
   announceAuthChange();
-  return claim.ok ? { ok: true, moved: claim.moved } : { ok: true, moved: 0, warning: claim.message };
+  return claim.ok ? { ok: true as const, moved: claim.moved } : { ok: true as const, moved: 0, warning: claim.message };
+}
+
+/** True once the backend has Google switched on (amplify.jsonc), so the button never leads nowhere. */
+export async function googleAvailable(): Promise<boolean> {
+  const { data } = await backend().auth.getMethods().catch(() => ({ data: null }));
+  return !!data && [...data.social, ...data.oauth].some((p) => p.id === "google");
+}
+
+/** Leaves for Google. People come back to /account?from=google (or ?error=… if they cancelled). */
+export async function startGoogle(): Promise<Answer> {
+  const { data, error } = await backend()
+    .auth.signIn.social({ provider: "google", callbackURL: `${window.location.origin}/account?from=google` })
+    .catch(() => ({ data: null, error: { status: 0 } }));
+  if (error?.status === 0) return { ok: false, message: OFFLINE };
+  if (error || !data?.url) return { ok: false, message: "We couldn't open Google right now. Try again in a minute, or use your email." };
+  window.location.assign(data.url);
+  return { ok: true };
+}
+
+/** Back from Google: finishes the sign-in. The guest stays signed in as they were when it didn't work. */
+export async function finishGoogle(failed: boolean): Promise<Answer<{ moved: number; warning?: string }>> {
+  const { data } = await backend().auth.getSession().catch(() => ({ data: null }));
+  const email = data?.session?.user?.email;
+  if (failed || !email || isGuestEmail(email)) return { ok: false, message: "Google sign-in didn't finish. Nothing has changed: try again, or use your email." };
+  return settleAccount(email);
 }
 
 /** Moves the trips of the guest this browser used to be. Safe to repeat; the guest details stay until it worked. */

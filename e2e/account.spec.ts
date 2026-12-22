@@ -59,7 +59,7 @@ test("accounts: guest trips move, second device, expired sign-in, download, sign
   expect(await claim(page, guest)).toMatchObject({ ok: false, code: "still_guest" });
 
   await page.goto("/trips");
-  await page.getByRole("link", { name: "Add your email" }).click();
+  await page.getByRole("link", { name: "Save them to an account" }).click();
   await page.getByLabel("Email").fill("not an email");
   await page.getByRole("button", { name: "Email me a code" }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText("doesn't look like an email");

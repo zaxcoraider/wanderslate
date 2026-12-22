@@ -29,6 +29,10 @@ export default function PrivacyPage() {
             <b>Your email address,</b> only if you add one. We use it to send sign-in codes and nothing else.
           </li>
           <li>
+            <b>If you continue with Google:</b> Google gives us your name, email and profile picture. We only use the email, to know which trips
+            are yours. We never see your password, contacts or Google Photos.
+          </li>
+          <li>
             <b>Usage counts:</b> how many scripts, searches and director&rsquo;s notes you asked for, so one person can&rsquo;t use up the shared
             free budget.
           </li>
@@ -37,7 +41,7 @@ export default function PrivacyPage() {
             can&rsquo;t be turned back into your address. We never store the address itself.
           </li>
         </ul>
-        <p>We don&rsquo;t ask for your name, email or phone number, and there are no ads or trackers.</p>
+        <p>You can use all of Wanderslate without giving us a name, email or phone number, and there are no ads or trackers.</p>
       </section>
 
       <section className="space-y-2" aria-labelledby="phone">
@@ -45,7 +49,7 @@ export default function PrivacyPage() {
         <p>
           You can use Wanderslate as a guest: your browser keeps the guest key that opens your trips. An offline copy of your current trip and
           photos still waiting for signal are kept on the phone too. Clearing this site&rsquo;s data in your browser removes them, and with
-          the guest key gone a guest&rsquo;s trips can no longer be opened. <Link href="/account" className="underline underline-offset-4">Add your email</Link>{" "}
+          the guest key gone a guest&rsquo;s trips can no longer be opened. <Link href="/account" className="underline underline-offset-4">Save them to an account</Link>{" "}
           to avoid that. Signing out of an account clears this phone&rsquo;s copies.
         </p>
       </section>
@@ -53,7 +57,7 @@ export default function PrivacyPage() {
       <section className="space-y-2" aria-labelledby="see">
         <h2 id="see" className="title text-2xl">Who can see your trips</h2>
         <p>
-          Only you: from the browser you made them in as a guest, or wherever you sign in once you add your email. Each trip and photo is locked
+          Only you: from the browser you made them in as a guest, or wherever you sign in once you save them to an account. Each trip and photo is locked
           to you in the database itself.
         </p>
         <p>
