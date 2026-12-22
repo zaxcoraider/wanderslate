@@ -227,11 +227,11 @@ export function Flipbook({
       <div className="mx-auto mt-3 flex max-w-3xl flex-wrap items-start justify-between gap-x-3 print:hidden">
         <details
           ref={contents}
-          className="min-w-0 flex-1"
+          className="min-w-28 flex-1"
           // It opens under the book: bring the list into view (in full screen it would sit off the bottom).
           onToggle={(e) => e.currentTarget.open && e.currentTarget.querySelector("ol")?.scrollIntoView({ behavior: "smooth", block: "nearest" })}
         >
-          <summary className="cursor-pointer py-3 text-sm font-bold underline-offset-4 hover:underline">Contents</summary>
+          <summary className="cursor-pointer whitespace-nowrap py-3 text-sm font-bold underline-offset-4 hover:underline">Contents</summary>
           <ol className="mt-2 max-h-72 space-y-1 overflow-y-auto rounded border border-board bg-white p-2 text-sm" aria-label="Contents">
             {book.pages.map((page, i) => (
               <li key={i}>

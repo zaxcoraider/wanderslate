@@ -443,7 +443,7 @@ function Shoot() {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-5" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="flex items-center justify-between gap-3">
-        <Link href={`/trips/${id}`} className="text-sm underline underline-offset-4">
+        <Link href={`/trips/${id}`} className="inline-flex min-h-11 items-center whitespace-nowrap text-sm underline underline-offset-4">
           ← Storyboard
         </Link>
         {siblings.length > 1 && here >= 0 && (
@@ -457,7 +457,7 @@ function Shoot() {
             >
               ‹
             </button>
-            <span className="px-1 tabular-nums">
+            <span className="whitespace-nowrap px-1 tabular-nums">
               {here + 1} / {siblings.length}
             </span>
             <button
@@ -488,7 +488,8 @@ function Shoot() {
               />
               <circle cx="8" cy="6" r="1.6" fill="currentColor" />
             </svg>
-            Directions
+            {/* The pin alone on phones (the link is named for screen readers), so the row never squeezes. */}
+            <span className="hidden sm:inline">Directions</span>
           </a>
         )}
       </div>

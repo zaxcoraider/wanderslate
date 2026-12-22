@@ -9,7 +9,7 @@
     "lint": "eslint",
     "e2e": "playwright test",
     "e2e:cleanup": "node --env-file=.env.local scripts/e2e-cleanup.mjs",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --conditions=react-server --test tests/*.test.ts",
     "usage": "sh scripts/usage-report.sh"
   },
   "dependencies": {

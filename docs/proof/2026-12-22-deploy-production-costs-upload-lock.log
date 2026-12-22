@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # cost report, smaller stickers, size-locked uploads, user approved, via aws-amplify skill, Tue Dec 22 11:37:06 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.9s
+
+DeploymentID m25pc08ydt created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/m25pc08ydt
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 8.0s (0 applied, 13 skipped)
+  ✓ Built in 31s
+  ✓ Deployed in 8.0s
+  ✓ Deployment succeeded! (49s)
+✓ Backend READY on branch production: no new migrations, 13 already applied; /health answers 200
+✓ https://wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.

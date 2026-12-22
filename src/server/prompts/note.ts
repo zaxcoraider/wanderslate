@@ -21,9 +21,10 @@ export const noteSchema = z.object({
     .string()
     .max(200)
     .describe("A light or background tip for the next take: face the light, move so the sun is behind the phone, wait for people to pass, lose the clutter behind. Write 'None' only if the light and background are already ideal"),
+  // No minimum: with nobody in the photo the model sometimes writes "None". The checks still hold the answer, so
+  // code writes the note (noteIsEmpty) instead of throwing the answer away and paying for a second one.
   note: z
     .string()
-    .min(5)
     .max(400)
     .describe("One short sentence (under 25 words), a film director's voice, about framing, pose, angle, light or setting only. If something is wrong, say the single most useful fix."),
 });
@@ -82,8 +83,14 @@ const OFF_LIMITS =
 /** Keeps the note to its first sentence and at most 160 characters (the model sometimes runs long). */
 export function tidyNote(note: string) {
   const first = note.trim().match(/^.*?[.!?](\s|$)/)?.[0]?.trim() ?? note.trim();
+  if (!first) return "";
   const clipped = first.length <= 160 ? first : first.slice(0, 157).replace(/\s+\S*$/, "") + "…";
   return clipped[0]!.toUpperCase() + clipped.slice(1);
+}
+
+/** The model had nothing to say ("None", "N/A", a stray word). */
+export function noteIsEmpty(note: string) {
+  return note.trim().length < 5 || /^(none|n\/a|no note)\b[.!]?$/i.test(note.trim());
 }
 
 export function noteIsSafe(note: string) {

@@ -3,7 +3,7 @@ import "server-only";
 import { generateText, Output } from "ai";
 import { aiResting, estimateCost, noteAiFailure, noteAiSuccess, storyModel } from "./ai";
 import { AI_TIMEOUT_MS } from "./config";
-import { comparePrompt, compareSchema, noteFromChecks, noteIsSafe, tidyNote, tidyWhy, notePrompt, noteSchema, verdictFrom, type NoteChecks, type NoteOptions, type ShotCardForNote, type Verdict } from "./prompts/note";
+import { comparePrompt, compareSchema, noteFromChecks, noteIsEmpty, noteIsSafe, tidyNote, tidyWhy, notePrompt, noteSchema, verdictFrom, type NoteChecks, type NoteOptions, type ShotCardForNote, type Verdict } from "./prompts/note";
 
 export type DirectorNote = {
   verdict: Verdict | null;
@@ -50,7 +50,7 @@ export async function reviewPhoto(card: ShotCardForNote, jpeg: Uint8Array, optio
       let note = tidyNote(checks.note);
       // Wrong place, too dark or nobody there: the plain fix from the checks is clearer than any model wording.
       const basic = !checks.lighting_ok || !checks.setting_matches || (!options.scenery && !checks.person_visible);
-      if (basic) note = noteFromChecks(checks, card, options);
+      if (basic || noteIsEmpty(note)) note = noteFromChecks(checks, card, options);
       else if (!noteIsSafe(note)) {
         if (attempt === 1) continue;
         note = noteFromChecks(checks, card, options);

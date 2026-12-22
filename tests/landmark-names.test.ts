@@ -18,3 +18,8 @@ test("organisations and streets are spotted", () => {
   assert.ok(STREET_NAME.test("Hennessy Road"));
   assert.ok(!STREET_NAME.test("Nam Koo Terrace"));
 });
+
+test("homeowner associations and road junctions are not landmarks", () => {
+  for (const n of ["Synd Copro du 13 Quai Conti", "Syndicat Copropriété Rue Dauphine", "Condominio Via Roma", "Pom Mahakan Intersection", "Carrefour de Buci", "Bible Society"]) assert.match(n, ORGANISATION_NAME, n);
+  for (const n of ["Pont des Arts", "Square Gabriel Pierné", "Conciergerie", "Copper Horse", "Syndney Tower", "Castel Santangelo", "Fushimi Inari Taisha"]) assert.doesNotMatch(n, ORGANISATION_NAME, n);
+});

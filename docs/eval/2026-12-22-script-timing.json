@@ -1,0 +1,79 @@
+{
+ "about": "Time from tapping 'Write the script' to the first shot card on screen and to the finished 6-scene script. Real AI, phone-size browser, app running on a laptop in India with Bedrock and Location in ap-south-1. New places only (a repeated trip opens from cache in under a second).",
+ "runs": 9,
+ "first_card_ms": {
+  "median": 3341,
+  "min": 2818,
+  "max": 6340
+ },
+ "full_script_ms": {
+  "median": 6121,
+  "min": 5109,
+  "max": 8645
+ },
+ "rows": [
+  {
+   "place": "Jaipur",
+   "style": "Heist",
+   "first_card_ms": 4841,
+   "full_script_ms": 7135,
+   "scenes": 6
+  },
+  {
+   "place": "Paris",
+   "style": "Romance",
+   "first_card_ms": 6340,
+   "full_script_ms": 8645,
+   "scenes": 6
+  },
+  {
+   "place": "Lisbon",
+   "style": "Comedy",
+   "first_card_ms": 3336,
+   "full_script_ms": 6135,
+   "scenes": 6
+  },
+  {
+   "place": "Tokyo",
+   "style": "Sci-fi",
+   "first_card_ms": 3838,
+   "full_script_ms": 7144,
+   "scenes": 6
+  },
+  {
+   "place": "Mumbai",
+   "style": "Heist",
+   "first_card_ms": 2818,
+   "full_script_ms": 5116,
+   "scenes": 6
+  },
+  {
+   "place": "New York",
+   "style": "Comedy",
+   "first_card_ms": 3323,
+   "full_script_ms": 6121,
+   "scenes": 6
+  },
+  {
+   "place": "Istanbul",
+   "style": "adventure",
+   "first_card_ms": 3321,
+   "full_script_ms": 5109,
+   "scenes": 6
+  },
+  {
+   "place": "Rome",
+   "style": "mystery",
+   "first_card_ms": 3341,
+   "full_script_ms": 5630,
+   "scenes": 6
+  },
+  {
+   "place": "Hampi",
+   "style": "adventure",
+   "first_card_ms": 3820,
+   "full_script_ms": 6108,
+   "scenes": 6
+  }
+ ]
+}

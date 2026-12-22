@@ -41,3 +41,7 @@ Illustrations are made once per city, style and landmark and then reused for eve
 ## Reusing illustrations safely
 
 Each picture is keyed only by prompt version, style, city and landmark name, and the prompt holds nothing else: no traveller names, photos, notes or story text. A picture is reused only by trips with the same city, style and landmark. The place name can be typed by hand when maps are off, but then only someone typing the same name gets that picture. Every picture passes a Nova check (no text, no real people, no logos) before anyone sees it. A failed one is never shown and is tried at most a few times.
+
+## Speed limit to know about
+
+The AWS account may send 20 requests a minute to Nova 2 Lite, for all travellers together (Service Quotas, checked 2026-12-22). One script is about 2 requests and each director's note is 1. Past the limit the app retries, then uses its ready-made fallbacks, so nothing breaks, but the notes are less helpful. Ask for a higher quota before sharing the app widely.

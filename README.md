@@ -10,16 +10,28 @@ Built for the **AWS Amplify your Ideas** competition (category: **#personal-expr
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/01-landing.jpg" width="200" alt="Landing page with the Kyoto storybook cover"></td>
-    <td><img src="docs/screenshots/06-storyboard.jpg" width="200" alt="Storyboard: real landmarks on a walking route with a shot card per scene"></td>
-    <td><img src="docs/screenshots/07-shot-card.jpg" width="200" alt="Shoot screen: the shot card for the first scene"></td>
-    <td><img src="docs/screenshots/04-demo-scene.jpg" width="200" alt="A storybook scene page from the Kyoto mystery demo"></td>
+    <td><img src="docs/screenshots/01-landing.jpg" width="200" alt="Home page: Your trip is a movie. We write the script."></td>
+    <td><img src="docs/screenshots/02-story-styles.jpg" width="200" alt="Choosing a story style from illustrated posters"></td>
+    <td><img src="docs/screenshots/03-walk-planner.jpg" width="200" alt="Reviewing the walk: distance, time, map, sunset and weather"></td>
+    <td><img src="docs/screenshots/04-storyboard.jpg" width="200" alt="Storyboard for a heist in Paris: story, route map and scenes"></td>
   </tr>
   <tr>
+    <td align="center">One idea</td>
     <td align="center">Pick a story</td>
-    <td align="center">Walk real landmarks</td>
+    <td align="center">Plan a real walk</td>
+    <td align="center">Get the script</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/05-shot-card.jpg" width="200" alt="Shooting screen with the shot card for scene one"></td>
+    <td><img src="docs/screenshots/06-storybook-cover.jpg" width="200" alt="Cover of the Kyoto storybook, The lantern key"></td>
+    <td><img src="docs/screenshots/07-storybook-scene.jpg" width="200" alt="A scene page in the Kyoto storybook"></td>
+    <td><img src="docs/screenshots/08-trailer.jpg" width="200" alt="The trailer made from the storybook, playing in the browser"></td>
+  </tr>
+  <tr>
     <td align="center">Shoot each scene</td>
     <td align="center">Get a storybook</td>
+    <td align="center">Your photos, framed</td>
+    <td align="center">And a trailer</td>
   </tr>
 </table>
 
@@ -31,9 +43,13 @@ Wanderslate gives a walk a plot. A heist in Mumbai, a mystery in Kyoto, a romanc
 
 ## How it works
 
-1. **Script.** Choose a place and one of six styles: adventure, heist, romance, mystery, comedy or sci-fi. Amazon Location finds real landmarks nearby and orders them into a walking route. Amazon Bedrock (Nova 2 Lite) writes one scene per stop. Scenes stream in one by one while you watch.
-2. **Shoot.** At each stop the shot card tells you where to stand, how to pose and what to say. Take the photo, and the **director** (Nova vision) looks at it: *"Take 2: step back. The top roof was cut off."* Pose and framing notes are advice only. You can always keep a take.
-3. **Storybook.** Your photos become a framed storybook: cover, route map, chapter cards, one page per scene with captions, and end credits. It has AI-painted page art for the city and style. Share it with a link (on/off), or download it: a print-ready PDF (A5 book or A4 home printer), page pictures, Instagram Story and square frames, or a cover poster. Downloads are made on your own device.
+1. **Plan.** Choose a place, who's going and one of six styles: adventure, heist, romance, mystery, comedy or sci-fi. Amazon Location finds real landmarks and puts them in walking order. You can swap, add, pin or reorder stops on the map, split the walk over up to 3 days, and see walking times, opening hours, weather and sunset.
+2. **Script.** Amazon Bedrock (Nova 2 Lite) writes one scene per stop, and the scenes appear one by one while you watch. Don't like a scene? Rewrite just that one.
+3. **Shoot.** Each shot card tells you where to stand, how to pose and what to say, with a drawing of the framing. The **director** (Nova vision) then looks at your photo: *"We can't see you in this one. Step into the frame and take it again."* It's advice only: you can always keep a take. Trips can be saved for offline, and photos taken with no signal upload later.
+4. **Storybook.** Your photos become an illustrated book with a cover, route map, captions and end credits. Edit it, pick a page design, then share it with a link (optional password and end date) or download it as a PDF, page pictures or a poster.
+5. **Trailer.** The same trip becomes a 15 to 60 second film with music and a narrator, made in your browser.
+
+You can start without signing up. Adding an email (6-digit code, no password) moves your trips to an account you can open on any device.
 
 **Photos stay real.** Wanderslate never edits faces, bodies or clothes. AI art only paints the frames, places and objects *around* your photos, and every picture is checked to contain no real people.
 
@@ -41,24 +57,37 @@ Wanderslate gives a walk a plot. A heist in Mumbai, a mystery in Kyoto, a romanc
 
 | Service | What it does here |
 |---|---|
-| **AWS Amplify Gen 3** | Hosting (Next.js SSR), preview + production environments, Postgres backend with row-level security, email sign-in |
+| **AWS Amplify Gen 3** | Hosting (Next.js SSR), preview + production environments, Postgres with row-level security and SQL migrations, guest sessions, email-code sign-in, secrets, S3 and Bedrock integrations |
 | **Amazon Bedrock** (Nova 2 Lite) | Story scripts (streamed), director's notes on photos (vision), storybook captions, safety check on every AI painting |
-| **Amazon Location Service** | Place search, nearby landmarks, walking-order routes (OptimizeWaypoints), static route maps |
-| **Amazon S3** | Private photo storage (presigned uploads), cached AI art and route maps |
+| **Amazon Location Service** | Place search, nearby landmarks, opening hours, walking order (OptimizeWaypoints), street paths (CalculateRoutes), static route maps |
+| **Amazon S3** | Private photo storage (presigned uploads locked to the exact file size), cached AI art, narration and route maps |
+| **Amazon Polly** | Trailer narration, with a different voice for each story style |
 
-AI page art (cover, page frames, a sticker per landmark) is made once per city and style through the dgrid.ai gateway, then stored in S3 and reused. Only text prompts leave AWS, never user photos.
+AI page art (cover, page frames, a sticker per landmark) is made once per city and style through the dgrid.ai gateway, then stored in S3 and reused. Only text prompts go there, never user photos. Landmark reference photos come from Wikimedia Commons with credit, and the weather hint from Open-Meteo, using a position rounded to about 10 km.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  U[Phone browser] -->|Next.js pages| A[Amplify Gen 3 hosting<br/>Next.js SSR + API routes]
-  U -->|sign-in, own rows| DB[(Amplify Postgres<br/>row-level security)]
-  U -->|presigned PUT/GET| S3[(S3: photos, art, maps)]
-  A -->|service role, filtered by user| DB
-  A -->|scripts, notes, captions,<br/>art safety check| BR[Amazon Bedrock<br/>Nova 2 Lite]
-  A -->|places, nearby, routes,<br/>static maps| LOC[Amazon Location]
-  A -->|page art prompts only| ART[dgrid.ai image gateway]
+  subgraph Phone["Phone browser"]
+    UI[Next.js pages]
+    OFF[(Offline trips<br/>and waiting photos)]
+    MK[PDF, pictures and<br/>trailer made on the device]
+  end
+  subgraph Amplify["AWS Amplify Gen 3"]
+    A[Hosting: Next.js SSR<br/>+ API routes]
+    AU[Auth: guests and<br/>email codes]
+    DB[(Postgres<br/>row-level security)]
+  end
+  UI --> A
+  UI -->|sign in| AU
+  UI -->|own rows only| DB
+  UI -->|presigned upload and view| S3[(Amazon S3<br/>photos, art, maps, voice)]
+  A -->|checked and filtered by user| DB
+  A -->|scripts, director's notes,<br/>captions, art safety check| BR[Amazon Bedrock<br/>Nova 2 Lite]
+  A -->|places, hours,<br/>routes, maps| LOC[Amazon Location]
+  A -->|narration| PO[Amazon Polly]
+  A -->|text prompts only| ART[dgrid.ai<br/>page art]
   A --> S3
   GH[GitHub Actions<br/>keep-warm, twice a day] --> A
 ```
@@ -71,25 +100,28 @@ Measured, not assumed. The eval files are in [`docs/eval/`](docs/eval/).
 
 | What | Test | Result |
 |---|---|---|
-| Story scripts | 15 runs: 5 places (Mumbai, Hampi, Jaipur, Kyoto, Paris) × 3 styles | **14/15 written by the AI** with valid scenes on real landmarks. The 15th was too slow and fell back to a ready-made script on real places, so the user still got a script. First scene on screen in 4.4–7.2 s |
-| Director's notes | 27 staged photos (good, wrong pose, no landmark, no person, dark) | **25/27 right (93%)** |
+| Story scripts | 15 runs: 5 places × 3 styles (Dec 13) | **14/15 written by the AI** with valid scenes on real landmarks. The 15th was too slow and fell back to a ready-made script on real places |
+| Waiting time | 9 new trips in 9 cities, full app, real AI (Dec 22) | First shot card in **3.3 s** (median; 2.8–6.3), full 6-scene script in **6.1 s** (5.1–8.6) |
+| Director's notes | 38 cases (Dec 22): right photo, wrong landmark, no traveller, too dark, blurred | **38/38 right.** Built from only 14 original photos, so it shows the checks work, not how they do on every photo. An earlier set of 27 scored 25 |
 | Fallbacks | AI off, slow or failing | Every step falls back: ready-made scripts still use real landmarks in walking order, and storybooks fall back to drawn frames |
 
 ## Cost
 
+Checked against the real AWS bill. The details are in [`docs/costs.md`](docs/costs.md).
+
 | Item | Cost |
 |---|---|
 | Hosting, database, sign-in | Amplify **Basic plan: $0** (an allowance pauses rather than bills) |
-| One AI script | ~$0.003 (measured: $0.039 for 14 scripts) |
-| One director's note | ~$0.00075 (measured: $0.020 for 27 photos) |
-| AI page art | Made once per city + style (stickers once per landmark + style), then reused by everyone; capped at $15 per 30 days |
-| Monthly running cost | **Under $5** with typical use. AI pauses itself at **$5 per 30 days** for everyone together; art has its own $15 cap |
+| A typical trip (scouting, script, 6 director's notes, captions, narration) | about **$0.04** |
+| First trip in a new city and style | up to **$0.40**, because the illustrations are painted once and then reused by everyone |
+| Safety caps | AI pauses at **$5** and new illustrations at **$15** per 30 days, for everyone together. Ready-made scripts and drawn frames take over |
 
 ## Privacy, safety and guardrails
 
 - **Row-level security on every table.** Users only ever reach their own rows. Share settings can only be changed by the server.
 - **No location leaks.** Photos are re-encoded in the browser, which drops EXIF and GPS. The server rejects any photo that still carries EXIF.
-- **Private, encrypted S3 bucket.** Each user's photos sit under their own prefix and are reached only through short-lived presigned URLs.
+- **Private, encrypted S3 bucket.** Photos are reached only through short-lived presigned URLs, after an ownership check.
+- **Your data is yours.** Download everything as a zip, or delete everything: the photo files go first, then the account.
 - **Security headers.** A Content-Security-Policy that allows only the app, its backend and S3, plus `frame-ancestors 'none'`, a referrer policy and a permissions policy.
 - **Cost guardrails.** Per-user daily limits, a global AI off switch, a shared monthly cap that pauses AI and map calls, cached scripts and maps, and a keep-warm ping sized to stay inside the free database allowance.
 - **Kind AI.** Director's notes never comment on looks. Notes that do are retried once, then replaced by a plain note.
@@ -115,14 +147,15 @@ BUCKET_NAME=your-bucket            # S3 bucket you own, with CORS allowing PUT/G
 BUCKET_REGION=ap-south-1
 LOCATION_API_KEY=...               # Amazon Location API key (Places, Routes, Maps). Without it: no place search or maps
 DGRID_API_KEY=...                  # optional: AI page art. Without it: storybooks use drawn frames
+POLLY_ACCESS_KEY_ID=...            # optional, with POLLY_SECRET_ACCESS_KEY: trailer narration. Without it: music only
 ```
 
 ## Tests
 
 ```bash
-npm test                 # 20 unit tests: form and upload rules, ready-made scripts, acts, map pins
-npm run e2e              # Playwright in a real browser, desktop + phone: public pages, security headers,
-                         # and the full sign-up → trip → photo upload flow (local stack)
+npm test                 # 99 unit tests: planner, scripts, notes, storybook, trailer, exports, retries, accounts
+npm run e2e              # Playwright in a real browser, desktop + phone (15 spec files): public pages, trips,
+                         # photo upload, offline, bad signal, storybook editing, trailer, accounts
 npm run e2e:cleanup      # removes the throwaway test users and their photos
 npm run lint && npx tsc --noEmit && npm run build
 ```

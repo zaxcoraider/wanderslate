@@ -1,0 +1,19 @@
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.3s
+
+DeploymentID pluwfci1dt created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/pluwfci1dt
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 7.9s (2 applied, 1 skipped)
+  ✓ Built in 30s
+  ✓ Deployed in 7.6s
+  ✓ Deployment succeeded! (47s)
+✓ Backend READY on branch production: 2 migrations applied (newest 20261213200000_art_assets), 1 already applied; /health answers 200 after 1s
+✓ https://wanderslate.amplify.app answers 200 after 1s
+Warning: warning no_api_grant public.ai_cache: neither anon nor authenticated has a privilege on it, so every Data API request on it fails with permission denied (42501); GRANT SELECT, INSERT, UPDATE, DELETE ON public.ai_cache TO authenticated (with row level security policies), or ignore this if the Data API is not meant to reach it
+Warning: warning no_api_grant public.app_settings: neither anon nor authenticated has a privilege on it, so every Data API request on it fails with permission denied (42501); GRANT SELECT, INSERT, UPDATE, DELETE ON public.app_settings TO authenticated (with row level security policies), or ignore this if the Data API is not meant to reach it
+Warning: warning no_api_grant public.art_assets: neither anon nor authenticated has a privilege on it, so every Data API request on it fails with permission denied (42501); GRANT SELECT, INSERT, UPDATE, DELETE ON public.art_assets TO authenticated (with row level security policies), or ignore this if the Data API is not meant to reach it
+The change reaches all visitors in about 5 to 10 seconds.

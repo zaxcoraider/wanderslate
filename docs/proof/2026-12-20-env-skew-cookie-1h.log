@@ -1,0 +1,6 @@
+# 2026-12-20 skew protection cookie shortened via aws-amplify skill (aws amplifygen3 env edit)
+$ aws amplifygen3 env edit --env preview --skew-cookie-max-age 3600
+✓ Updated environment preview: skew-cookie-max-age 3600
+$ aws amplifygen3 env edit --env production --skew-cookie-max-age 3600
+✓ Updated environment production: skew-cookie-max-age 3600
+Check: SkewProtectionConfig {"Status": "ENABLED", "CookieMaxAgeSeconds": 3600} on both.

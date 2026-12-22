@@ -36,7 +36,11 @@ const tmp = mkdtempSync(join(tmpdir(), "notes-"));
 const rows = [];
 let right = 0;
 let cost = 0;
+let started = 0;
+const PACE_MS = 3300; // the account allows 20 model requests a minute
 for (const [i, l] of labels.entries()) {
+  if (i) await new Promise((done) => setTimeout(done, Math.max(0, PACE_MS - (Date.now() - started))));
+  started = Date.now();
   const small = join(tmp, `${i}.jpg`);
   execFileSync("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "80", "-Z", "1024", join(dir, l.file), "--out", small], { stdio: "ignore" });
   const t0 = Date.now();

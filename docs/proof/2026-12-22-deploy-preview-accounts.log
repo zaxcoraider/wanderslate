@@ -1,0 +1,37 @@
+$ aws amplifygen3 deploy --env preview  # optional email accounts, via aws-amplify skill, Tue Dec 22 11:50:32 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.8s
+
+DeploymentID q0mdbuczrr created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/q0mdbuczrr
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 8.1s (1 applied, 13 skipped)
+  ✓ Built in 25s
+  ✓ Deployed in 8.6s
+  ✓ Deployment succeeded! (44s)
+✓ Backend READY on branch source-upload: 1 migration applied (20261222150000_accounts), 13 already applied; /health answers 200 after 3s
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200 after 3s
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: Docker is not running or not installed. The deployed database commands run psql in a container. Start Docker, which runs psql. Install Docker (https://docs.docker.com/get-docker/), then start Docker Desktop, or the Docker daemon on Linux. Finch is running: to use it instead, re-run with AWS_AMPLIFY_CONTAINER_RUNTIME=finch, or set "containerRuntime": "finch" in amplify.local.json. Or pass --psql (or AWS_AMPLIFY_PSQL_BIN) with a psql 16+ on this machine.
+  Run it: aws amplifygen3 db lint --env preview
+The change reaches all visitors in about 5 to 10 seconds.
+$ aws amplifygen3 deploy --env preview  # storybook loading order, via aws-amplify skill, Tue Dec 22 12:01:42 IST 2026
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.9s
+
+DeploymentID 7xjhzqd7g1 created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/7xjhzqd7g1
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 8.0s (0 applied, 14 skipped)
+  ✓ Built in 16s
+  ✓ Deployed in 8.6s
+  ✓ Deployment succeeded! (34s)
+✓ Backend READY on branch source-upload: no new migrations, 14 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
