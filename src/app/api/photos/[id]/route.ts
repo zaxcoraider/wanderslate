@@ -2,7 +2,8 @@ import { z } from "zod";
 import { getServerUser } from "@/server/auth";
 import { adminDb } from "@/server/db";
 import { fail, ok } from "@/server/http";
-import { removePhotoFiles, storageConfigured } from "@/server/storage";
+import { removeUserPhotos } from "@/server/account";
+import { storageConfigured } from "@/server/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export async function DELETE(_request: Request, ctx: RouteContext<"/api/photos/[
   const key = (photo as { s3_key: string }).s3_key;
 
   // Files first: if storage fails, the row stays so a retry can find and remove them.
-  if (storageConfigured() && (await removePhotoFiles(user.id, [key])).failed)
+  if (storageConfigured() && (await removeUserPhotos(user.id, [key])).failed)
     return fail(502, "storage_error", "We couldn't remove that photo from storage. It's still there; try again.");
   const { error: delError } = await db.from("photos").delete().eq("id", id.data).eq("user_id", user.id);
   if (delError) return fail(500, "db_error", "We couldn't remove that photo. Try again.");

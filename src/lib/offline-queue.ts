@@ -48,10 +48,14 @@ export async function addPending(tripId: string, sceneId: string, photo: Prepare
   return item;
 }
 
-export async function listPending(tripId: string): Promise<Pending[]> {
+/** Every waiting photo on this device, for all trips. */
+export async function listAllPending(): Promise<Pending[]> {
   if (typeof indexedDB === "undefined") return [];
-  const all = await run("readonly", (s) => s.getAll() as IDBRequest<Pending[]>).catch(() => [] as Pending[]);
-  return all.filter((p) => p.tripId === tripId).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  return run("readonly", (s) => s.getAll() as IDBRequest<Pending[]>).catch(() => [] as Pending[]);
+}
+
+export async function listPending(tripId: string): Promise<Pending[]> {
+  return (await listAllPending()).filter((p) => p.tripId === tripId).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
 export async function removePending(id: string) {

@@ -2,6 +2,7 @@ import "server-only";
 
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { inFolders } from "@/lib/account-rules";
 
 // BUCKET_NAME / BUCKET_REGION come from the Amplify s3 integration when deployed,
 // and from .env.local when running locally.
@@ -24,8 +25,9 @@ export function storageConfigured() {
 export function photoKey(userId: string, sceneId: string) {
   return `photos/${userId}/${sceneId}/${crypto.randomUUID()}.jpg`;
 }
-export function keyBelongsTo(key: string, userId: string, sceneId: string) {
-  return key.startsWith(`photos/${userId}/${sceneId}/`) && /^[\w/-]+\.jpg$/.test(key);
+/** `owners` is the person's own id, plus any guest ids they used before adding an email (server/account.ts). */
+export function keyBelongsTo(key: string, owners: string[], sceneId: string) {
+  return owners.some((o) => key.startsWith(`photos/${o}/${sceneId}/`)) && /^[\w/-]+\.jpg$/.test(key);
 }
 
 /** The small review copy (≤1024px) sits next to the full photo. It feeds the director and thumbnails. */
@@ -77,11 +79,11 @@ export async function deleteObject(key: string) {
 
 /**
  * Removes every stored copy of the user's photos: the full photo and its small copy. The bucket has never had
- * versioning, so a successful delete is permanent. Keys outside the user's own folder are never touched.
+ * versioning, so a successful delete is permanent. Keys outside the owner's folders are never touched.
  * Returns how many photos may still have a copy, so callers keep their records and say so honestly.
  */
-export async function removePhotoFiles(userId: string, keys: string[]): Promise<{ failed: number }> {
-  const mine = keys.filter((k) => k.startsWith(`photos/${userId}/`));
+export async function removePhotoFiles(owners: string[], keys: string[]): Promise<{ failed: number }> {
+  const mine = keys.filter((k) => inFolders(k, owners));
   const results = await Promise.all(
     mine.map(async (key) => (await Promise.allSettled([deleteObject(key), deleteObject(smallKey(key))])).every((r) => r.status === "fulfilled")),
   );

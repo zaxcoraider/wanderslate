@@ -20,7 +20,7 @@ export function DemoBook({ book }: { book: Book }) {
             aria-checked={design === d.id}
             title={d.hint}
             onClick={() => setDesign(d.id)}
-            className={`shrink-0 rounded-full border-2 px-3 py-1 text-sm font-bold ${design === d.id ? "border-ink bg-tape" : "border-board/60 bg-white"}`}
+            className={`min-h-11 shrink-0 rounded-full border-2 px-3 text-sm font-bold ${design === d.id ? "border-ink bg-tape" : "border-board/60 bg-white"}`}
           >
             {d.name}
           </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { isGuestEmail } from "@/lib/account-rules";
 import { fetchRetry } from "@/lib/retry";
 
 import Link from "next/link";
@@ -25,7 +26,7 @@ import { offlineIndex, reachable, type OfflineIndexEntry } from "@/lib/offline-t
 import { STYLE_INFO } from "@/lib/schemas";
 
 export default function DiariesPage() {
-  return <RequireAuth>{() => <Library />}</RequireAuth>;
+  return <RequireAuth>{(user) => <Library guest={isGuestEmail(user.email)} />}</RequireAuth>;
 }
 
 type View = "shelf" | "calendar" | "map";
@@ -38,7 +39,7 @@ const styleName = (s: LibraryTrip["style"]) => STYLE_INFO[s].name;
 const href = (t: LibraryTrip) => (t.status === "assembled" ? `/trips/${t.id}/view` : `/trips/${t.id}`);
 const REMIND_KEY = "wanderslate:anniversary-reminders";
 
-function Library() {
+function Library({ guest }: { guest: boolean }) {
   const [trips, setTrips] = useState<LibraryTrip[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   // No signal: the trips saved on this phone with "Save for offline".
@@ -301,10 +302,16 @@ function Library() {
         </>
       )}
 
-      <p className="border-t border-ink/10 pt-4 text-xs text-slate">
-        Your trips are saved in this browser, no account needed. If you clear your browsing data or switch phones, you&apos;ll lose access to them, so
-        make a share link from a finished storybook to keep a copy.
-      </p>
+      {guest ? (
+        <p className="notice">
+          These trips open only in this browser. <Link href="/account" className="font-semibold underline underline-offset-4">Add your email</Link> to keep
+          them if you clear your data or change phones. No password needed.
+        </p>
+      ) : (
+        <p className="border-t border-ink/10 pt-4 text-sm text-slate">
+          Your trips are saved to your account. <Link href="/account" className="underline underline-offset-4">Account settings</Link>
+        </p>
+      )}
     </div>
   );
 }

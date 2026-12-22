@@ -81,7 +81,7 @@ export function Ambience({ style }: { style: StoryStyle }) {
   }
 
   return (
-    <button type="button" className="text-sm font-bold underline underline-offset-4" aria-pressed={on} onClick={toggle}>
+    <button type="button" className="min-h-11 text-sm font-bold underline underline-offset-4" aria-pressed={on} onClick={toggle}>
       {on ? "🔊 Ambience on · mute" : "🔈 Ambience"}
     </button>
   );

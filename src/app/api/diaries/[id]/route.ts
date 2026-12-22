@@ -2,7 +2,8 @@ import { z } from "zod";
 import { getServerUser } from "@/server/auth";
 import { adminDb } from "@/server/db";
 import { fail, ok } from "@/server/http";
-import { removePhotoFiles, storageConfigured } from "@/server/storage";
+import { removeUserPhotos } from "@/server/account";
+import { storageConfigured } from "@/server/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export async function DELETE(_request: Request, ctx: RouteContext<"/api/diaries/
     if (error) return fail(500, "db_error", "We couldn't delete the trip. Try again.");
     // Only the user's own folder, whatever the rows say. If any copy can't be removed, the trip stays so
     // nothing is orphaned: the person is told, and trying again removes the rest.
-    const { failed } = await removePhotoFiles(
+    const { failed } = await removeUserPhotos(
       user.id,
       ((photos ?? []) as { s3_key: string }[]).map((p) => p.s3_key),
     );

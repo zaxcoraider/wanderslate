@@ -24,9 +24,9 @@ test("the hero book flips and opens the demo storybook, with its art and map", a
   await page.getByRole("link", { name: "Open the whole storybook" }).click();
   await expect(page).toHaveURL(/\/demo$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The lantern key");
-  const map = await page.request.get("/demo/map.jpg");
+  const map = await page.request.get("/demo/map.webp");
   expect(map.status()).toBe(200);
-  expect(map.headers()["content-type"]).toContain("image/jpeg");
+  expect(map.headers()["content-type"]).toContain("image/webp");
   const art = await page.request.get("/demo/art/kiyomizudera.webp");
   expect(art.status()).toBe(200);
   expect(art.headers()["content-type"]).toContain("image/webp");

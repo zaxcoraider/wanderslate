@@ -4,6 +4,7 @@ import { getServerUser } from "@/server/auth";
 import { adminDb } from "@/server/db";
 import { fail, ok } from "@/server/http";
 import { REVIEW_MAX_BYTES } from "@/server/config";
+import { photoOwners } from "@/server/account";
 import { deleteObject, hasExif, headObject, keyBelongsTo, presignView, smallKey, storageConfigured } from "@/server/storage";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,10 @@ export async function POST(request: Request) {
   const parsed = confirmSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail(400, "bad_request", "Something was off with that upload. Try again.");
   const { scene_id, key, width, height, kind } = parsed.data;
-  if (!keyBelongsTo(key, user.id, scene_id)) return fail(403, "forbidden", "That upload doesn't belong to you.");
+  // An upload started as a guest can finish just after that guest added an email.
+  const owners = await photoOwners(user.id, [key]).catch(() => null);
+  if (!owners) return fail(503, "db_error", "We couldn't save that photo just now. Try again.");
+  if (!keyBelongsTo(key, owners, scene_id)) return fail(403, "forbidden", "That upload doesn't belong to you.");
 
   const db = adminDb();
   const { data: scene } = await db.from("scenes").select("id").eq("id", scene_id).eq("user_id", user.id).maybeSingle();

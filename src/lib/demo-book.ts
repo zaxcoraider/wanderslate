@@ -96,8 +96,8 @@ export function demoBook(): Book {
     place: "Kyoto, Japan",
     pages: illustrate(pages),
     cast: ["Detective", "Lookout"],
-    mapSrc: "/demo/map.jpg",
-    art: { cover: `${ART}/cover.jpg`, page: `${ART}/page.jpg` },
+    mapSrc: "/demo/map.webp",
+    art: { cover: `${ART}/cover.webp`, page: `${ART}/page.webp` },
     sample: true,
   };
 }

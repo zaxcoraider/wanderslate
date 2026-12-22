@@ -26,6 +26,9 @@ export default function PrivacyPage() {
             remove its hidden details (EXIF), including the GPS position and the camera model.
           </li>
           <li>
+            <b>Your email address,</b> only if you add one. We use it to send sign-in codes and nothing else.
+          </li>
+          <li>
             <b>Usage counts:</b> how many scripts, searches and director&rsquo;s notes you asked for, so one person can&rsquo;t use up the shared
             free budget.
           </li>
@@ -40,15 +43,19 @@ export default function PrivacyPage() {
       <section className="space-y-2" aria-labelledby="phone">
         <h2 id="phone" className="title text-2xl">What stays on your phone</h2>
         <p>
-          You use Wanderslate as a guest: your browser keeps the guest key that opens your trips. An offline copy of your current trip and
+          You can use Wanderslate as a guest: your browser keeps the guest key that opens your trips. An offline copy of your current trip and
           photos still waiting for signal are kept on the phone too. Clearing this site&rsquo;s data in your browser removes them, and with
-          the guest key gone your trips can no longer be opened from this browser.
+          the guest key gone a guest&rsquo;s trips can no longer be opened. <Link href="/account" className="underline underline-offset-4">Add your email</Link>{" "}
+          to avoid that. Signing out of an account clears this phone&rsquo;s copies.
         </p>
       </section>
 
       <section className="space-y-2" aria-labelledby="see">
         <h2 id="see" className="title text-2xl">Who can see your trips</h2>
-        <p>Only you, from the browser you made them in. Each trip and photo is locked to your guest account in the database itself.</p>
+        <p>
+          Only you: from the browser you made them in as a guest, or wherever you sign in once you add your email. Each trip and photo is locked
+          to you in the database itself.
+        </p>
         <p>
           To make your script and director&rsquo;s notes, we send the place, your choices and nicknames, and the small copy of a photo to
           Amazon Bedrock (AI on Amazon Web Services). Amazon doesn&rsquo;t keep them or use them to train its models. Place searches go to
@@ -73,6 +80,10 @@ export default function PrivacyPage() {
           <b>Delete this trip</b> (on the trip page) removes its photos (both copies) from storage first, then the trip, script, notes and
           storybook. If any photo can&rsquo;t be removed, the trip stays and you&rsquo;re told, so nothing is left behind without you knowing.
           Removing an extra shot works the same way.
+        </p>
+        <p>
+          <b>Delete everything</b> (on the <Link href="/account" className="underline underline-offset-4">Account page</Link>) does this for all your
+          trips and removes your account or guest too. You can download your trips and photos there first.
         </p>
       </section>
 

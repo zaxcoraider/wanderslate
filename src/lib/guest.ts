@@ -1,22 +1,11 @@
 "use client";
 
 import { announceAuthChange, backend } from "./backend";
+import { saveGuestPass, savedGuestPass, type GuestPass } from "./guest-pass";
 
 // Guest pass: no sign-up. The first time a visitor needs their own space (starting a trip, My trips),
 // the server makes a hidden guest account; the browser keeps its sign-in details and signs in quietly.
-// Trips belong to this browser. Clearing site data loses them (share links keep working).
-
-const KEY = "wanderslate:guest";
-type Pass = { email: string; password: string };
-
-const saved = (): Pass | null => {
-  try {
-    const p = JSON.parse(localStorage.getItem(KEY) ?? "null") as Pass | null;
-    return p?.email && p?.password ? p : null;
-  } catch {
-    return null;
-  }
-};
+// Trips belong to this browser until the traveller adds an email (lib/account.ts); clearing site data loses them.
 
 let inFlight: Promise<void> | null = null;
 
@@ -32,7 +21,7 @@ export function ensureGuest(): Promise<void> {
     const { data } = await auth.getSession();
     if (data?.session?.user) return;
 
-    const old = saved();
+    const old = savedGuestPass();
     if (old) {
       const { error } = await auth.signIn.email(old);
       if (!error) return announceAuthChange();
@@ -44,9 +33,9 @@ export function ensureGuest(): Promise<void> {
     }
 
     const res = await fetch("/api/guest", { method: "POST" });
-    const body = (await res.json().catch(() => null)) as ({ ok: true } & Pass) | { ok: false; message: string } | null;
+    const body = (await res.json().catch(() => null)) as ({ ok: true } & GuestPass) | { ok: false; message: string } | null;
     if (!res.ok || !body?.ok) throw new GuestError(body && !body.ok ? body.message : "We can't start a new trip right now. Try again in a minute.");
-    localStorage.setItem(KEY, JSON.stringify({ email: body.email, password: body.password }));
+    saveGuestPass({ email: body.email, password: body.password });
     const { error } = await auth.signIn.email({ email: body.email, password: body.password });
     if (error) throw new GuestError("We can't start a new trip right now. Try again in a minute.");
     announceAuthChange();

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getServerUser } from "@/server/auth";
 import { adminDb } from "@/server/db";
 import { fail, ok } from "@/server/http";
+import { photoOwners } from "@/server/account";
 import { keyBelongsTo, presignView, smallKey, storageConfigured } from "@/server/storage";
 
 export const dynamic = "force-dynamic";
@@ -34,10 +35,16 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/diaries/[id
     )
     .eq("user_id", user.id);
   if (photoError) return fail(500, "db_error", "We couldn't load your photos. Try again.");
+  const mine = (photos ?? []) as { id: string; scene_id: string; s3_key: string }[];
+  const owners = await photoOwners(
+    user.id,
+    mine.map((p) => p.s3_key),
+  ).catch(() => null);
+  if (!owners) return fail(503, "db_error", "We couldn't load your photos. Try again.");
   const out: Record<string, string> = {};
   await Promise.all(
-    ((photos ?? []) as { id: string; scene_id: string; s3_key: string }[])
-      .filter((p) => keyBelongsTo(p.s3_key, user.id, p.scene_id) && rows.some((r) => r.id === p.scene_id && r.kept_photo_id === p.id))
+    mine
+      .filter((p) => keyBelongsTo(p.s3_key, owners, p.scene_id) && rows.some((r) => r.id === p.scene_id && r.kept_photo_id === p.id))
       .map(async (p) => {
         out[p.scene_id] = await presignView(smallKey(p.s3_key));
       }),

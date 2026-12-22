@@ -40,6 +40,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/account" className="footer-link">
+                Account
+              </Link>
+            </li>
+            <li>
               <Link href="/privacy" className="footer-link">
                 Privacy
               </Link>
