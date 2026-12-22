@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy -e preview  # no flicker, via aws-amplify skill, 2026-12-22
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 1.1s
+
+DeploymentID qxd1e6j827 created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/qxd1e6j827
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 23s (0 applied, 14 skipped)
+  ✓ Built in 17s
+  ✓ Deployed in 8.2s
+  ✓ Deployment succeeded! (51s)
+✓ Backend READY on branch source-upload: no new migrations, 14 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
