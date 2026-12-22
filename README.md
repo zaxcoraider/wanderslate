@@ -150,6 +150,8 @@ DGRID_API_KEY=...                  # optional: AI page art. Without it: storyboo
 POLLY_ACCESS_KEY_ID=...            # optional, with POLLY_SECRET_ACCESS_KEY: trailer narration. Without it: music only
 ```
 
+`aws amplifygen3 local run` also needs `GOOGLE_CLIENT_SECRET=anything` in `.secrets/client_secrets.env`. With a placeholder everything works except the Google button.
+
 ## Tests
 
 ```bash
