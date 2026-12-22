@@ -81,8 +81,8 @@ export default function Home() {
               </div>
               <ol className="divide-y divide-board/40 text-sm">
                 {scenes.slice(0, 4).map((s) => (
-                  <li key={s.scene} className="grid grid-cols-[3.2rem_1fr] gap-2 px-3 py-2">
-                    <span className="text-xs text-slate">Scene {s.scene}</span>
+                  <li key={s.scene} className="grid grid-cols-[4rem_1fr] gap-2 px-3 py-2">
+                    <span className="whitespace-nowrap pt-0.5 text-xs text-slate">Scene {s.scene}</span>
                     <span>
                       <b>{s.title}</b>
                       <span className="block text-xs text-slate">{s.landmark}</span>

@@ -51,8 +51,8 @@ export default function AccountPage() {
   const user = session.status === "signed-in" ? session.user : session.status === "checking" && remembered ? { email: remembered } : null;
   const account = user && !isGuestEmail(user.email) ? user : null;
   return (
-    <div className="mx-auto w-full max-w-xl space-y-8">
-      <h1 className="title text-3xl">Account</h1>
+    <div className="w-full max-w-xl space-y-8">
+      <h1 className="title text-2xl">Account</h1>
       {account ? (
         <section aria-labelledby="signed-h" className="space-y-3">
           <h2 id="signed-h" className="title text-xl">

@@ -73,7 +73,7 @@ export function FrameGuide({
       <div
         role="group"
         aria-label="Show"
-        className="mt-2 grid grid-cols-[5fr_11fr_7fr_5fr] rounded-md border border-board p-1"
+        className="mt-2 grid grid-cols-[1fr_auto_1fr_1fr] gap-0.5 sm:grid-cols-4 rounded-md border border-board p-1"
       >
         {modes.map(([key, name]) => (
           <button

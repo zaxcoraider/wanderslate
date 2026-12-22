@@ -104,9 +104,9 @@ export function PlacePicker({
         required
         minLength={2}
         maxLength={200}
-        placeholder="Search a city, area or landmark"
+        placeholder="City, area or landmark"
         autoComplete="off"
-        className="field text-md"
+        className="field"
         value={text}
         onChange={(e) => {
           setText(e.target.value);

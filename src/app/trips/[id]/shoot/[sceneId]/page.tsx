@@ -382,7 +382,7 @@ function Shoot() {
   if (scene === undefined && phase.kind !== "error") return <CardSkeleton label="Loading the shot card…" />;
   if (!scene)
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
+      <div className="w-full max-w-3xl space-y-4 pt-4">
         <p>{phase.kind === "error" ? phase.message : "We couldn't find that scene."}</p>
         <Link href={`/trips/${id}`} className="btn-secondary">
           Back to the storyboard
@@ -441,7 +441,7 @@ function Shoot() {
     </figure>
   );
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-5" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <div className="flex w-full max-w-2xl flex-col gap-5" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="flex items-center justify-between gap-3">
         <Link href={`/trips/${id}`} className="inline-flex min-h-11 items-center whitespace-nowrap text-sm underline underline-offset-4">
           ← Storyboard
@@ -498,7 +498,9 @@ function Shoot() {
       {!take && <LandmarkPreview preview={previews[sceneId]} sceneId={sceneId} name={scene.landmark_name} label="Look for this" />}
 
       <button type="button" className="btn-secondary w-full" onClick={() => setShooting(true)} disabled={busy}>
-        🎬 Shooting mode: pose and shutter, nothing else
+        <span>
+          🎬 Shooting mode<span className="hidden sm:inline">: pose and shutter, nothing else</span>
+        </span>
       </button>
       <CastLine plan={plan} index={scene.order_index} />
       <ShotCard

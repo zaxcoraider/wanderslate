@@ -65,7 +65,7 @@ export function StylePreview({ style, place }: { style: StoryStyle; place: strin
                 </span>
                 <div>
                   <p className="title text-md">{ACT_HEADINGS[style][i]}</p>
-                  <p className="text-sm text-slate">{beat.replace("{place}", city)}</p>
+                  <p className="mt-1 text-sm text-slate">{beat.replace("{place}", city)}</p>
                 </div>
               </li>
             ))}

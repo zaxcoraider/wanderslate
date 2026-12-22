@@ -99,8 +99,8 @@ function Library({ guest }: { guest: boolean }) {
     .map((t) => ({ id: t.id, name: t.place, lat: t.position![1], lng: t.position![0] }));
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6">
-      <div className="flex items-end justify-between gap-4">
+    <div className="w-full space-y-6">
+      <div className="flex items-center justify-between gap-4">
         <h1 className="title text-2xl">My trips</h1>
         <Link href="/trips/new" className="btn-primary">
           Start a trip
@@ -166,7 +166,7 @@ function Library({ guest }: { guest: boolean }) {
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </label>
-              <div role="radiogroup" aria-label="View" className="flex rounded border-2 border-ink">
+              <div role="radiogroup" aria-label="View" className="grid w-full grid-cols-3 overflow-hidden rounded-md border-2 border-ink sm:w-auto">
                 {VIEWS.map((v) => (
                   <button
                     key={v.id}
@@ -174,7 +174,7 @@ function Library({ guest }: { guest: boolean }) {
                     role="radio"
                     aria-checked={view === v.id}
                     onClick={() => setView(v.id)}
-                    className={"min-h-11 px-3 text-sm font-semibold " + (view === v.id ? "bg-ink text-paper" : "bg-white")}
+                    className={"min-h-11 px-3 pt-[0.14em] text-sm font-semibold " + (view === v.id ? "bg-ink text-paper" : "bg-white")}
                   >
                     {v.label}
                   </button>
@@ -191,7 +191,7 @@ function Library({ guest }: { guest: boolean }) {
                     role="radio"
                     aria-checked={stage === s.id}
                     onClick={() => setStage(s.id as Filter["stage"])}
-                    className={"min-h-11 rounded-full border-2 border-ink px-3 text-sm " + (stage === s.id ? "bg-tape font-bold" : "bg-white")}
+                    className={"min-h-11 rounded-full border-2 border-ink px-3 pt-[0.14em] text-sm " + (stage === s.id ? "bg-tape font-bold" : "bg-white")}
                   >
                     {s.label} <span className="text-slate">{n}</span>
                   </button>
@@ -295,8 +295,8 @@ function Library({ guest }: { guest: boolean }) {
             </section>
           )}
 
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="size-5" checked={remind} onChange={(e) => toggleReminders(e.target.checked)} />
+          <label className="flex items-start gap-2.5 text-sm">
+            <input type="checkbox" className="mt-[0.1rem] size-5 shrink-0 accent-ink" checked={remind} onChange={(e) => toggleReminders(e.target.checked)} />
             Remind me here when a finished trip turns a year old
           </label>
         </>
@@ -374,7 +374,7 @@ function ContinueCard({ trip }: { trip: LibraryTrip }) {
         <p className="text-xs font-semibold uppercase tracking-wide text-slate">Continue where you left off</p>
         <p className="title text-lg wrap-anywhere">{trip.title}</p>
         <Progress trip={trip} />
-        <Link href={href(trip)} className="btn-primary mt-1 inline-block text-sm">
+        <Link href={href(trip)} className="btn-primary mt-2 w-full px-3 text-sm sm:w-auto sm:px-5">
           {nextStep(trip)} →
         </Link>
       </div>

@@ -71,7 +71,7 @@ export function EmailSignIn({ email: known = "", onDone }: { email?: string; onD
       ) : (
         <label className="block space-y-1">
           <span className="block font-bold">Email</span>
-          <input className="field max-w-md" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input className="field" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
       )}
       {error && (

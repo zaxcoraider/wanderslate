@@ -42,8 +42,9 @@ body {
 }
 
 /* Custom utilities (Tailwind 4 @utility), so they can be combined with normal classes. */
+/* pt 0.14em: Courier Prime sits high in its line, this puts the letters in the true middle of the button. */
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 font-bold no-underline transition-transform active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 pt-[0.14em] text-center leading-tight font-bold no-underline transition-transform active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
 }
 @utility btn-primary {
   @apply btn bg-tape text-ink;
@@ -68,6 +69,13 @@ body {
   font-family: var(--font-marquee);
   font-weight: 700;
   line-height: 1.05;
+}
+
+/* Headings are set tight, so the line under one needs a little air. Any margin class on that line wins over this. */
+@layer base {
+  .title + p:not(.title) {
+    margin-top: 0.375rem;
+  }
 }
 
 /* Gaffer tape strip for director's notes */
@@ -181,6 +189,7 @@ body {
   }
   html.has-bottom-nav body {
     padding-bottom: var(--bottom-nav);
+    background: linear-gradient(to top, var(--color-ink) var(--bottom-nav), transparent 0);
   }
 }
 

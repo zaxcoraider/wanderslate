@@ -193,7 +193,7 @@ function Chips<T extends string | number>({
             role="radio"
             aria-checked={value === o.value}
             onClick={() => onPick(o.value)}
-            className={`min-h-11 rounded-full border-2 px-4 text-sm font-bold ${value === o.value ? "border-ink bg-tape text-ink" : "border-board/60 bg-white text-ink hover:border-ink"}`}
+            className={`min-h-11 rounded-full border-2 px-4 pt-[0.14em] text-sm font-bold ${value === o.value ? "border-ink bg-tape text-ink" : "border-board/60 bg-white text-ink hover:border-ink"}`}
           >
             {o.text}
           </button>

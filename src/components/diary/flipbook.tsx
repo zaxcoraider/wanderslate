@@ -212,7 +212,7 @@ export function Flipbook({
         </div>
       </div>
 
-      <nav aria-label="Pages" className="mx-auto mt-4 flex max-w-3xl items-center justify-between gap-3 print:hidden">
+      <nav aria-label="Pages" className="mt-4 flex items-center justify-between gap-3 print:hidden">
         <button type="button" className="btn-secondary whitespace-nowrap px-4" onClick={back} disabled={at === 0}>
           ← Back
         </button>
@@ -224,7 +224,7 @@ export function Flipbook({
         </button>
       </nav>
 
-      <div className="mx-auto mt-3 flex max-w-3xl flex-wrap items-start justify-between gap-x-3 print:hidden">
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-x-3 print:hidden">
         <details
           ref={contents}
           className="min-w-28 flex-1"
@@ -253,7 +253,7 @@ export function Flipbook({
           <FullscreenButton reader={reader} full={full} />
         </div>
       </div>
-      {toolbar && !full && <div className="mx-auto mt-4 max-w-3xl print:hidden">{toolbar}</div>}
+      {toolbar && !full && <div className="mt-4 print:hidden">{toolbar}</div>}
       {downloads && !full && <ExportPanel book={book} current={shown[0]} />}
       {trailer && !full && <TrailerPanel book={book} canSave={trailer === "save"} narration={narration} />}
       {zoom && <PhotoZoom src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}

@@ -86,10 +86,10 @@ function Viewer({ guest }: { guest: boolean }) {
     }
   }
 
-  if (state.kind === "loading") return <p className="mx-auto w-full max-w-3xl pt-4 text-slate">Opening your storybook…</p>;
+  if (state.kind === "loading") return <p className="w-full max-w-3xl pt-4 text-slate">Opening your storybook…</p>;
   if (state.kind === "error")
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
+      <div className="w-full max-w-3xl space-y-4 pt-4">
         <p role="alert">{state.message}</p>
         <Link href={`/trips/${id}`} className="btn-secondary">
           Back to the storyboard
@@ -106,7 +106,7 @@ function Viewer({ guest }: { guest: boolean }) {
 
   if (!state.book) {
     return (
-      <div className="mx-auto w-full max-w-2xl space-y-5">
+      <div className="w-full max-w-2xl space-y-5">
         <Link href={`/trips/${id}`} className="text-sm underline underline-offset-4">
           ← Storyboard
         </Link>
@@ -125,7 +125,7 @@ function Viewer({ guest }: { guest: boolean }) {
 
   const { book, share } = state;
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 lg:max-w-6xl print:max-w-none print:p-0">
+    <div className="w-full max-w-3xl space-y-4 lg:max-w-6xl print:max-w-none print:p-0">
       <div className="flex items-center justify-between gap-3 print:hidden">
         <Link href={`/trips/${id}`} className="text-sm underline underline-offset-4">
           ← Storyboard

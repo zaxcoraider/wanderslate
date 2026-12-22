@@ -103,7 +103,7 @@ function NewDiaryForm() {
         return submit(e);
       }}
       noValidate
-      className="mx-auto w-full max-w-2xl space-y-7"
+      className="w-full max-w-2xl space-y-7"
     >
       <div className="space-y-3">
         <h1 className="title text-2xl">Start a trip</h1>
@@ -146,7 +146,6 @@ function NewDiaryForm() {
               {placeError}
             </p>
           )}
-          <p className="text-sm text-slate">A city, a neighbourhood or a landmark. We find real places to film nearby.</p>
         </div>
       )}
 
@@ -241,7 +240,7 @@ function NewDiaryForm() {
                   )}
                 </span>
                 <span className="title mt-2 block px-1 text-lg">{STYLE_INFO[s].name}</span>
-                <span className="block px-1 pb-1 text-xs leading-snug text-slate">{STYLE_INFO[s].tagline}</span>
+                <span className="block px-1 pb-1 text-xs pt-1 leading-snug text-slate">{STYLE_INFO[s].tagline}</span>
               </label>
             ))}
           </div>
@@ -342,7 +341,7 @@ function StoryChoices({ style, story, onChange }: { style: StoryStyle; story: St
                 {c.name}
                 {concept.id === c.id && <span className="ml-2 text-sm font-bold text-ink">✓</span>}
               </span>
-              <span className="block text-sm text-slate">{c.premise}</span>
+              <span className="mt-1 block text-sm text-slate">{c.premise}</span>
             </label>
           ))}
         </div>

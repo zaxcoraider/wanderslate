@@ -48,7 +48,7 @@ export function RequireAuth({ children }: { children: (user: SessionUser) => Rea
   const message = problem ?? (session.status === "unreachable" ? "We can't reach Wanderslate. Check your connection and try again." : null);
   if (message) {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
+      <div className="w-full max-w-3xl space-y-4 pt-4">
         <p role="alert" className="alert">
           {message}
         </p>
@@ -68,7 +68,7 @@ export function RequireAuth({ children }: { children: (user: SessionUser) => Rea
   }
   if (session.status === "signed-out" && expired) {
     return (
-      <div className="mx-auto w-full max-w-xl space-y-5 pt-4">
+      <div className="w-full max-w-xl space-y-5 pt-4">
         <h1 className="title text-3xl">Welcome back</h1>
         <p>You&apos;ve been signed out. Sign in to open your trips.</p>
         <GoogleSignIn />

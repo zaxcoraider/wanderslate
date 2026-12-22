@@ -17,7 +17,7 @@ export default async function SharedDiaryPage({ params }: PageProps<"/d/[token]"
 
   if (state.kind === "locked") {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
+      <div className="w-full max-w-3xl space-y-4 pt-4">
         <h1 className="title text-2xl">This storybook needs a password</h1>
         <p>Its owner chose a password. Ask them for it.</p>
         <ShareUnlock token={token} />
@@ -27,7 +27,7 @@ export default async function SharedDiaryPage({ params }: PageProps<"/d/[token]"
 
   if (!book) {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
+      <div className="w-full max-w-3xl space-y-4 pt-4">
         <h1 className="title text-2xl">{state.kind === "expired" ? "This share link has ended" : "This storybook isn't shared"}</h1>
         <p>
           {state.kind === "expired"
@@ -42,8 +42,8 @@ export default async function SharedDiaryPage({ params }: PageProps<"/d/[token]"
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 lg:max-w-6xl print:max-w-none print:p-0">
-      <h1 className="title text-lg print:hidden">{book.title}</h1>
+    <div className="w-full max-w-3xl space-y-4 lg:max-w-6xl print:max-w-none print:p-0">
+      <h1 className="title text-2xl print:hidden">{book.title}</h1>
       <Flipbook placeKey={`share-${token}`}
         book={book}
         trailer="play"

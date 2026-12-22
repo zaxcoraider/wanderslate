@@ -4,7 +4,7 @@ export function CardSkeleton({ label }: { label: string }) {
     <div
       role="status"
       aria-live="polite"
-      className="mx-auto w-full max-w-3xl space-y-5 pt-2"
+      className="w-full max-w-3xl space-y-5 pt-2"
     >
       <span className="sr-only">{label}</span>
       <div className="space-y-2" aria-hidden>

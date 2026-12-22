@@ -212,7 +212,7 @@ function Storyboard() {
   if (state === "loading") return <CardSkeleton label="Loading the storyboard…" />;
   if (state === "missing")
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-4 pt-4">
+      <div className="w-full max-w-3xl space-y-4 pt-4">
         <p>We couldn&apos;t find that trip. It may have been deleted, or it belongs to another account.</p>
         <Link href="/trips" className="btn-secondary">
           Back to my trips
@@ -221,13 +221,13 @@ function Storyboard() {
     );
   if (state === "error" || !diary)
     return (
-      <p role="alert" className="mx-auto w-full max-w-3xl pt-4 text-take">
+      <p role="alert" className="w-full max-w-3xl pt-4 text-take">
         {error}
       </p>
     );
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
+    <div className="w-full max-w-3xl space-y-6">
       <div>
         <Link href="/trips" className="mb-3 inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline">
           ← My trips
@@ -308,9 +308,9 @@ function Storyboard() {
                       ↓ {aboutDistance(walk.metres)} · {walk.minutes} min walk
                     </p>
                   )}
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="mb-2 flex items-center justify-between gap-2">
                     <CastLine plan={plan} index={s.order_index} />
-                    {isNext && <span className="rounded-sm bg-tape px-2 py-0.5 text-xs font-bold">Next up</span>}
+                    {isNext && <span className="shrink-0 rounded-sm bg-tape px-2 py-0.5 text-xs font-bold">Next up</span>}
                     {isSkipped && <span className="rounded-sm border border-board px-2 py-0.5 text-xs text-slate">Skipped</span>}
                   </div>
                   <div className={`${isNext ? "rounded shadow-[0_0_0_4px_var(--color-tape)]" : ""} ${isSkipped ? "opacity-60" : ""}`}>
@@ -331,7 +331,7 @@ function Storyboard() {
                     />
                   </div>
                   {s.status === "todo" && diary.status !== "assembled" && (
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-5">
                       <button
                         type="button"
                         disabled={change?.busy}

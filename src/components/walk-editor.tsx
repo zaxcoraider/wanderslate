@@ -486,7 +486,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
                   </span>
                 )}
                 {hours[p.id] && (
-                  <span className="block text-xs text-slate" title="Opening hours from map data, local time. Check before you go.">
+                  <span className="mt-1 block text-xs text-slate" title="Opening hours from map data, local time. Check before you go.">
                     🕘 {hours[p.id]!.join(" · ")}
                   </span>
                 )}

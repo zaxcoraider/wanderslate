@@ -31,7 +31,7 @@ export function SiteFooter() {
             </li>
             <li>
               <Link href="/demo" className="footer-link">
-                See a finished storybook
+                Demo storybook
               </Link>
             </li>
             <li>

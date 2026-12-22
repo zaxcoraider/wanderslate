@@ -27,7 +27,7 @@ export function GoogleSignIn() {
       <button
         type="button"
         disabled={busy}
-        className="btn-secondary w-full max-w-md bg-white"
+        className="btn-secondary w-full bg-white"
         onClick={async () => {
           setBusy(true);
           setError(null);
@@ -50,7 +50,7 @@ export function GoogleSignIn() {
           {error}
         </p>
       )}
-      <p className="flex max-w-md items-center gap-3 text-sm text-slate before:h-px before:flex-1 before:bg-ink/15 after:h-px after:flex-1 after:bg-ink/15">or use your email</p>
+      <p className="flex items-center gap-3 text-sm text-slate before:h-px before:flex-1 before:bg-ink/15 after:h-px after:flex-1 after:bg-ink/15">or use your email</p>
     </div>
   );
 }
