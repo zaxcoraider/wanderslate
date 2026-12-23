@@ -1,16 +1,62 @@
-# Wanderslate
+<p align="center">
+  <img src="src/app/icon.png" alt="Wanderslate logo: a globe with a small plane flying round it" width="110" height="110">
+</p>
 
-**Your trip is a movie. We write the script.**
+<h1 align="center">Wanderslate</h1>
 
-Pick a place and a story style. Wanderslate writes a short film across **real landmarks in walking order**, hands you a **shot card** for every stop (pose, angle, prop, a line of dialogue), checks each photo like a film director, and turns your **real, unedited photos** into an illustrated storybook you can share or print.
+<h3 align="center">Your trip is a movie. We write the script.<br>Real landmarks become scenes, a director checks every shot,<br>and your own photos become an illustrated storybook.</h3>
 
-**[Open the live app](https://wanderslate.amplify.app)** · **[Flip through the sample storybook](https://wanderslate.amplify.app/demo)** · no sign-up needed
+<p align="center">
+  <a href="https://wanderslate.amplify.app"><img alt="Open the live app" src="https://img.shields.io/badge/%E2%96%B6_Open_the_app-live-F5B700?style=for-the-badge&labelColor=1D2B3A"></a>
+  <a href="https://wanderslate.amplify.app/demo"><img alt="Flip through the sample storybook" src="https://img.shields.io/badge/%F0%9F%93%96_Sample_book-demo-F5B700?style=for-the-badge&labelColor=1D2B3A"></a>
+  <a href="https://wanderslate.amplify.app/trips/new"><img alt="Start your own trip" src="https://img.shields.io/badge/%F0%9F%8E%AC_Start_a_trip-free-EEF2F2?style=for-the-badge&labelColor=1D2B3A"></a>
+  <a href="#for-judges-where-to-find-the-proof"><img alt="See the proof" src="https://img.shields.io/badge/%E2%9C%93_Proof-for_judges-2F7D5B?style=for-the-badge&labelColor=1D2B3A"></a>
+</p>
 
-[![The sample Kyoto storybook open at two scenes](docs/screenshots/00-storybook-open.jpg)](https://wanderslate.amplify.app/demo)
+<p align="center">
+  <img alt="AWS Amplify Gen 3" src="https://img.shields.io/badge/AWS_Amplify-Gen_3-FF9900?style=flat-square&labelColor=1D2B3A">
+  <img alt="Amazon Bedrock: Nova 2 Lite" src="https://img.shields.io/badge/Amazon_Bedrock-Nova_2_Lite-FF9900?style=flat-square&labelColor=1D2B3A">
+  <a href="docs/proof/"><img alt="Built with the AWS Agent Toolkit Amplify skill" src="https://img.shields.io/badge/Agent_Toolkit-Amplify_skill_proof-FF9900?style=flat-square&labelColor=1D2B3A"></a>
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-EEF2F2?style=flat-square&labelColor=1D2B3A">
+  <a href="#tests"><img alt="104 unit tests" src="https://img.shields.io/badge/Unit_tests-104_passing-EEF2F2?style=flat-square&labelColor=1D2B3A"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-EEF2F2?style=flat-square&labelColor=1D2B3A"></a>
+</p>
 
-Built for the **AWS Amplify your Ideas** competition (category: **#personal-expression**) on **AWS Amplify Gen 3**, with the **AWS Agent Toolkit Amplify skill** ([proof](docs/proof/)).
+<p align="center">
+  <a href="#the-problem">The problem</a> ·
+  <a href="#who-its-for">Who it's for</a> ·
+  <a href="#whats-new-here">What's new</a> ·
+  <a href="#try-it-in-two-minutes">Try it</a> ·
+  <a href="#for-judges-where-to-find-the-proof">For judges</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#does-the-ai-actually-work">AI results</a> ·
+  <a href="#cost">Cost</a> ·
+  <a href="#privacy-safety-and-guardrails">Privacy</a> ·
+  <a href="#run-it-locally">Run it</a> ·
+  <a href="#roadmap">Roadmap</a>
+</p>
 
-**Contents:** [Problem](#the-problem) · [Who it's for](#who-its-for) · [What's new](#whats-new-here) · [Try it](#try-it-in-two-minutes) · [For judges](#for-judges-where-to-find-the-proof) · [How it works](#how-it-works) · [AWS services](#aws-services) · [Architecture](#architecture) · [AI results](#does-the-ai-actually-work) · [Cost](#cost) · [Privacy](#privacy-safety-and-guardrails) · [Run it](#run-it-locally) · [Tests](#tests) · [Roadmap](#roadmap)
+<p align="center">
+  <a href="https://wanderslate.amplify.app/demo"><img src="docs/screenshots/00-storybook-open.jpg" alt="The sample Kyoto storybook open at two scenes, with painted frames, stickers and captions" width="100%"></a>
+  <br><sub>The sample storybook: Kyoto as a mystery. Click it to turn the pages.</sub>
+</p>
+
+---
+
+**Wanderslate** is an AI film director for real trips. Pick a place and a story style. It writes a short film across **real landmarks in walking order** and hands you a **shot card** for every stop: pose, angle, prop and a line of dialogue. It checks each photo like a film director, then turns your **real, unedited photos** into an illustrated storybook you can share or print.
+
+<table>
+  <tr>
+    <td align="center" width="25%"><h3>3.3 s</h3><sub>to the first shot card<br>(median of 9 new trips)</sub></td>
+    <td align="center" width="25%"><h3>38 / 38</h3><sub>director checks right<br>(built from 14 photos)</sub></td>
+    <td align="center" width="25%"><h3>$0.04</h3><sub>for a typical trip,<br>once a city is painted</sub></td>
+    <td align="center" width="25%"><h3>6</h3><sub>film styles, each with<br>its own look for the app</sub></td>
+  </tr>
+</table>
+<p align="center"><sub>Measured Dec 22, 2026. How we tested: <a href="#does-the-ai-actually-work">AI results</a> and <a href="docs/costs.md">costs</a>.</sub></p>
+
+Built for the **AWS Amplify your Ideas** competition, category **#personal-expression**.
 
 ## The problem
 
