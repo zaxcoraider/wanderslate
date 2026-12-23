@@ -34,6 +34,9 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
 ];
 
+// Pages built once at deploy time. A new static page goes in this list (see headers and rewrites below).
+const staticPages = ["/", "/demo", "/account", "/privacy", "/trips", "/trips/new"];
+
 const nextConfig: NextConfig = {
   // The backend URL and publishable key are safe for browser code (RLS protects the data).
   // Amplify sets both at build time and for `aws amplifygen3 local run`.
@@ -46,6 +49,9 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       // The offline helper must update as soon as a new version ships.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+      // Amplify tells browsers to keep static pages for an hour, so visitors saw the old version after a deploy.
+      // no-cache: the browser asks first, and gets a tiny "not changed" answer when it already has the newest page.
+      ...staticPages.map((source) => ({ source, headers: [{ key: "Cache-Control", value: "no-cache" }] })),
     ];
   },
   // Old /diaries links (shared before the rename to trips) keep working.
@@ -61,9 +67,8 @@ const nextConfig: NextConfig = {
   // asks for the page's data (the "rsc" header). The router then reloads the whole page on every tap. These rules run
   // before the static files and send just those requests to the server. Normal visits still get the static page.
   async rewrites() {
-    const pages = ["/", "/demo", "/account", "/privacy", "/trips", "/trips/new"];
     return {
-      beforeFiles: pages.map((page) => ({ source: page, has: [{ type: "header" as const, key: "rsc", value: "1" }], destination: page })),
+      beforeFiles: staticPages.map((page) => ({ source: page, has: [{ type: "header" as const, key: "rsc", value: "1" }], destination: page })),
       afterFiles: [],
       fallback: [],
     };

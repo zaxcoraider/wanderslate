@@ -71,3 +71,11 @@ test("moving between pages never reloads the whole page", async ({ page }) => {
     expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed), `${href} kept the page`).toBe(true);
   }
 });
+
+test("browsers never keep an old copy of a page after an update", async ({ request, baseURL }) => {
+  test.skip(/localhost|127\.0\.0\.1/.test(baseURL ?? ""), "the hosting sets this header");
+  for (const path of ["/", "/demo", "/account", "/privacy", "/trips", "/trips/new"]) {
+    const res = await request.get(path);
+    expect(res.headers()["cache-control"], path).toMatch(/no-cache|no-store|max-age=0/);
+  }
+});
