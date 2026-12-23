@@ -10,7 +10,26 @@ Pick a place and a story style. Wanderslate writes a short film across **real la
 
 Built for the **AWS Amplify your Ideas** competition (category: **#personal-expression**) on **AWS Amplify Gen 3**, with the **AWS Agent Toolkit Amplify skill** ([proof](docs/proof/)).
 
-**Contents:** [Try it](#try-it-in-two-minutes) · [Problem](#the-problem) · [How it works](#how-it-works) · [AWS services](#aws-services) · [Paintings](#how-each-storybook-gets-its-own-paintings) · [Architecture](#architecture) · [AI results](#does-the-ai-actually-work) · [Cost](#cost) · [Privacy](#privacy-safety-and-guardrails) · [Run it](#run-it-locally) · [Tests](#tests) · [Roadmap](#roadmap)
+**Contents:** [Problem](#the-problem) · [Who it's for](#who-its-for) · [What's new](#whats-new-here) · [Try it](#try-it-in-two-minutes) · [For judges](#for-judges-where-to-find-the-proof) · [How it works](#how-it-works) · [AWS services](#aws-services) · [Architecture](#architecture) · [AI results](#does-the-ai-actually-work) · [Cost](#cost) · [Privacy](#privacy-safety-and-guardrails) · [Run it](#run-it-locally) · [Tests](#tests) · [Roadmap](#roadmap)
+
+## The problem
+
+Trip photos all look the same: a person, a landmark, a smile, hundreds of times. They end up as a camera roll nobody scrolls back through. People don't lack a camera. They lack a **reason to take a different photo**, and something to turn the photos into a story afterwards.
+
+Wanderslate gives a walk a plot. A heist in Mumbai, a mystery in Kyoto, a romance in Paris: each stop becomes a scene with a direction to follow, and at the end the photos are already a book.
+
+## Who it's for
+
+- **The solo traveller** who asks a stranger for a photo and gets the same stiff pose every time. The shot card says where to stand and what to do.
+- **The couple or group** who come home with hundreds of photos and no story. Everyone gets a role, and the book is ready when the walk ends.
+- **The local** who thinks they know their own city. A heist or a mystery is a reason to walk it again.
+
+## What's new here
+
+1. **The story comes before the photos.** Most photo books start from pictures you already took. Here the script comes first, so you take different pictures.
+2. **The AI can't invent places.** Amazon Location finds the landmarks and the walking order. The AI may only write scenes for that list.
+3. **The director looks while you can still retake.** You get a note on each photo at the spot, not a week later at home.
+4. **AI paints around your photos, never on them.** Frames and stickers are generated. The people in your photos are left alone.
 
 ## Try it in two minutes
 
@@ -18,6 +37,18 @@ Built for the **AWS Amplify your Ideas** competition (category: **#personal-expr
 2. On the [home page](https://wanderslate.amplify.app), tap a film poster. The whole app changes to match.
 3. [Start a trip](https://wanderslate.amplify.app/trips/new): tap **Rome**, pick a film and watch the script arrive scene by scene.
 4. Open a scene and upload any photo. The director tells you whether to keep it or shoot again.
+
+## For judges: where to find the proof
+
+| Criterion | Look here |
+|---|---|
+| **Technical innovation and originality** | [What's new here](#whats-new-here), [five AWS services in one flow](#aws-services), [architecture](#architecture) |
+| **Craft and execution** | [Measured AI results](#does-the-ai-actually-work), [104 unit tests and 18 browser test files](#tests), [privacy and guardrails](#privacy-safety-and-guardrails), [run it yourself](#run-it-locally) |
+| **Usefulness and impact** | [The problem](#the-problem), [who it's for](#who-its-for), [what a trip costs](#cost) |
+| **Creativity and storytelling** | [The sample storybook](https://wanderslate.amplify.app/demo) and its trailer, [the app becomes your film](#the-app-becomes-your-film) |
+| **Built with the Amplify skill** | [Command logs from the first day to the latest deploy](docs/proof/) |
+
+## How it works
 
 <table>
   <tr>
@@ -45,14 +76,6 @@ Built for the **AWS Amplify your Ideas** competition (category: **#personal-expr
     <td align="center">8. Watch the trailer</td>
   </tr>
 </table>
-
-## The problem
-
-Trip photos all look the same: a person, a landmark, a smile, hundreds of times. They end up as a camera roll nobody scrolls back through. People don't lack a camera. They lack a **reason to take a different photo**, and something to turn the photos into a story afterwards.
-
-Wanderslate gives a walk a plot. A heist in Mumbai, a mystery in Kyoto, a romance in Paris: each stop becomes a scene with a direction to follow, and at the end the photos are already a book.
-
-## How it works
 
 1. **Plan.** Choose a place, who's going and one of six styles: adventure, heist, romance, mystery, comedy or sci-fi. Amazon Location finds real landmarks and puts them in walking order. You can swap, add, pin or reorder stops on the map, split the walk over up to 3 days, and see walking times, opening hours, weather and sunset.
 2. **Script.** Amazon Bedrock (Nova 2 Lite) writes one scene per stop, and the scenes appear one by one while you watch. Don't like a scene? Rewrite just that one.
@@ -195,6 +218,9 @@ AWS_AMPLIFY_CONTAINER_RUNTIME=finch aws amplifygen3 local run
 
 Open http://localhost:3000. Sign-in emails go to Mailpit at http://localhost:8025.
 
+<details>
+<summary><b>Settings and keys (.env.local)</b></summary>
+
 Create `.env.local` (never commit it). Each feature switches off cleanly if its line is missing:
 
 ```
@@ -208,6 +234,8 @@ POLLY_ACCESS_KEY_ID=...            # optional, with POLLY_SECRET_ACCESS_KEY: tra
 
 `aws amplifygen3 local run` also needs `GOOGLE_CLIENT_SECRET=anything` in `.secrets/client_secrets.env`. With a placeholder everything works except the Google button.
 
+</details>
+
 ## Tests
 
 ```bash
@@ -218,9 +246,14 @@ npm run e2e              # Playwright in a real browser, desktop + phone (18 spe
 npm run e2e:cleanup      # removes the throwaway test users and their photos
 ```
 
+<details>
+<summary><b>More about the tests and checks</b></summary>
+
 The browser tests need the local app running, and Brave or Chrome installed (set `BROWSER_PATH` if it isn't found). To check only the public pages of the live site: `E2E_BASE_URL=https://wanderslate.amplify.app npm run e2e -- public`.
 
 Deeper checks in [`scripts/`](scripts/): row-level security (`check-login.mjs`), uploads and EXIF (`check-upload.mjs`), cost guardrails (`check-limits.mts`), story and note evals (`eval-story.mts`, `eval-notes.mts`).
+
+</details>
 
 ## Roadmap
 
@@ -263,6 +296,9 @@ A good day gives you more photos than one per stop. This comes first.
 
 ## Project layout
 
+<details>
+<summary><b>Show the folders</b></summary>
+
 ```
 amplify.jsonc        Amplify Gen 3 app, deploy and auth config
 migrations/          SQL migrations: tables, grants, RLS policies
@@ -275,6 +311,8 @@ scripts/             checks, evals, screenshot capture
 docs/proof/          logs of the Amplify skill creating and deploying this app
 docs/eval/           AI quality measurements
 ```
+
+</details>
 
 ## License
 
