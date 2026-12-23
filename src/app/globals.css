@@ -164,6 +164,11 @@ body {
   }
 }
 
+/* The landmarks that pop up on the logo globe would sit right behind the headline here: only the plane and its stops stay. */
+.hero-globe .hg-card {
+  display: none;
+}
+
 /* Home: sections rise into view as you scroll, where the browser supports scroll-linked animation.
    They only move, never fade from nothing: a full-page screenshot or a script-free reader sees everything. */
 @media (prefers-reduced-motion: no-preference) {

@@ -40,6 +40,9 @@ function useFullscreen() {
   );
 }
 
+/** The round arrows beside the book on a wide screen. */
+const SIDE = "relative size-14 rounded-full px-0 text-xl";
+
 const noSubscribe = () => () => {};
 const canFullscreen = () => typeof document !== "undefined" && !!document.fullscreenEnabled;
 
@@ -173,7 +176,7 @@ export function Flipbook({
   };
 
   // Page size: as big as the screen allows, A5 shaped; two of them side by side on a spread.
-  const room = full ? "100dvh - 7rem" : "100dvh - 11rem";
+  const room = full ? "100dvh - 7rem" : two ? "100dvh - 12rem" : "100dvh - 11rem";
   const width = two ? `min(100%, calc((${room}) * 296 / 210))` : `min(100%, calc((${room}) * 148 / 210))`;
 
   return (
@@ -186,7 +189,9 @@ export function Flipbook({
           </button>
         </p>
       )}
-      <div className="book-stage mx-auto w-full" style={{ maxWidth: width }}>
+      {/* Wide screens: Back and Next stand beside the book, in reach without scrolling. The row is a grid there and plain blocks on phones. */}
+      <div className={two ? `grid grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] items-center gap-x-4 print:block ${full ? "" : "xl:-mx-18 print:mx-0"}` : ""}>
+      <div className={`book-stage mx-auto w-full ${two ? "col-start-2 row-start-1" : ""}`} style={{ maxWidth: width }}>
         <div
           className={`book-spread relative touch-pan-y select-none ${two ? "grid grid-cols-2" : ""}`}
           onClick={(e) => {
@@ -243,18 +248,19 @@ export function Flipbook({
       {/* On phones the row floats above the bottom bar until you reach its own place, so Next is always in view. */}
       <nav
         aria-label="Pages"
-        className="mt-4 flex items-center justify-between gap-3 max-sm:sticky max-sm:bottom-[calc(var(--bottom-nav,0px)+0.5rem)] max-sm:z-10 max-sm:-mx-2 max-sm:rounded-lg max-sm:bg-paper/95 max-sm:p-2 max-sm:shadow-[0_4px_16px_rgb(0_0_0/0.2)] print:hidden"
+        className={two ? "contents print:hidden" : "mt-4 flex items-center justify-between gap-3 max-sm:sticky max-sm:bottom-[calc(var(--bottom-nav,0px)+0.5rem)] max-sm:z-10 max-sm:-mx-2 max-sm:rounded-lg max-sm:bg-paper/95 max-sm:p-2 max-sm:shadow-[0_4px_16px_rgb(0_0_0/0.2)] print:hidden"}
       >
-        <button type="button" className="btn-secondary whitespace-nowrap px-4" onClick={back} disabled={at === 0}>
-          ← Back
+        <button type="button" className={two ? `btn-secondary col-start-1 row-start-1 ${SIDE}` : "btn-secondary whitespace-nowrap px-4"} onClick={back} disabled={at === 0}>
+          ← <span className={two ? "sr-only" : ""}>Back</span>
         </button>
-        <p className="whitespace-nowrap text-xs sm:text-sm" aria-live="polite">
+        <p className={`whitespace-nowrap text-xs sm:text-sm ${two ? "col-start-2 row-start-2 mt-3 text-center" : ""}`} aria-live="polite">
           {pageCount(at, total, two)}
         </p>
-        <button type="button" className="btn-primary whitespace-nowrap px-4" onClick={forward} disabled={shown.at(-1) === total - 1}>
-          Next →
+        <button type="button" className={two ? `btn-primary col-start-3 row-start-1 ${SIDE}` : "btn-primary whitespace-nowrap px-4"} onClick={forward} disabled={shown.at(-1) === total - 1}>
+          <span className={two ? "sr-only" : ""}>Next</span> →
         </button>
       </nav>
+      </div>
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-x-3 print:hidden">
         <details
@@ -286,8 +292,13 @@ export function Flipbook({
         </div>
       </div>
       {toolbar && !full && <div className="mt-4 print:hidden">{toolbar}</div>}
-      {downloads && !full && <ExportPanel book={book} current={shown[0]} painting={painting} />}
-      {trailer && !full && <TrailerPanel book={book} canSave={trailer === "save"} narration={narration} />}
+      {/* Side by side on a wide screen; the one you open takes the whole row. */}
+      {!full && (downloads || trailer) && (
+        <div className="items-start gap-x-4 lg:grid lg:grid-cols-2 lg:[&>details:only-child]:col-span-2 lg:[&>details[open]]:col-span-2">
+          {trailer && <TrailerPanel book={book} canSave={trailer === "save"} narration={narration} />}
+          {downloads && <ExportPanel book={book} current={shown[0]} painting={painting} />}
+        </div>
+      )}
       {zoom && <PhotoZoom src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
     </div>
   );

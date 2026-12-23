@@ -85,3 +85,14 @@ test("anniversaries: finished trips started this week in an earlier year", () =>
   );
   assert.deepEqual(list.map((a) => [a.trip.id, a.years]), [["y", 1]]);
 });
+
+test("the account page shows the newest storybook, or the newest trip when none is finished", async () => {
+  const { latestTrip, tripHref } = await import("../src/lib/library");
+  type T = import("../src/lib/library").LibraryTrip;
+  const t = (id: string, status: T["status"], updatedAt: string) => ({ id, status, updatedAt }) as T;
+  assert.equal(latestTrip([]), null);
+  assert.equal(latestTrip([t("a", "draft", "2026-12-01"), t("b", "shooting", "2026-12-05")])?.id, "b");
+  assert.equal(latestTrip([t("a", "assembled", "2026-12-01"), t("b", "shooting", "2026-12-05"), t("c", "assembled", "2026-12-03")])?.id, "c");
+  assert.equal(tripHref({ id: "c", status: "assembled" }), "/trips/c/view");
+  assert.equal(tripHref({ id: "b", status: "shooting" }), "/trips/b");
+});

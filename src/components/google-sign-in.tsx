@@ -27,7 +27,7 @@ export function GoogleSignIn() {
       <button
         type="button"
         disabled={busy}
-        className="btn-secondary w-full bg-white"
+        className="btn-secondary w-full bg-sheet"
         onClick={async () => {
           setBusy(true);
           setError(null);

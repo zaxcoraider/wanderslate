@@ -25,7 +25,7 @@ export default function Home() {
   const scenePage = scenes.find((p) => p.landmark === SAMPLE.location) ?? scenes[0]!;
 
   return (
-    <div className="space-y-20">
+    <div className="space-y-16">
       <section className="relative isolate grid items-center gap-10 pt-4 sm:grid-cols-[1fr_1fr] sm:pt-10">
         {/* The globe logo, large and a little faded, behind the hero. Decoration only: the text and buttons sit on top. */}
         <div className="hero-globe" aria-hidden>
@@ -131,9 +131,21 @@ export default function Home() {
           </li>
         </ol>
 
-        <div className="reveal space-y-4 border-t-2 border-ink pt-6">
-          <p className="text-sm text-slate">Your photos stay real. We never edit faces or bodies. Only the pages around them are designed.</p>
-          <Link href="/trips/new" className="btn-primary">
+      </section>
+
+      {/* The last shot: a clapperboard with one thing to do. */}
+      <section aria-labelledby="action" className="reveal overflow-hidden rounded-xl bg-slab text-onslab">
+        <div aria-hidden className="slate-stripes h-5" />
+        <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+          <div className="space-y-3">
+            <h2 id="action" className="title text-2xl">
+              Your city is the set.
+            </h2>
+            <p className="max-w-prose text-sm text-onslab/85">
+              Free, and no sign-up needed. Your photos stay real: we never edit faces or bodies. Only the pages around them are designed.
+            </p>
+          </div>
+          <Link href="/trips/new" className="btn-primary shrink-0 sm:px-10">
             Start a trip
           </Link>
         </div>

@@ -36,8 +36,9 @@ export function SiteHeader() {
   ];
   // On phones the bottom bar carries the links; the menu button only shows where that bar is hidden.
   const phoneMenu = fullScreen(path);
-  const here = (href: string) =>
-    path === href || path.startsWith(href + "/") ? "page" : undefined;
+  const under = (href: string) => path === href || (path !== "/trips/new" && path.startsWith(href + "/"));
+  // Only the closest link is "here": on the current trip that is This trip, not My trips as well.
+  const here = (href: string) => (under(href) && !links.some((l) => l.href.length > href.length && under(l.href)) ? "page" : undefined);
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/90 backdrop-blur-md print:hidden">

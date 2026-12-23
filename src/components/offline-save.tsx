@@ -7,7 +7,7 @@ import type { DiaryRow, SceneRow } from "@/lib/types";
 const time = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
 
 /** "Save for offline" on the storyboard: keeps this trip on the phone so it opens with no signal. */
-export function OfflineSave({ diary, scenes, offline }: { diary: DiaryRow; scenes: SceneRow[]; offline: boolean }) {
+export function OfflineSave({ diary, scenes, offline, walked = false }: { diary: DiaryRow; scenes: SceneRow[]; offline: boolean; /** Every scene is done: no walk left to save it for. */ walked?: boolean }) {
   const [saved, setSaved] = useState<OfflineTrip | null>(() => (typeof window === "undefined" ? null : readOfflineTrip(diary.id)));
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -34,6 +34,7 @@ export function OfflineSave({ diary, scenes, offline }: { diary: DiaryRow; scene
     setSaved(null);
   }
 
+  if (walked && !saved) return null;
   return (
     <section aria-label="Offline" className="card space-y-2 p-4 text-sm">
       {saved ? (

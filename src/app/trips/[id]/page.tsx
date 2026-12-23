@@ -245,7 +245,7 @@ function Storyboard() {
     );
 
   return (
-    <div className="w-full max-w-3xl space-y-6">
+    <div className={`w-full max-w-3xl space-y-6 ${live === null && scenes.length > 0 ? "lg:max-w-none" : ""}`}>
       {opening}
       <div>
         <Link href="/trips" className="mb-3 inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline">
@@ -290,11 +290,9 @@ function Storyboard() {
           </div>
         </section>
       ) : (
-        <>
-          <RouteMap
-            diaryId={diary.id}
-            points={scenes.filter((s) => s.landmark_lat != null && s.landmark_lng != null).map((s) => [s.landmark_lng!, s.landmark_lat!])}
-          />
+        /* Wide screens: what's next, the film strip and the map stay in view on the right while the scenes scroll. Phones: the same, on top. */
+        <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8 lg:space-y-0">
+          <div className="space-y-6 lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1 lg:space-y-4">
           {offlineSince && (
             <p role="status" className="notice">
               <span className="font-bold">No signal: showing the copy saved on this phone</span> (
@@ -304,9 +302,15 @@ function Storyboard() {
           )}
           <TripStrip tripId={diary.id} scenes={scenes} photos={photos} previews={previews} skipped={skipped} />
           <PendingUploads tripId={diary.id} onUploaded={afterUpload} />
-          <OfflineSave diary={diary} scenes={scenes} offline={!!offlineSince} />
+          <RouteMap
+            diaryId={diary.id}
+            points={scenes.filter((s) => s.landmark_lat != null && s.landmark_lng != null).map((s) => [s.landmark_lng!, s.landmark_lat!])}
+          />
+          <OfflineSave diary={diary} scenes={scenes} offline={!!offlineSince} walked={nextScene(scenes, skipped) === null} />
           <ArtProgress art={art} />
-          <ol className="space-y-5">
+          </div>
+          <div className="space-y-6 lg:col-start-1 lg:row-start-1">
+          <ol className="space-y-5 lg:space-y-8">
             {scenes.map((s, i) => {
               const day = dayStarts.indexOf(i);
               const walk = day > 0 ? null : walkBetween(scenes[i - 1], s);
@@ -422,7 +426,8 @@ function Storyboard() {
           <Link href={`/trips/${diary.id}/view`} className="btn-primary w-full">
             Open the storybook
           </Link>
-        </>
+          </div>
+        </div>
       )}
       {live === null && <DeleteTrip id={diary.id} title={diary.title} />}
     </div>
@@ -533,10 +538,10 @@ function ArtProgress({ art }: { art: ReturnType<typeof useTripArt> }) {
   const text = art.message
     ? art.message
     : art.ready >= art.total
-      ? "Your storybook art is ready: a cover, page frames and a sticker for every stop."
+      ? "Your storybook is painted: a cover, page borders and a small painting for every stop."
       : art.done
-        ? `${art.ready} of ${art.total} art pieces are ready. The rest of the storybook uses a drawn border.`
-        : `Painting your storybook art… ${art.ready} of ${art.total} ready. Keep shooting, it carries on in the background.`;
+        ? `${art.ready} of ${art.total} paintings are ready. The rest didn't come out right, so those places show without one.`
+        : `Painting your storybook… ${art.ready} of ${art.total} ready. Keep shooting, it carries on in the background.`;
   return (
     <p aria-live="polite" className="notice">
       {text}

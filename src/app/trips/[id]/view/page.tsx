@@ -130,7 +130,7 @@ function Viewer({ guest }: { guest: boolean }) {
 
   const { book, share } = state;
   return (
-    <div className="w-full max-w-3xl space-y-4 lg:max-w-6xl print:max-w-none print:p-0">
+    <div className="w-full max-w-3xl space-y-4 lg:max-w-6xl print:max-w-none print:space-y-0 print:p-0">
       <div className="flex items-center justify-between gap-3 print:hidden">
         <Link href={`/trips/${id}`} className="text-sm underline underline-offset-4">
           ← Storyboard

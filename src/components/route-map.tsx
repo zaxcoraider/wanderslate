@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { fitMap, MAP_H, MAP_W } from "@/lib/map-fit";
+import { fitMap, MAP_H, MAP_W, spreadPins } from "@/lib/map-fit";
 
 /** The storyboard's route strip: a server-drawn map with large numbered pins drawn on top. */
 export function RouteMap({
@@ -13,7 +13,9 @@ export function RouteMap({
 }) {
   const [failed, setFailed] = useState(false);
   if (failed || points.length === 0) return null;
-  const { pins, zoom, center } = fitMap(points);
+  const { pins: spots, zoom, center } = fitMap(points);
+  // Stops next door to each other would hide each other's number.
+  const pins = spreadPins(spots, MAP_W, MAP_H, 54);
   // The URL changes with the drawing, so a browser never pairs these pins with an older cached image.
   const v = `3-${zoom}-${center[0].toFixed(5)}-${center[1].toFixed(5)}`;
   return (

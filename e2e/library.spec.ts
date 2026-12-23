@@ -56,7 +56,7 @@ test("my trips: shelf, continue, stats, search, filters, favourites, calendar, m
 
   const stat = (label: string) => page.locator("dl > div").filter({ has: page.getByText(label, { exact: true }) }).locator("dd");
   await expect(stat("Trips")).toHaveText("2");
-  await expect(stat("Storybooks")).toHaveText("1");
+  await expect(stat("Storybook")).toHaveText("1");
   await expect(stat("Places")).toHaveText("2");
   await expect(stat("Countries")).toHaveText("2");
   await expect(stat("Photos kept")).toHaveText("2");

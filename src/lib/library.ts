@@ -41,6 +41,15 @@ export function nextStep(t: Pick<LibraryTrip, "status" | "scenes" | "shot" | "wa
   return `Shoot scene ${t.shot + 1} of ${t.scenes}`;
 }
 
+/** Where a trip opens: its storybook once made, its storyboard before that. */
+export const tripHref = (t: Pick<LibraryTrip, "id" | "status">) => (t.status === "assembled" ? `/trips/${t.id}/view` : `/trips/${t.id}`);
+
+/** The trip to show off: the newest storybook, or the newest trip when none is finished. */
+export function latestTrip(trips: LibraryTrip[]): LibraryTrip | null {
+  const newest = [...trips].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return newest.find((t) => t.status === "assembled") ?? newest[0] ?? null;
+}
+
 /** The unfinished trip touched most recently, if any. */
 export function continueTrip(trips: LibraryTrip[]): LibraryTrip | null {
   return trips.filter((t) => t.status !== "assembled").sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ?? null;

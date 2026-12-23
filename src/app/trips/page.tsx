@@ -7,8 +7,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { TripListSkeleton } from "@/components/skeleton";
 import { RequireAuth } from "@/components/require-auth";
+import { StylePoster } from "@/components/style-poster";
 import { TravelGlobe } from "@/components/travel-globe";
-import { posterArt } from "@/components/poster-art";
+import { TripCover as Cover } from "@/components/trip-cover";
 import {
   anniversaries,
   byMonth,
@@ -18,6 +19,7 @@ import {
   STAGES,
   stageOf,
   travelStats,
+  tripHref,
   yearRecaps,
   type Filter,
   type LibraryTrip,
@@ -36,7 +38,7 @@ const VIEWS: { id: View; label: string }[] = [
   { id: "map", label: "Map" },
 ];
 const styleName = (s: LibraryTrip["style"]) => STYLE_INFO[s].name;
-const href = (t: LibraryTrip) => (t.status === "assembled" ? `/trips/${t.id}/view` : `/trips/${t.id}`);
+const href = tripHref;
 const REMIND_KEY = "wanderslate:anniversary-reminders";
 
 function Library({ guest }: { guest: boolean }) {
@@ -93,6 +95,7 @@ function Library({ guest }: { guest: boolean }) {
     setRemind(on);
   }
 
+  const many = (trips?.length ?? 0) > 1;
   const places = (trips ?? [])
     .filter((t) => t.position)
     .filter((t, i, all) => all.findIndex((o) => o.place.toLowerCase() === t.place.toLowerCase()) === i)
@@ -100,12 +103,7 @@ function Library({ guest }: { guest: boolean }) {
 
   return (
     <div className="w-full space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="title text-2xl">My trips</h1>
-        <Link href="/trips/new" className="btn-primary">
-          Start a trip
-        </Link>
-      </div>
+      <h1 className="title text-2xl">My trips</h1>
 
       {error && (
         <p role="alert" className="alert">
@@ -135,18 +133,18 @@ function Library({ guest }: { guest: boolean }) {
             <h2 id="stats-h" className="sr-only">
               Your travel in numbers
             </h2>
-            <dl className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            <dl className="card grid grid-cols-3 gap-y-1 py-2 sm:grid-cols-6 sm:divide-x sm:divide-board/60">
               {(
                 [
-                  ["Trips", stats.trips],
-                  ["Storybooks", stats.finished],
-                  ["Places", stats.places],
-                  ["Countries", stats.countries],
-                  ["Scenes", stats.scenes],
-                  ["Photos kept", stats.photos],
+                  [stats.trips === 1 ? "Trip" : "Trips", stats.trips],
+                  [stats.finished === 1 ? "Storybook" : "Storybooks", stats.finished],
+                  [stats.places === 1 ? "Place" : "Places", stats.places],
+                  [stats.countries === 1 ? "Country" : "Countries", stats.countries],
+                  [stats.scenes === 1 ? "Scene" : "Scenes", stats.scenes],
+                  [stats.photos === 1 ? "Photo kept" : "Photos kept", stats.photos],
                 ] as const
               ).map(([label, n]) => (
-                <div key={label} className="rounded border border-board bg-sheet px-2 py-2 text-center">
+                <div key={label} className="px-2 py-1 text-center">
                   <dd className="title text-2xl">{n}</dd>
                   <dt className="text-xs text-slate">{label}</dt>
                 </div>
@@ -156,6 +154,8 @@ function Library({ guest }: { guest: boolean }) {
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
+              {/* One trip needs no search and no filters. */}
+              {many && (
               <label className="w-full min-w-0 sm:w-auto sm:flex-1">
                 <span className="sr-only">Search trips</span>
                 <input
@@ -166,6 +166,7 @@ function Library({ guest }: { guest: boolean }) {
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </label>
+              )}
               <div role="radiogroup" aria-label="View" className="grid w-full grid-cols-3 overflow-hidden rounded-md border-2 border-ink sm:w-auto">
                 {VIEWS.map((v) => (
                   <button
@@ -181,9 +182,12 @@ function Library({ guest }: { guest: boolean }) {
                 ))}
               </div>
             </div>
+            {many && (
             <div role="radiogroup" aria-label="Show" className="flex flex-wrap gap-2">
               {[{ id: "all", label: "All" }, ...STAGES, { id: "favorites", label: "★ Favourites" }].map((s) => {
                 const n = s.id === "all" ? trips.length : s.id === "favorites" ? trips.filter((t) => t.favorite).length : trips.filter((t) => stageOf(t) === s.id).length;
+                // An empty group is only in the way, unless it is the one being shown.
+                if (n === 0 && stage !== s.id) return null;
                 return (
                   <button
                     key={s.id}
@@ -198,6 +202,7 @@ function Library({ guest }: { guest: boolean }) {
                 );
               })}
             </div>
+            )}
             {starError && (
               <p role="alert" className="alert">
                 {starError}
@@ -215,7 +220,7 @@ function Library({ guest }: { guest: boolean }) {
             </p>
           )}
 
-          {view === "shelf" && shown.length > 0 && <Shelf trips={shown} onStar={star} />}
+          {view === "shelf" && shown.length > 0 && <Shelf trips={shown} onStar={star} next={shown.length === trips.length} />}
           {view === "calendar" && shown.length > 0 && (
             <div className="space-y-6">
               {byMonth(shown).map((m) => (
@@ -267,7 +272,8 @@ function Library({ guest }: { guest: boolean }) {
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {recaps.map((r) => (
-                  <article key={r.year} className="rounded border-2 border-ink bg-slab p-4 text-onslab">
+                  <article key={r.year} className={"flex items-center justify-between gap-6 rounded border-2 border-ink bg-slab p-4 text-onslab " + (recaps.length === 1 ? "sm:col-span-2 sm:p-6" : "")}>
+                    <div className="min-w-0">
                     <p className="title text-3xl text-tape">{r.year}</p>
                     <p className="mt-1">
                       {r.stats.trips} {r.stats.trips === 1 ? "trip" : "trips"} · {r.stats.finished} {r.stats.finished === 1 ? "storybook" : "storybooks"} · {r.stats.photos}{" "}
@@ -289,6 +295,17 @@ function Library({ guest }: { guest: boolean }) {
                       )}
                       {r.favoriteStyle && <> · mostly {STYLE_INFO[r.favoriteStyle].name.toLowerCase()}</>}
                     </p>
+                    </div>
+                    {recaps.length === 1 && (
+                      <div aria-hidden className="hidden shrink-0 pr-2 sm:flex">
+                        {trips
+                          .filter((t) => t.createdAt.startsWith(String(r.year)))
+                          .slice(0, 5)
+                          .map((t, i) => (
+                            <Cover key={t.id} trip={t} className={"h-32 w-24 rounded border-2 border-onslab " + (i ? "-ml-8 " : "") + (i % 2 ? "rotate-3" : "-rotate-3")} />
+                          ))}
+                      </div>
+                    )}
                   </article>
                 ))}
               </div>
@@ -313,26 +330,6 @@ function Library({ guest }: { guest: boolean }) {
         </p>
       )}
     </div>
-  );
-}
-
-function Cover({ trip, className = "", eager = false }: { trip: LibraryTrip; className?: string; eager?: boolean }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- signed S3 links and inline art, not optimisable
-    <img
-      src={trip.cover ?? posterArt(trip.style)}
-      alt=""
-      loading={eager ? "eager" : "lazy"}
-      decoding="async"
-      // A small copy that can't load (older photos have none) falls back to the full photo, then to the style's art.
-      onError={(e) => {
-        const img = e.currentTarget;
-        const next = img.dataset.tried ? posterArt(trip.style) : (trip.coverFull ?? posterArt(trip.style));
-        img.dataset.tried = "1";
-        if (img.src !== next) img.src = next;
-      }}
-      className={"object-cover " + className}
-    />
   );
 }
 
@@ -382,9 +379,41 @@ function ContinueCard({ trip }: { trip: LibraryTrip }) {
   );
 }
 
-function Shelf({ trips, onStar }: { trips: LibraryTrip[]; onStar: (t: LibraryTrip) => void }) {
+// How many columns the "next film" space takes, so the last row of the shelf is always full (2, 3 or 4 books a row).
+const FILL_2 = ["col-span-2", "col-span-1"];
+const FILL_3 = ["sm:col-span-3", "sm:col-span-2", "sm:col-span-1"];
+const FILL_4 = ["md:col-span-4", "md:col-span-3", "md:col-span-2", "md:col-span-1"];
+
+/** The free space on the shelf: room for the next film. */
+function NextFilm({ count }: { count: number }) {
+  const wide = count % 4 !== 3;
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-6 border-b-8 border-[#8a5a33] pb-2 sm:grid-cols-3 md:grid-cols-4" aria-label="Your trips">
+    <Link
+      href="/trips/new"
+      className={`flex min-h-44 items-center justify-between gap-6 overflow-hidden rounded-md border-2 border-dashed border-board p-4 no-underline hover:border-ink md:p-6 ${FILL_2[count % 2]} ${FILL_3[count % 3]} ${FILL_4[count % 4]}`}
+    >
+      <span className="block min-w-0 space-y-3">
+        <span className="title block text-lg leading-tight md:text-xl">Your next film goes here</span>
+        <span className="block text-sm text-slate">A walk in your own city counts. Four scenes take about an hour.</span>
+        <span className="btn-primary px-4">Start a trip</span>
+      </span>
+      {wide && (
+        <span aria-hidden className="hidden shrink-0 pr-2 md:flex">
+          {(["mystery", "scifi", "adventure"] as const).map((s, i) => (
+            <span key={s} className={`block w-28 ${i ? "-ml-10" : ""} ${["-rotate-6", "rotate-2", "rotate-6"][i]} ${i && count % 4 === 2 ? "hidden" : ""}`}>
+              <StylePoster style={s} place="" />
+            </span>
+          ))}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function Shelf({ trips, onStar, next }: { trips: LibraryTrip[]; onStar: (t: LibraryTrip) => void; next: boolean }) {
+  return (
+    <div className="grid grid-cols-2 gap-x-4 gap-y-6 border-b-8 border-[#8a5a33] pb-2 sm:grid-cols-3 md:grid-cols-4">
+    <ul className="contents" aria-label="Your trips">
       {trips.map((t, i) => {
         const stage = stageOf(t);
         return (
@@ -415,6 +444,8 @@ function Shelf({ trips, onStar }: { trips: LibraryTrip[]; onStar: (t: LibraryTri
         );
       })}
     </ul>
+    {next && <NextFilm count={trips.length} />}
+    </div>
   );
 }
 

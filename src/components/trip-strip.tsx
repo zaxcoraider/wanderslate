@@ -45,7 +45,7 @@ export function TripStrip({
         {waiting > 0 && <span className="text-slate"> · {waiting} shot, waiting for you to keep a take</span>}
       </p>
 
-      <nav aria-label="Scenes" className="-mx-5 overflow-x-auto px-5 pb-1 [scrollbar-width:thin]" data-noswipe>
+      <nav aria-label="Scenes" className="-mx-5 overflow-x-auto px-5 pb-1 lg:mx-0 lg:px-0 [scrollbar-width:thin]" data-noswipe>
         <ol className="flex w-max gap-1.5 rounded bg-slab px-2 py-4" style={FILM}>
           {scenes.map((s) => {
             const n = s.order_index + 1;

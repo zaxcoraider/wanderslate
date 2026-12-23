@@ -18,6 +18,15 @@ type Suggestion = {
   broad?: boolean;
 };
 
+/** For someone with no place in mind: walkable old towns full of landmarks. One tap fills the box, no search needed. */
+const IDEAS: Suggestion[] = [
+  { id: "kyoto", name: "Kyoto", address: "Kyoto, Japan", lat: 35.0037, lng: 135.7752 },
+  { id: "rome", name: "Rome", address: "Rome, Italy", lat: 41.8986, lng: 12.4769 },
+  { id: "paris", name: "Paris", address: "Paris, France", lat: 48.8566, lng: 2.3522 },
+  { id: "mumbai", name: "Mumbai", address: "Mumbai, India", lat: 18.9256, lng: 72.8318 },
+  { id: "new-york", name: "New York", address: "New York, NY, United States", lat: 40.7069, lng: -74.009 },
+];
+
 /** A text box with real place suggestions from Amazon Location. Free text still works if search is down. */
 export function PlacePicker({
   id,
@@ -170,6 +179,16 @@ export function PlacePicker({
             ? "Real landmarks around this place will be used."
             : "Pick a suggestion so we can find real landmarks nearby.")}
       </p>
+      {!text && (
+        <div role="group" aria-label="Places to try" className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-sm text-slate">Just looking? Try</span>
+          {IDEAS.map((s) => (
+            <button key={s.id} type="button" onClick={() => choose(s)} className="min-h-11 rounded-full border-2 border-board/70 bg-sheet px-3 text-sm font-bold hover:border-ink">
+              {s.name}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

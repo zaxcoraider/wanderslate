@@ -33,13 +33,15 @@ export function FilmPicker() {
         ))}
       </div>
       <p aria-live="polite" className="min-h-11 text-sm">
-        {film && (
+        {film ? (
           <>
             <span className="font-bold">Now showing: {STYLE_INFO[film].name}.</span> {STYLE_INFO[film].tagline}{" "}
             <Link href="/trips/new" className="font-bold underline underline-offset-4">
               Start a trip in this film
             </Link>
           </>
+        ) : (
+          <span className="text-slate">Tap a poster to try it on. Tap it again to take it off.</span>
         )}
       </p>
     </section>
