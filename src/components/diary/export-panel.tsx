@@ -61,6 +61,7 @@ export function ExportPanel({ book, current }: { book: Book; current: number }) 
     const node = stageRef.current?.querySelector<HTMLElement>(`[data-export-page="${i}"] .book-page`);
     if (!node) throw new Error("page not on stage");
     await Promise.all([...node.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
+    keepLines(node);
     const canvas = await domToCanvas(node, {
       scale: px / node.offsetWidth,
       timeout: 20000,
@@ -239,6 +240,17 @@ async function corsFetch(url: string): Promise<string | false> {
     });
   } catch {
     return false;
+  }
+}
+
+/** Words on one line stay on one line: a zoomed Safari rounds widths down in the picture, and the last word fell out of its label. */
+function keepLines(page: HTMLElement) {
+  for (const el of page.querySelectorAll<HTMLElement>("*")) {
+    if (![...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())) continue;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const { height } = range.getBoundingClientRect();
+    if (height > 0 && height < parseFloat(getComputedStyle(el).fontSize) * 1.9) el.style.whiteSpace = "nowrap";
   }
 }
 
