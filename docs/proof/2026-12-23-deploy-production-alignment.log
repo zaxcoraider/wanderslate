@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy -e production  # text alignment pass, via aws-amplify skill, 2026-12-23
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.9s
+
+DeploymentID ijumako0kv created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/ijumako0kv
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 7.9s (0 applied, 14 skipped)
+  ✓ Built in 18s
+  ✓ Deployed in 8.3s
+  ✓ Deployment succeeded! (36s)
+✓ Backend READY on branch production: no new migrations, 14 already applied; /health answers 200
+✓ https://wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
