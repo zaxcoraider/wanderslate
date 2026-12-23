@@ -264,7 +264,7 @@ export async function loadBook(diaryId: string, mapSrc: string | null, forOwner 
           sticker: art.stickers[stickerKey(p.landmark)] ?? null,
           geo: geo.get(p.scene) ?? null,
         };
-      return p;
+      return p.kind === "chapter" ? { ...p, photo: null } : p;
     }),
   );
   const dd = diary as { title: string; style: StoryStyle; place_name: string; book_edits: unknown; preferences: unknown };

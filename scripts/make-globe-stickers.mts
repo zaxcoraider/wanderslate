@@ -1,6 +1,6 @@
 // One-off: paints the landing-page globe's landmark stickers with the app's own art pipeline
 // (dgrid.ai image → Nova safety check → white-background cut-out), saved to public/globe/<slug>.png.
-// Never runs in the app. Costs about $0.045 per picture; at most 2 tries per landmark. Skips files that exist.
+// Never runs in the app. Costs a cent or two per picture; at most 2 tries per landmark. Skips files that exist.
 // Usage: npx tsx --env-file=.env.local --conditions=react-server scripts/make-globe-stickers.mts
 import { existsSync, writeFileSync } from "node:fs";
 import { checkArt, generateImage } from "@/server/art";
@@ -18,7 +18,6 @@ const LANDMARKS: [slug: string, landmark: string, place: string][] = [
   ["liberty", "the Statue of Liberty", "New York, USA"],
 ];
 const MAX_TRIES = 2;
-const COST = 0.045;
 let spent = 0;
 
 for (const [slug, landmark, place] of LANDMARKS) {
@@ -29,8 +28,8 @@ for (const [slug, landmark, place] of LANDMARKS) {
   }
   for (let attempt = 1; attempt <= MAX_TRIES; attempt++) {
     try {
-      const raw = await generateImage(stickerPrompt("adventure", landmark, place), "1:1", null);
-      spent += COST;
+      const { image: raw, cost } = await generateImage(stickerPrompt("adventure", landmark, place), "1:1", null);
+      spent += cost;
       const check = await checkArt(toJpeg(raw, 512, 78).jpeg, "sticker", `${landmark} in ${place}`);
       spent += check.cost;
       if (!check.pass) {

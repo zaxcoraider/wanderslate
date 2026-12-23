@@ -3,6 +3,7 @@
 // visitors' own photos are never generated or edited (rules.md 1). A ledger stops it at $0.54.
 // Usage: npx tsx --env-file=.env.local --conditions=react-server scripts/make-demo-photos.mts 1 [2 3 ...]
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { generateImage } from "@/server/art";
 import { toJpeg } from "@/server/image";
 
 const DIR = "../work/demo-photos";
@@ -10,7 +11,6 @@ const LEDGER = `${DIR}/spent-usd.txt`;
 const MAX_USD = 0.54;
 /** Guess for one picture, used when a reply does not say. */
 const WORST = 0.08;
-const MODEL = "openai/gpt-image-2.5-flare";
 
 const LOOK =
   "Candid travel photo taken by a friend on a recent phone, vertical. Natural available light, true-to-life colours, slight phone-camera grain, everything fairly sharp, " +
@@ -27,33 +27,9 @@ const SCENES: Record<string, string> = {
   "6": "Scene: late evening in Pontocho, the very narrow lantern-lit alley in Kyoto with wooden restaurant fronts. The traveller stands in the middle of the alley looking at the camera with a surprised laugh, holding an open small brass box in one hand and in the other a small instant photo that shows a tiny figure in a tan coat on a temple's wooden stage. Warm lantern light, a few people far behind.",
 };
 
-// OpenAI's list price: $30 per million picture tokens, $8 per million reference-picture tokens, $5 per million words.
-type Reply = { data?: { b64_json?: string; url?: string }[]; usage?: { output_tokens?: number; input_tokens_details?: { image_tokens?: number; text_tokens?: number } } };
 let spent = existsSync(LEDGER) ? Number(readFileSync(LEDGER, "utf8")) : 0;
 let running = 0;
 const refFile = `${DIR}/scene-1.jpg`;
-
-async function make(prompt: string, ref: Uint8Array<ArrayBuffer> | null) {
-  const auth = { authorization: `Bearer ${process.env.DGRID_API_KEY}` };
-  const settings = { model: MODEL, prompt, size: "1024x1536", quality: "medium" };
-  let res: Response;
-  if (ref) {
-    const form = new FormData();
-    for (const [k, v] of Object.entries(settings)) form.set(k, v);
-    form.set("image", new Blob([ref], { type: "image/jpeg" }), "traveller.jpg");
-    res = await fetch("https://api.dgrid.ai/v1/images/edits", { method: "POST", headers: auth, body: form });
-  } else {
-    res = await fetch("https://api.dgrid.ai/v1/images/generations", { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify(settings) });
-  }
-  if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 300)}`);
-  const json = (await res.json()) as Reply;
-  const u = json.usage;
-  const cost = u?.output_tokens ? (u.output_tokens * 30 + (u.input_tokens_details?.image_tokens ?? 0) * 8 + (u.input_tokens_details?.text_tokens ?? 0) * 5) / 1e6 : WORST;
-  const d = json.data?.[0];
-  if (!d?.b64_json && !d?.url) throw new Error("no picture in the reply");
-  const raw = d.b64_json ? new Uint8Array(Buffer.from(d.b64_json, "base64")) : new Uint8Array(await (await fetch(d.url!)).arrayBuffer());
-  return { raw, cost, usage: u };
-}
 
 await Promise.all(
   process.argv.slice(2).map(async (n) => {
@@ -62,13 +38,13 @@ await Promise.all(
     const ref = n !== "1" && existsSync(refFile) ? new Uint8Array(readFileSync(refFile)) : null;
     const same = ref ? "Use the attached photo only for the traveller's identity: the same person, hair, glasses, coat and bag. New place, new pose, new framing. " : "";
     try {
-      const { raw, cost, usage } = await make(same + LOOK + SCENES[n], ref);
+      const { image: raw, cost } = await generateImage(same + LOOK + SCENES[n], "2:3", ref);
       spent += cost;
       writeFileSync(LEDGER, String(spent));
       const out = `${DIR}/scene-${n}.jpg`;
       if (existsSync(out)) writeFileSync(`${DIR}/scene-${n}-old-${Date.now()}.jpg`, readFileSync(out));
       writeFileSync(out, toJpeg(raw, 1600, 90).jpeg);
-      console.log("ok", n, `$${cost.toFixed(3)}`, JSON.stringify(usage));
+      console.log("ok", n, `$${cost.toFixed(3)}`);
     } catch (err) {
       console.log("error", n, err instanceof Error ? err.message : err);
     } finally {

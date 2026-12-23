@@ -19,7 +19,7 @@ export type ArtKind = "cover" | "page" | "sticker";
 type ArtItem = { key: string; kind: ArtKind; subject: string; prompt: string; aspect: "2:3" | "1:1" };
 type ArtRow = { key: string; kind: ArtKind; status: "working" | "ready" | "failed"; s3_key: string | null; attempts: number; updated_at: string };
 
-/** Rough price of one Nano Banana 3 picture on dgrid (measured 2026-12-13: $0.043–0.045). */
+/** Counted for a picture whose reply does not say what it used (above the usual $0.01–0.03). */
 const COST_PER_IMAGE = 0.045;
 /** A "working" row older than this is treated as abandoned. */
 const STALE_MS = 90_000;
@@ -60,44 +60,47 @@ async function rowsFor(keys: string[]): Promise<Map<string, ArtRow>> {
 }
 
 // ── dgrid.ai gateway ─────────────────────────────────────────────────────
-function imageFrom(json: unknown): Uint8Array | null {
-  const msg = (json as { choices?: { message?: { images?: { image_url?: { url?: string } }[]; content?: unknown } }[] })?.choices?.[0]?.message;
-  if (!msg) return null;
-  const candidates: (string | undefined)[] = [msg.images?.[0]?.image_url?.url];
-  if (Array.isArray(msg.content)) {
-    for (const c of msg.content as { type?: string; image_url?: { url?: string } }[]) if (c.type === "image_url") candidates.push(c.image_url?.url);
-  } else if (typeof msg.content === "string") {
-    candidates.push(msg.content.match(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/)?.[0]);
-  }
-  const url = candidates.find((u) => u?.startsWith("data:image/"));
-  return url ? new Uint8Array(Buffer.from(url.slice(url.indexOf(",") + 1), "base64")) : null;
+type ImageReply = {
+  data?: { b64_json?: string; url?: string }[];
+  usage?: { output_tokens?: number; input_tokens_details?: { image_tokens?: number; text_tokens?: number } };
+};
+const SIZE = { "2:3": "1024x1536", "1:1": "1024x1024" };
+
+/** List price in USD per million tokens: picture out $30, reference picture in $8, words in $5. */
+export function imageCost(usage: ImageReply["usage"]): number {
+  if (!usage?.output_tokens) return COST_PER_IMAGE;
+  const input = usage.input_tokens_details;
+  return (usage.output_tokens * 30 + (input?.image_tokens ?? 0) * 8 + (input?.text_tokens ?? 0) * 5) / 1e6;
 }
 
-export async function generateImage(prompt: string, aspect: string, reference: Uint8Array | null): Promise<Uint8Array> {
+/** One picture, with what it cost. With a reference (our own cover art) the new one copies its look. */
+export async function generateImage(prompt: string, aspect: "2:3" | "1:1", reference: Uint8Array | null): Promise<{ image: Uint8Array; cost: number }> {
   const key = process.env.DGRID_API_KEY;
   if (!key) throw new Error("DGRID_API_KEY is not set");
-  const content = reference
-    ? [
-        { type: "text", text: prompt },
-        { type: "image_url", image_url: { url: `data:image/jpeg;base64,${Buffer.from(reference).toString("base64")}` } },
-      ]
-    : prompt;
-  const res = await fetch(ART_API_URL, {
-    method: "POST",
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      model: ART_MODEL_ID,
-      messages: [{ role: "user", content }],
-      modalities: ["image", "text"],
-      image_config: { aspect_ratio: aspect },
-      generationConfig: { imageConfig: { aspectRatio: aspect } },
-    }),
-    signal: AbortSignal.timeout(ART_TIMEOUT_MS),
-  });
-  if (!res.ok) throw new Error(`dgrid ${res.status}`);
-  const image = imageFrom(await res.json());
-  if (!image) throw new Error("dgrid returned no image");
-  return image;
+  const authorization = `Bearer ${key}`;
+  const ask = { model: ART_MODEL_ID, prompt, size: SIZE[aspect], quality: "medium" };
+  const signal = AbortSignal.timeout(ART_TIMEOUT_MS);
+  let res: Response;
+  if (reference) {
+    const body = new FormData();
+    for (const [name, value] of Object.entries(ask)) body.set(name, value);
+    body.set("image", new Blob([new Uint8Array(reference)], { type: "image/jpeg" }), "reference.jpg");
+    res = await fetch(`${ART_API_URL}/edits`, { method: "POST", headers: { authorization }, body, signal });
+  } else {
+    res = await fetch(`${ART_API_URL}/generations`, {
+      method: "POST",
+      headers: { authorization, "content-type": "application/json" },
+      body: JSON.stringify(ask),
+      signal,
+    });
+  }
+  if (!res.ok) throw new Error(`dgrid ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
+  const json = (await res.json()) as ImageReply;
+  const d = json.data?.[0];
+  const cost = imageCost(json.usage);
+  if (d?.b64_json) return { image: new Uint8Array(Buffer.from(d.b64_json, "base64")), cost };
+  if (d?.url?.startsWith("https://")) return { image: new Uint8Array(await (await fetch(d.url, { signal })).arrayBuffer()), cost };
+  throw new Error("dgrid returned no image");
 }
 
 // ── Nova check ───────────────────────────────────────────────────────────
@@ -197,8 +200,8 @@ export async function makeNextArt(userId: string, diaryId: string): Promise<ArtP
   const s3Key = s3KeyFor(next.key, next.kind);
   try {
     const reference = next.kind === "page" && coverRow?.status === "ready" && coverRow.s3_key ? await readObject(coverRow.s3_key).catch(() => null) : null;
-    const raw = await generateImage(next.prompt, next.aspect, reference);
-    cost += COST_PER_IMAGE;
+    const { image: raw, cost: paid } = await generateImage(next.prompt, next.aspect, reference);
+    cost += paid;
     const preview = toJpeg(raw, 512, 78);
     const check = await checkArt(preview.jpeg, next.kind, next.subject);
     cost += check.cost;

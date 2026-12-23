@@ -62,16 +62,19 @@ export const REVIEW_MAX_BYTES = 2 * 1024 * 1024;
 /** Diary captions: bump to rewrite cached captions when the prompt changes. */
 export const CAPTION_PROMPT_VERSION = "captions-v2";
 
-/** AI page art through the dgrid.ai gateway (Google Nano Banana 3). Text prompts only: photos never leave AWS. */
-export const ART_API_URL = "https://api.dgrid.ai/v1/chat/completions";
-export const ART_MODEL_ID = "google/gemini-nano-banana-3";
+/**
+ * AI page art through the dgrid.ai gateway (OpenAI GPT Image 2.5 Flare; dgrid dropped Nano Banana 3 in Dec 2026).
+ * Only text prompts and our own cover art are sent: visitors' photos never leave AWS.
+ */
+export const ART_API_URL = "https://api.dgrid.ai/v1/images";
+export const ART_MODEL_ID = "openai/gpt-image-2.5-flare";
 /** Bump to make fresh art when the art prompts change. */
 export const ART_PROMPT_VERSION = "art-v1";
 /** One picture must finish well inside Amplify's 60 s request limit. */
 export const ART_TIMEOUT_MS = 48_000;
 /** A picture that fails its check this many times falls back to the drawn border for good. */
 export const ART_MAX_ATTEMPTS = 2;
-/** Hard stop for all users together, per rolling 30 days (USD, from dgrid's billed cost). */
+/** Hard stop for all users together, per rolling 30 days (USD, from the usage each reply reports). */
 export const ART_MONTHLY_CAP_USD = 15;
 
 /** Guest passes (no sign-up): hidden accounts made by /api/guest. Caps stop anyone minting guests to drain the AI budget. */
