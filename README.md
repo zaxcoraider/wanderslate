@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/app/icon.png" alt="Wanderslate logo: a globe with a small plane flying round it" width="110" height="110">
+  <a href="https://wanderslate.amplify.app"><img src="src/app/icon.png" alt="Wanderslate logo: a globe with a small plane flying round it" width="110" height="110"></a>
 </p>
 
 <h1 align="center">Wanderslate</h1>
@@ -14,10 +14,10 @@
 </p>
 
 <p align="center">
-  <img alt="AWS Amplify Gen 3" src="https://img.shields.io/badge/AWS_Amplify-Gen_3-FF9900?style=flat-square&labelColor=1D2B3A">
-  <img alt="Amazon Bedrock: Nova 2 Lite" src="https://img.shields.io/badge/Amazon_Bedrock-Nova_2_Lite-FF9900?style=flat-square&labelColor=1D2B3A">
+  <a href="#aws-services"><img alt="AWS Amplify Gen 3" src="https://img.shields.io/badge/AWS_Amplify-Gen_3-FF9900?style=flat-square&labelColor=1D2B3A"></a>
+  <a href="#does-the-ai-actually-work"><img alt="Amazon Bedrock: Nova 2 Lite" src="https://img.shields.io/badge/Amazon_Bedrock-Nova_2_Lite-FF9900?style=flat-square&labelColor=1D2B3A"></a>
   <a href="docs/proof/"><img alt="Built with the AWS Agent Toolkit Amplify skill" src="https://img.shields.io/badge/Agent_Toolkit-Amplify_skill_proof-FF9900?style=flat-square&labelColor=1D2B3A"></a>
-  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-EEF2F2?style=flat-square&labelColor=1D2B3A">
+  <a href="#architecture"><img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-EEF2F2?style=flat-square&labelColor=1D2B3A"></a>
   <a href="#tests"><img alt="104 unit tests" src="https://img.shields.io/badge/Unit_tests-104_passing-EEF2F2?style=flat-square&labelColor=1D2B3A"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-EEF2F2?style=flat-square&labelColor=1D2B3A"></a>
 </p>
