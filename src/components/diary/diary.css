@@ -1395,6 +1395,11 @@
   line-height: 1.3;
   text-wrap: balance;
 }
+/* A stop's name stays on one line when it fits. */
+.bk-chapter-stops span {
+  display: inline-block;
+  white-space: pre-wrap;
+}
 /* Paintings overlap like prints dropped on a table. */
 .bk-chapter-art {
   position: relative;

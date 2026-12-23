@@ -290,7 +290,16 @@ export function BookPageView({
             <h2 className="bk-title" style={{ fontSize: titleSize(page.heading, style, 15) }}>
               {page.heading}
             </h2>
-            {stops.length > 0 && <p className="bk-chapter-stops">{stops.map((x) => x.name).join(" · ")}</p>}
+            {stops.length > 0 && (
+              <p className="bk-chapter-stops">
+                {stops.map((x, n) => (
+                  <span key={n}>
+                    {x.name}
+                    {n < stops.length - 1 && " ·"}{" "}
+                  </span>
+                ))}
+              </p>
+            )}
           </div>
         </Page>
       );
