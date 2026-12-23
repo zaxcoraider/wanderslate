@@ -1024,11 +1024,17 @@
 }
 
 /* ── Print / PDF: every page on its own A5 sheet ──────────────────────── */
-@media print {
-  @page {
-    size: A5 portrait;
-    margin: 0;
+/* Not for Safari: it lays the pages out with the printer's margins but draws them with these, which shifted every page up
+   and cut its top off. */
+@supports not (font: -apple-system-body) {
+  @media print {
+    @page {
+      size: A5 portrait;
+      margin: 0;
+    }
   }
+}
+@media print {
   html,
   body {
     background: #fff !important;
@@ -1065,22 +1071,22 @@
   }
 }
 /* Safari ignores the A5 size above and prints on the printer's paper. It never tells the page how tall that paper is,
-   it works out cqw wrongly when the window is zoomed, and it stretches millimetres: by about 7%, or 14% with its own
-   header and footer lines on (which also take 2.3 cm). So the page and its unit are both in millimetres, with room for all
+   it works out cqw wrongly when the window is zoomed, and it stretches millimetres by about 7%. Its own header and
+   footer lines take another 2 cm. So the page and its unit are both in millimetres, with room for all
    that: a whole page fits A4, or Letter (html.paper-letter, set in flipbook.tsx). -apple-system-body is only in Safari. */
 @supports (font: -apple-system-body) {
   @media print {
     .book-print-all .book-slot {
       width: 158mm !important;
       max-width: none !important;
-      padding-top: 8mm;
+      padding-top: 4mm;
     }
     .book-print-all .book-page {
       --u: 1.58mm;
     }
     .paper-letter .book-print-all .book-slot {
       width: 148mm !important;
-      padding-top: 6mm;
+      padding-top: 2mm;
     }
     .paper-letter .book-print-all .book-page {
       --u: 1.48mm;
