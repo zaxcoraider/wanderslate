@@ -33,6 +33,7 @@ function Page({
   label,
   design = "classic",
   extra = "",
+  lazy = false,
   children,
 }: {
   style: StoryStyle;
@@ -41,16 +42,17 @@ function Page({
   /** The inside-page design (never set on the cover). */
   design?: PageDesign;
   extra?: string;
+  lazy?: boolean;
   children: ReactNode;
 }) {
   return (
     <section
       className={`book-page theme-${style} design-${design} ${extra} ${art ? "bk-art" : "bk-noart"}`}
-      style={
-        art ? ({ "--bk-art": `url("${art}")` } as CSSProperties) : undefined
-      }
       aria-label={label}
     >
+      {/* A real picture, not a CSS background: Safari leaves backgrounds out when it prints pages not opened yet. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- frame art from our own S3 */}
+      {art && <img className="bk-frame" src={art} alt="" aria-hidden loading={lazy ? "lazy" : "eager"} />}
       {children}
     </section>
   );
@@ -99,6 +101,7 @@ export function BookPageView({
       return (
         <Page
           style={style}
+          lazy={lazy}
           art={page.design === "photo" || page.design === "minimal" ? null : art.cover}
           label="Cover"
           extra={page.design ? `bk-cover-${page.design}` : ""}
@@ -143,7 +146,7 @@ export function BookPageView({
       const fit = fitMap(page.points, mw, mh);
       const v = `3-${fit.zoom}-${fit.center[0].toFixed(5)}-${fit.center[1].toFixed(5)}`;
       return (
-        <Page style={style} art={inside} design={design} label="Locations">
+        <Page style={style} lazy={lazy} art={inside} design={design} label="Locations">
           <div className="bk-inner">
             <p className="bk-kicker">The locations</p>
             <h2 className="bk-title" style={{ fontSize: "8cqw" }}>
@@ -210,7 +213,7 @@ export function BookPageView({
 
     case "dedication":
       return (
-        <Page style={style} art={inside} design={design} label="Dedication">
+        <Page style={style} lazy={lazy} art={inside} design={design} label="Dedication">
           <div className="bk-inner bk-center">
             <div className="bk-rule" aria-hidden />
             <p className="bk-dedication">{page.text}</p>
@@ -221,7 +224,7 @@ export function BookPageView({
 
     case "chapter":
       return (
-        <Page style={style} art={inside} design={design} label={`${w.part} ${page.act}`}>
+        <Page style={style} lazy={lazy} art={inside} design={design} label={`${w.part} ${page.act}`}>
           <div className="bk-inner bk-center">
             {page.art && page.art.length > 0 && (
               <div className="bk-chapter-art" data-count={page.art.length} aria-hidden>
@@ -254,7 +257,7 @@ export function BookPageView({
       const ratio = page.photo ? page.photo.width / page.photo.height : 0;
       const wide = ratio > 1.1;
       return (
-        <Page style={style} art={inside} design={design} extra={`${plate ? "bk-kind-plate" : "bk-kind-scene"} ${wide ? "bk-wide" : ""} ${page.extras?.length && page.memory ? "bk-crowded" : ""} ${page.scene % 2 ? "" : "bk-alt"}`} label={`Scene ${page.scene}`}>
+        <Page style={style} lazy={lazy} art={inside} design={design} extra={`${plate ? "bk-kind-plate" : "bk-kind-scene"} ${wide ? "bk-wide" : ""} ${page.extras?.length && page.memory ? "bk-crowded" : ""} ${page.scene % 2 ? "" : "bk-alt"}`} label={`Scene ${page.scene}`}>
           <div className="bk-inner">
             <header className="bk-scene-head">
               <div>
@@ -353,7 +356,7 @@ export function BookPageView({
 
     case "end":
       return (
-        <Page style={style} art={inside} design={design} label="End credits">
+        <Page style={style} lazy={lazy} art={inside} design={design} label="End credits">
           <div
             className="bk-inner bk-center bk-credits"
             style={{ gap: "3.4cqw" }}

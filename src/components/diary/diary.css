@@ -14,9 +14,6 @@
   position: relative;
   overflow: hidden;
   background-color: var(--bk-paper);
-  background-image: var(--bk-art, none);
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
   color: var(--bk-ink);
   /* Paper under the words: a little lighter than the page, so it reads as clean paper and not a grey patch. */
   --bk-panel: color-mix(in srgb, var(--bk-paper) 35%, #fffaf0);
@@ -25,9 +22,17 @@
   line-height: 1.45;
 }
 /* AI frame art: fill the A5 sheet without stretching (the art is 2:3, a hair taller than A5). */
-.book-page.bk-art {
-  background-size: cover;
-  background-position: center;
+.bk-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* These designs bring their own paper. */
+:is(.design-scrapbook, .design-cinematic, .design-comic) > .bk-frame {
+  display: none;
 }
 /* Drawn frame when there is no art yet. */
 .book-page.bk-noart::before,
@@ -1211,7 +1216,6 @@
   font-size: min(var(--bk-place-size), 13cqw) !important;
 }
 .bk-cover-minimal {
-  background-image: none;
   background-color: var(--bk-paper);
 }
 .bk-cover-minimal .bk-cover-inner {

@@ -11,6 +11,10 @@ test("print gives one full A5 page per sheet, named after the book", async ({ pa
   expect((pdf.match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length).toBe(pages);
   expect(pdf).toMatch(/\/MediaBox\s*\[0 0 (419|420)/);
 
+  // The painted frame is a loaded picture on every page, opened or not (Safari drops backgrounds of unopened pages).
+  const frames = await page.locator(".book-page > .bk-frame").evaluateAll((els) => els.filter((e) => (e as HTMLImageElement).naturalWidth > 0).length);
+  expect(frames).toBe(pages);
+
   await page.emulateMedia({ media: "print" });
   const boxes = await page.locator(".book-slot .book-page").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.x) })));
   for (const b of boxes) {
