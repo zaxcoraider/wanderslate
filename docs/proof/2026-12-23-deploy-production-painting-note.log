@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # Painting note, photo openers, map pins, via aws-amplify skill, 2026-12-23
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 1.9s
+
+DeploymentID fsbqbc0lgc created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/fsbqbc0lgc
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 9.1s (0 applied, 14 skipped)
+  ✓ Built in 17s
+  ✓ Deployed in 8.8s
+  ✓ Deployment succeeded! (37s)
+✓ Backend READY on branch production: no new migrations, 14 already applied; /health answers 200
+✓ https://wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
