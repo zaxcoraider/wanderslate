@@ -53,3 +53,22 @@ test("chapters and the route page get the stops' own paintings", async () => {
   assert.deepEqual((out[1] as { art?: unknown }).art, ["s1"]);
   assert.deepEqual((out[4] as { art?: unknown }).art, ["s3"]);
 });
+
+test("a part's opener names its stops and shows one photo, and the last part does not give the ending away", async () => {
+  const { illustrate } = await import("../src/lib/book");
+  type Pg = import("../src/lib/book").PageContent<string>;
+  const sc = (n: number, photo: string | null): Pg => ({ kind: "scene", layout: "framed", scene: n, landmark: "L" + n, title: "t", caption: "c", dialogue: null, photo });
+  const out = illustrate<string>([
+    { kind: "chapter", act: 1, heading: "A" },
+    sc(1, "p1"),
+    sc(2, "p2"),
+    { kind: "chapter", act: 2, heading: "B" },
+    sc(3, null),
+    sc(4, "p4"),
+    sc(5, "p5"),
+    { kind: "end", line: "Fin", place: "Paris", scenes: 5 },
+  ]);
+  const parts = out.flatMap((p) => (p.kind === "chapter" ? [p] : []));
+  assert.deepEqual(parts.map((p) => p.photo), ["p2", "p4"]);
+  assert.deepEqual(parts[1]!.stops?.map((s) => s.name), ["L3", "L4", "L5"]);
+});

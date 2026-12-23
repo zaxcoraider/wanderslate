@@ -11,7 +11,7 @@ export type SceneLayout = "full" | "framed" | "bubble";
 export type PageContent<P> =
   | { kind: "cover"; title: string; quote: string; place: string; photo: P | null; /** The owner's cover design (missing = painted art). */ design?: CoverDesign }
   | { kind: "map"; points: [number, number][]; names: string[]; /** Each stop's landmark painting (filled in when served). */ stickers?: (string | null)[] }
-  | { kind: "chapter"; act: number; heading: string; /** Paintings of this act's stops (filled in when served). */ art?: string[] }
+  | { kind: "chapter"; act: number; heading: string; /** Paintings of this act's stops (filled in when served). */ art?: string[]; /** This act's stops, and one of their photos (filled in when served). */ stops?: { name: string; art: string | null }[]; photo?: P | null }
   /** The owner's dedication, right after the cover (only when they wrote one). */
   | { kind: "dedication"; text: string }
   | {
@@ -118,20 +118,26 @@ export function titleSize(text: string, style: StoryStyle, max: number): string 
 
 /**
  * Illustrated chapter and route pages from the landmark paintings the scenes already have (no extra AI):
- * a chapter shows up to three paintings of its own stops; the route page puts each stop's painting by its name.
+ * a chapter shows up to three paintings of its own stops, their names and one photo (the last act shows its first, so the ending stays a surprise); the route page puts each stop's painting by its name.
  */
 export function illustrate<P>(pages: PageContent<P>[]): PageContent<P>[] {
   const stickerOf = (p: PageContent<P>) => (p.kind === "scene" ? (p.sticker ?? null) : null);
   const scenes = pages.filter((p) => p.kind === "scene");
+  const lastAct = pages.map((p) => p.kind).lastIndexOf("chapter");
   return pages.map((p, i) => {
     if (p.kind === "map") return { ...p, stickers: p.names.map((_, n) => (scenes[n] ? stickerOf(scenes[n]!) : null)) };
     if (p.kind !== "chapter") return p;
     const art: string[] = [];
+    const stops: { name: string; art: string | null }[] = [];
+    let photo: P | null = null;
     for (const q of pages.slice(i + 1)) {
       if (q.kind === "chapter" || q.kind === "end") break;
       const s = stickerOf(q);
       if (s && art.length < 3) art.push(s);
+      if (q.kind !== "scene") continue;
+      stops.push({ name: q.landmark, art: s });
+      photo = i === lastAct ? (photo ?? q.photo) : (q.photo ?? photo);
     }
-    return art.length ? { ...p, art } : p;
+    return { ...p, ...(art.length ? { art } : {}), stops, photo };
   });
 }

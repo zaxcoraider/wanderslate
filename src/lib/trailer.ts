@@ -29,7 +29,7 @@ export type ShotBody =
   | { kind: "cast"; lines: string[] }
   | { kind: "route"; points: [number, number][]; names: string[] }
   | { kind: "scene"; scene: number; landmark: string; title: string; photo: PhotoView | string | null; subtitle: string | null }
-  | { kind: "credits"; title: string; starring: string; locations: string[]; place: string };
+  | { kind: "credits"; title: string; starring: string; locations: string[]; place: string; /** The demo: nobody was really there. */ sample?: boolean };
 export type Shot = { start: number; dur: number } & ShotBody;
 
 const KICKER: Record<StoryStyle, string> = {
@@ -107,6 +107,7 @@ export function planTrailer(book: Book, seconds: TrailerLength): Shot[] {
     starring: starring.join(" · "),
     locations: route ? route.names : scenes.map((s) => s.landmark),
     place: book.place,
+    ...(book.sample ? { sample: true } : {}),
   });
   // Rounding: the last shot ends exactly at the chosen length.
   const last = shots.at(-1)!;

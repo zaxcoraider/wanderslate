@@ -72,6 +72,34 @@ function googleRoute(points: [number, number][]) {
 /** "Paris, Île-de-France, France" → "Paris" */
 const shortPlace = (place: string) => place.split(",")[0]!.trim();
 
+/** Cinematic: the countdown frame that runs before a reel starts, with the part's number. */
+function FilmLeader({ n }: { n: number }) {
+  return (
+    <svg className="bk-leader" viewBox="0 0 160 130" aria-hidden>
+      <rect width="160" height="130" rx="5" fill="#f1e8d3" />
+      <path d="M80 65V0H160V65Z" fill="#d9cba9" />
+      <path d="M0 65H160M80 0V130" stroke="#26221f" strokeWidth="1" />
+      <circle cx="80" cy="65" r="56" fill="none" stroke="#26221f" strokeWidth="1.6" />
+      <circle cx="80" cy="65" r="48" fill="none" stroke="#26221f" strokeWidth="1.6" />
+      <text x="80" y="92" textAnchor="middle" fontSize="76" fontWeight="700" fill="#26221f">
+        {n}
+      </text>
+    </svg>
+  );
+}
+
+/** Comic: a splash page's bursting rays. Drawn shapes, because Safari prints see-through gradients black. */
+function ComicRays() {
+  const at = (turn: number) => `${(74 + 170 * Math.cos(turn)).toFixed(1)} ${(82 + 170 * Math.sin(turn)).toFixed(1)}`;
+  const rays = Array.from({ length: 14 }, (_, i) => `M74 82L${at((i / 7) * Math.PI)}L${at(((i + 0.5) / 7) * Math.PI)}Z`).join("");
+  return (
+    <svg className="bk-rays" viewBox="0 0 148 210" preserveAspectRatio="none" aria-hidden>
+      <rect width="148" height="210" fill="#ffe14d" />
+      <path d={rays} fill="#ffc933" />
+    </svg>
+  );
+}
+
 export function BookPageView({
   page,
   style,
@@ -150,7 +178,7 @@ export function BookPageView({
           <div className="bk-inner">
             <p className="bk-kicker">The locations</p>
             <h2 className="bk-title" style={{ fontSize: "calc(8 * var(--u))" }}>
-              Where it was shot
+              {sample ? "Where it happens" : "Where it was shot"}
             </h2>
             <div className="bk-map" style={{ aspectRatio: `${mw} / ${mh}` }}>
               {mapSrc ? (
@@ -222,28 +250,51 @@ export function BookPageView({
         </Page>
       );
 
-    case "chapter":
+    case "chapter": {
+      const stops = page.stops ?? [];
+      const pictures = stops.length ? stops.filter((x) => x.art).slice(0, 3) : (page.art ?? []).map((a) => ({ name: "", art: a }));
+      // Big photos opens each part on a photo, close up; without one it keeps the painted page.
+      const photo = design === "photo" ? page.photo : null;
       return (
-        <Page style={style} lazy={lazy} art={inside} design={design} label={`${w.part} ${page.act}`}>
+        <Page style={style} lazy={lazy} art={photo ? null : inside} design={design} extra={`bk-kind-chapter ${photo ? "bk-chapter-full" : ""}`} label={`${w.part} ${page.act}`}>
+          {photo && (
+            <div className="bk-chapter-photo" aria-hidden>
+              <Img photo={photo} alt="" lazy={lazy} />
+            </div>
+          )}
+          {design === "comic" && <ComicRays />}
           <div className="bk-inner bk-center">
-            {page.art && page.art.length > 0 && (
-              <div className="bk-chapter-art" data-count={page.art.length} aria-hidden>
-                {page.art.map((src, n) => (
-                  // eslint-disable-next-line @next/next/no-img-element -- landmark painting (places only)
-                  <img key={n} src={src} alt="" loading={lazy ? "lazy" : "eager"} />
-                ))}
-              </div>
+            <span className="bk-chapter-num" aria-hidden>
+              {ROMAN[page.act - 1]}
+            </span>
+            {design === "cinematic" ? (
+              <FilmLeader n={page.act} />
+            ) : (
+              !photo &&
+              pictures.length > 0 && (
+                <div className="bk-chapter-art" data-count={pictures.length} aria-hidden>
+                  {pictures.map((x, n) => (
+                    <figure key={n}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- landmark painting (places only) */}
+                      <img src={x.art!} alt="" loading={lazy ? "lazy" : "eager"} />
+                      {design === "polaroid" && x.name && <figcaption>{x.name}</figcaption>}
+                    </figure>
+                  ))}
+                </div>
+              )
             )}
             <p className="bk-kicker" style={{ fontSize: "calc(4.4 * var(--u))" }}>
               {w.part} {ROMAN[page.act - 1]}
             </p>
             <div className="bk-rule" aria-hidden />
-            <h2 className="bk-title" style={{ fontSize: titleSize(page.heading, style, 12) }}>
+            <h2 className="bk-title" style={{ fontSize: titleSize(page.heading, style, 15) }}>
               {page.heading}
             </h2>
+            {stops.length > 0 && <p className="bk-chapter-stops">{stops.map((x) => x.name).join(" · ")}</p>}
           </div>
         </Page>
       );
+    }
 
     case "scene": {
       // In the demo, the landmark painting stands in for the visitor's own photo.
@@ -256,6 +307,7 @@ export function BookPageView({
       // A wide photo keeps its own shape instead of being cropped to a tall frame.
       const ratio = page.photo ? page.photo.width / page.photo.height : 0;
       const wide = ratio > 1.1;
+      const fullPhoto = design === "photo";
       return (
         <Page style={style} lazy={lazy} art={inside} design={design} extra={`${plate ? "bk-kind-plate" : "bk-kind-scene"} ${wide ? "bk-wide" : ""} ${page.extras?.length && page.memory ? "bk-crowded" : ""} ${page.scene % 2 ? "" : "bk-alt"}`} label={`Scene ${page.scene}`}>
           <div className="bk-inner">
@@ -303,9 +355,11 @@ export function BookPageView({
                   <span>Your photo goes here</span>
                 </div>
               ) : null}
-              {page.dialogue && !repeated && <p className="bk-subtitle"><span>{page.dialogue}</span></p>}
+              {page.dialogue && !repeated && !fullPhoto && <p className="bk-subtitle"><span>{page.dialogue}</span></p>}
             </div>
             )}
+            {/* Big photos: the line sits right above the story, clear of faces in the middle of the photo. */}
+            {page.dialogue && !repeated && !plate && fullPhoto && <p className="bk-subtitle"><span>{page.dialogue}</span></p>}
             {page.extras && page.extras.length > 0 && (
               <ul className="bk-extras" aria-label="Extra shots">
                 {page.extras.map((x, n) => (
@@ -389,7 +443,7 @@ export function BookPageView({
                 <dd>Wanderslate</dd>
               </div>
               <div>
-                <dt>Shot on location in</dt>
+                <dt>{sample ? "Set in" : "Shot on location in"}</dt>
                 <dd>{shortPlace(page.place)}</dd>
               </div>
             </dl>

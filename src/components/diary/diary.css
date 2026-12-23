@@ -709,8 +709,8 @@
   box-shadow: none;
 }
 .design-photo.bk-kind-scene .bk-subtitle {
-  bottom: auto;
-  top: 50%;
+  position: static;
+  text-align: left;
 }
 .design-photo.bk-kind-scene .bk-painting ~ .bk-subtitle {
   color: #fff;
@@ -1015,26 +1015,6 @@
 .design-cinematic .bk-maplinks {
   text-align: center;
 }
-/* Part openers: the paintings in a full film frame, like the first shot of a reel. */
-.design-cinematic .bk-chapter-art {
-  width: 100%;
-  max-width: none;
-  height: calc(66 * var(--u));
-  align-items: center;
-  justify-content: center;
-  padding: calc(3 * var(--u));
-  margin-bottom: calc(3 * var(--u));
-  background: #f1e8d3;
-  border-radius: calc(2.4 * var(--u));
-}
-.design-cinematic .bk-chapter-art img {
-  filter: none;
-}
-.design-cinematic .bk-chapter-art[data-count="2"] img {
-  width: calc(38 * var(--u));
-  height: calc(46 * var(--u));
-}
-
 /* Comic: white page with print dots, thick panel borders, a speech bubble and a yellow caption box. */
 .design-comic.book-page {
   --bk-paper: #fffdf6;
@@ -1226,6 +1206,10 @@
         inset 0 calc(40 * var(--u)) calc(28 * var(--u)) calc(-28 * var(--u)) rgb(0 0 0 / 0.65),
         inset 0 calc(-60 * var(--u)) calc(34 * var(--u)) calc(-28 * var(--u)) rgb(0 0 0 / 0.8);
     }
+    .bk-chapter-full.book-page .bk-chapter-photo::after {
+      background: rgb(0 0 0 / 0.2);
+      box-shadow: inset 0 calc(-85 * var(--u)) calc(40 * var(--u)) calc(-24 * var(--u)) rgb(0 0 0 / 0.86);
+    }
     .bk-cover-photo .bk-cover-inner {
       background: rgb(10 14 20 / 0.7) !important;
       padding-top: calc(7 * var(--u));
@@ -1388,34 +1372,256 @@
   margin-inline: 0;
 }
 
-/* Illustrated chapter openers and route stops: the landmark paintings the scenes already have. */
+/* ══ Part openers: every page design has its own. The pictures are the ones the scenes already have. ═══ */
+.bk-kind-chapter .bk-inner {
+  gap: calc(2.2 * var(--u));
+}
+.bk-kind-chapter :is(.bk-title, .bk-kicker, .bk-rule, .bk-chapter-stops) {
+  position: relative;
+}
+/* The part's number, huge and pale behind the paintings. */
+.bk-chapter-num {
+  position: absolute;
+  top: calc(-6 * var(--u));
+  left: 0;
+  right: 0;
+  font-family: var(--bk-title);
+  font-size: calc(84 * var(--u));
+  line-height: 1;
+  color: color-mix(in srgb, var(--bk-accent) 20%, var(--bk-panel));
+}
+.bk-chapter-stops {
+  font-size: calc(4 * var(--u));
+  line-height: 1.3;
+  text-wrap: balance;
+}
+/* Paintings overlap like prints dropped on a table. */
 .bk-chapter-art {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  margin-bottom: calc(4 * var(--u));
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: calc(68 * var(--u));
+}
+.bk-chapter-art figure {
+  position: absolute;
+  margin: 0;
+  width: calc(44 * var(--u));
 }
 .bk-chapter-art img {
-  width: calc(24 * var(--u));
-  height: calc(24 * var(--u));
+  display: block;
+  width: 100%;
+  height: calc(42 * var(--u));
   object-fit: contain;
-  filter: drop-shadow(0 calc(0.8 * var(--u)) calc(1.2 * var(--u)) rgb(0 0 0 / 0.18));
 }
-.bk-chapter-art img:nth-child(2) {
-  width: calc(30 * var(--u));
-  height: calc(30 * var(--u));
-  margin-inline: calc(-3 * var(--u));
-  z-index: 1;
+.bk-chapter-art[data-count="1"] figure {
+  inset: 0;
+  width: 100%;
 }
-/* One or two paintings fill the space three would. */
 .bk-chapter-art[data-count="1"] img {
-  width: calc(48 * var(--u));
-  height: calc(48 * var(--u));
+  height: calc(66 * var(--u));
 }
-.bk-chapter-art[data-count="2"] img {
-  width: calc(34 * var(--u));
+.bk-chapter-art[data-count="2"] figure:nth-child(1) {
+  left: calc(-2 * var(--u));
+  top: 0;
+  transform: rotate(-4deg);
+}
+.bk-chapter-art[data-count="2"] figure:nth-child(2) {
+  right: calc(-2 * var(--u));
+  bottom: 0;
+  transform: rotate(3deg);
+}
+.bk-chapter-art[data-count="3"] figure {
+  width: calc(38 * var(--u));
+}
+.bk-chapter-art[data-count="3"] img {
   height: calc(34 * var(--u));
-  margin-inline: calc(-1 * var(--u));
+}
+.bk-chapter-art[data-count="3"] figure:nth-child(1) {
+  left: 0;
+  top: 0;
+  transform: rotate(-4deg);
+}
+.bk-chapter-art[data-count="3"] figure:nth-child(2) {
+  right: 0;
+  top: calc(5 * var(--u));
+  transform: rotate(4deg);
+}
+.bk-chapter-art[data-count="3"] figure:nth-child(3) {
+  left: calc(20 * var(--u));
+  bottom: 0;
+  transform: rotate(-1deg);
+}
+
+/* Big photos: a close-up fills the page, in the film's own dark colour, with the title low and large. */
+.bk-chapter-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.bk-chapter-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.35);
+  transform-origin: 50% 35%;
+}
+.bk-chapter-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.12) 40%, rgb(0 0 0 / 0.88) 88%);
+}
+.bk-chapter-full.book-page::before,
+.bk-chapter-full.book-page::after {
+  display: none;
+}
+.bk-chapter-full.book-page .bk-inner {
+  inset: calc(9 * var(--u)) calc(9 * var(--u)) calc(12 * var(--u));
+  padding: 0;
+  align-items: flex-start;
+  justify-content: flex-end;
+  text-align: left;
+  background: none;
+  box-shadow: none;
+}
+.bk-chapter-full :is(.bk-title, .bk-kicker, .bk-chapter-stops) {
+  color: #fff;
+}
+.bk-chapter-full .bk-chapter-num {
+  display: none;
+}
+
+/* Polaroid: each stop is an instant photo with its name on the white strip. */
+.design-polaroid .bk-chapter-art[data-count="2"] figure {
+  width: calc(40 * var(--u));
+}
+.design-polaroid .bk-chapter-art figure {
+  padding: calc(2 * var(--u)) calc(2 * var(--u)) calc(1 * var(--u));
+  background: #fff;
+  box-shadow: 0 calc(1 * var(--u)) calc(2.6 * var(--u)) rgb(0 0 0 / 0.26);
+}
+.design-polaroid .bk-chapter-art img {
+  background: var(--bk-panel);
+  height: calc(32 * var(--u));
+}
+.design-polaroid .bk-chapter-art[data-count="1"] figure {
+  inset: 0 calc(8 * var(--u)) auto;
+  width: auto;
+  transform: rotate(-2deg);
+}
+.design-polaroid .bk-chapter-art[data-count="1"] img {
+  height: calc(52 * var(--u));
+}
+.design-polaroid .bk-chapter-art[data-count="3"] img {
+  height: calc(23 * var(--u));
+}
+.design-polaroid .bk-chapter-art figcaption {
+  padding-top: calc(0.8 * var(--u));
+  font-family: var(--font-caveat), cursive;
+  font-size: calc(4.6 * var(--u));
+  font-weight: 700;
+  line-height: 1.15;
+  color: #1d2b3a;
+}
+.design-polaroid .bk-chapter-art + .bk-kicker ~ .bk-chapter-stops {
+  display: none;
+}
+
+/* Scrapbook: prints taped down on kraft paper. */
+.design-scrapbook .bk-chapter-num {
+  color: #cbb084;
+}
+.design-scrapbook .bk-chapter-art figure {
+  padding: calc(1.6 * var(--u));
+  background: #fffaf0;
+  box-shadow: 0 calc(0.8 * var(--u)) calc(2 * var(--u)) rgb(60 40 10 / 0.32);
+}
+.design-scrapbook .bk-chapter-art figure::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(-2 * var(--u));
+  left: 50%;
+  width: calc(15 * var(--u));
+  height: calc(4.4 * var(--u));
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgb(250 240 205 / 0.85);
+}
+.design-scrapbook .bk-chapter-art img {
+  height: calc(37 * var(--u));
+}
+.design-scrapbook .bk-chapter-art[data-count="1"] figure {
+  inset: 0 calc(6 * var(--u)) auto;
+  width: auto;
+  transform: rotate(-2deg);
+}
+.design-scrapbook .bk-chapter-art[data-count="1"] img {
+  height: calc(60 * var(--u));
+}
+.design-scrapbook .bk-chapter-art[data-count="3"] img {
+  height: calc(28 * var(--u));
+}
+.design-scrapbook .bk-chapter-stops {
+  font-family: var(--font-caveat), cursive;
+  font-size: calc(5.6 * var(--u));
+}
+
+/* Cinematic: a countdown frame, like the first seconds of a reel. */
+.design-cinematic .bk-chapter-num,
+.design-comic .bk-chapter-num {
+  display: none;
+}
+.bk-leader {
+  flex: none;
+  width: 100%;
+  margin-bottom: calc(4 * var(--u));
+  font-family: var(--font-archivo-narrow), "Arial Narrow", sans-serif;
+}
+
+/* Comic: a splash page. Two slanted panels over bursting rays, and the title on a big box. */
+.bk-rays {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.design-comic .bk-chapter-art figure {
+  background: #fffdf6;
+  border: calc(0.9 * var(--u)) solid #111;
+  padding: calc(1 * var(--u));
+}
+.design-comic .bk-chapter-art[data-count="1"] figure {
+  inset: 0 calc(6 * var(--u)) auto;
+  width: auto;
+  transform: rotate(-2deg);
+}
+.design-comic .bk-chapter-art[data-count="1"] img {
+  height: calc(62 * var(--u));
+}
+.design-comic .bk-chapter-art[data-count="3"] img {
+  height: calc(30 * var(--u));
+}
+.design-comic.bk-kind-chapter .bk-rule {
+  display: none;
+}
+.design-comic.bk-kind-chapter .bk-kicker {
+  z-index: 1;
+  margin-bottom: calc(-4 * var(--u));
+  padding: calc(0.6 * var(--u)) calc(3 * var(--u));
+  background: #111;
+  color: #ffe14d;
+  transform: rotate(-3deg);
+}
+.design-comic.bk-kind-chapter .bk-title {
+  padding: calc(4 * var(--u)) calc(5 * var(--u)) calc(3 * var(--u));
+  background: #fffdf6;
+  border: calc(0.9 * var(--u)) solid #111;
+  color: #c81e25;
+  transform: rotate(-3deg);
+}
+.design-comic.bk-kind-chapter .bk-chapter-stops {
+  margin-top: calc(2 * var(--u));
+  font-weight: 700;
 }
 
 /* Photos in the reader open full screen to zoom. */

@@ -290,7 +290,7 @@ function drawShot(s: Stage, shot: Shot, p: number) {
         ["LOCATIONS", "kick"],
         ...shot.locations.slice(0, 8).map((l) => [l, "name"] as [string, "name"]),
         ["", "gap"],
-        ["SHOT ON LOCATION IN", "kick"],
+        [shot.sample ? "SET IN" : "SHOT ON LOCATION IN", "kick"],
         [shot.place, "name"],
         ["", "gap"],
         ["DIRECTED BY", "kick"],
