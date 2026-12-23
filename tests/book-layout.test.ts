@@ -11,7 +11,7 @@ test("a caption that repeats the spoken line is spotted, whatever its quotes and
 });
 
 test("big titles shrink so the longest word stays on one line", () => {
-  assert.equal(titleSize("The end", "mystery", 11), "11cqw");
-  const size = parseFloat(titleSize("End of transmission", "scifi", 11));
+  assert.equal(titleSize("The end", "mystery", 11), "calc(11 * var(--u))");
+  const size = Number(titleSize("End of transmission", "scifi", 11).match(/[\d.]+/)![0]);
   assert.ok(size < 7 && size > 5, String(size));
 });

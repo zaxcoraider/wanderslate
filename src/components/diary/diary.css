@@ -8,7 +8,18 @@
 .book-slot {
   container-type: inline-size;
 }
+/* One unit for everything on a page: 1% of the page's width. It is registered as a real length, so it is worked out
+   once per page; plain cqw makes zoomed Safari size letters and boxes differently and the page falls out of place. */
+@property --u {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 4px;
+}
+.export-stage .book-page {
+  --u: 6px !important;
+}
 .book-page {
+  --u: 1cqw;
   container-type: inline-size;
   aspect-ratio: 148 / 210;
   position: relative;
@@ -18,7 +29,7 @@
   /* Paper under the words: a little lighter than the page, so it reads as clean paper and not a grey patch. */
   --bk-panel: color-mix(in srgb, var(--bk-paper) 35%, #fffaf0);
   font-family: var(--bk-body);
-  font-size: 4.2cqw;
+  font-size: calc(4.2 * var(--u));
   line-height: 1.45;
 }
 /* AI frame art: fill the A5 sheet without stretching (the art is 2:3, a hair taller than A5). */
@@ -40,25 +51,25 @@
   content: "";
   position: absolute;
   pointer-events: none;
-  border-radius: 1.5cqw;
+  border-radius: calc(1.5 * var(--u));
 }
 .book-page.bk-noart::before {
-  inset: 3.5cqw;
-  border: 0.7cqw solid var(--bk-accent);
+  inset: calc(3.5 * var(--u));
+  border: calc(0.7 * var(--u)) solid var(--bk-accent);
   opacity: 0.55;
 }
 .book-page.bk-noart::after {
-  inset: 6cqw;
-  border: 0.35cqw dashed var(--bk-accent);
+  inset: calc(6 * var(--u));
+  border: calc(0.35 * var(--u)) dashed var(--bk-accent);
   opacity: 0.7;
 }
 /* The safe area inside the frame. */
 .bk-inner {
   position: absolute;
-  inset: 12cqw 11cqw;
+  inset: calc(12 * var(--u)) calc(11 * var(--u));
   display: flex;
   flex-direction: column;
-  gap: 2.6cqw;
+  gap: calc(2.6 * var(--u));
   z-index: 1;
 }
 .bk-center {
@@ -77,7 +88,7 @@
 }
 .bk-kicker {
   font-family: var(--bk-label);
-  font-size: 3.3cqw;
+  font-size: calc(3.3 * var(--u));
   color: var(--bk-accent-text);
   letter-spacing: 0.05em;
 }
@@ -86,14 +97,14 @@
   text-wrap: balance;
 }
 .bk-small {
-  font-size: 3.2cqw;
+  font-size: calc(3.2 * var(--u));
   opacity: 0.85;
 }
 .bk-rule {
-  width: 16cqw;
-  height: 0.55cqw;
+  width: calc(16 * var(--u));
+  height: calc(0.55 * var(--u));
   background: var(--bk-accent);
-  border-radius: 1cqw;
+  border-radius: calc(1 * var(--u));
 }
 
 /* Photos: straight, edge to edge of the safe area, a thin ink line and a soft shadow. */
@@ -101,11 +112,11 @@
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  border: 0.45cqw solid var(--bk-ink);
-  border-radius: 1cqw;
+  border: calc(0.45 * var(--u)) solid var(--bk-ink);
+  border-radius: calc(1 * var(--u));
   overflow: hidden;
   background: #222;
-  box-shadow: 0 0.8cqw 2.4cqw rgb(0 0 0 / 0.18);
+  box-shadow: 0 calc(0.8 * var(--u)) calc(2.4 * var(--u)) rgb(0 0 0 / 0.18);
 }
 .bk-photo img {
   width: 100%;
@@ -121,12 +132,12 @@
   justify-content: center;
   text-align: center;
   color: #cfd5da;
-  font-size: 3.6cqw;
-  padding: 4cqw;
+  font-size: calc(3.6 * var(--u));
+  padding: calc(4 * var(--u));
   background: repeating-linear-gradient(
     -45deg,
-    #2a2f35 0 3cqw,
-    #30363c 3cqw 6cqw
+    #2a2f35 0 calc(3 * var(--u)),
+    #30363c calc(3 * var(--u)) calc(6 * var(--u))
   );
 }
 /* Demo: the landmark painting where your photo would go. */
@@ -138,7 +149,7 @@
   align-items: center;
   justify-content: center;
   background: var(--bk-panel);
-  padding: 3cqw 3cqw 12cqw;
+  padding: calc(3 * var(--u)) calc(3 * var(--u)) calc(12 * var(--u));
 }
 .bk-painting img {
   width: 100%;
@@ -147,14 +158,14 @@
 }
 .bk-painting span {
   position: absolute;
-  top: 2.5cqw;
-  left: 2.5cqw;
+  top: calc(2.5 * var(--u));
+  left: calc(2.5 * var(--u));
   font-family: var(--bk-label);
-  font-size: 2.8cqw;
+  font-size: calc(2.8 * var(--u));
   letter-spacing: 0.06em;
-  padding: 0.6cqw 1.8cqw;
-  border: 0.3cqw dashed var(--bk-accent);
-  border-radius: 1cqw;
+  padding: calc(0.6 * var(--u)) calc(1.8 * var(--u));
+  border: calc(0.3 * var(--u)) dashed var(--bk-accent);
+  border-radius: calc(1 * var(--u));
   color: var(--bk-accent-text);
   background: color-mix(in srgb, var(--bk-paper) 90%, transparent);
 }
@@ -167,23 +178,23 @@
 /* The dialogue line as a film subtitle on the photo. */
 .bk-subtitle {
   position: absolute;
-  left: 4cqw;
-  right: 4cqw;
-  bottom: 3cqw;
+  left: calc(4 * var(--u));
+  right: calc(4 * var(--u));
+  bottom: calc(3 * var(--u));
   text-align: center;
   color: #fff;
   font-family: var(--bk-sub);
-  font-size: 4.2cqw;
+  font-size: calc(4.2 * var(--u));
   line-height: 1.3;
   text-shadow:
-    0 0 0.6cqw #000,
-    0 0.3cqw 1.2cqw rgb(0 0 0 / 0.9);
+    0 0 calc(0.6 * var(--u)) #000,
+    0 calc(0.3 * var(--u)) calc(1.2 * var(--u)) rgb(0 0 0 / 0.9);
 }
 /* On a real photo the line sits on a soft dark band, like film subtitles, so it reads on bright or white photos too. */
 .bk-photo > img + .bk-subtitle > span {
   background: rgb(0 0 0 / 0.55);
   padding: 0.1em 0.45em;
-  border-radius: 0.6cqw;
+  border-radius: calc(0.6 * var(--u));
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -198,16 +209,16 @@
   flex: none;
   display: flex;
   justify-content: center;
-  gap: 3cqw;
-  margin-top: 0.6cqw;
+  gap: calc(3 * var(--u));
+  margin-top: calc(0.6 * var(--u));
 }
 .bk-extra {
   position: relative;
-  width: 17cqw;
-  height: 15cqw;
-  padding: 0.9cqw;
+  width: calc(17 * var(--u));
+  height: calc(15 * var(--u));
+  padding: calc(0.9 * var(--u));
   background: #fff;
-  box-shadow: 0 0.5cqw 1.4cqw rgb(0 0 0 / 0.22);
+  box-shadow: 0 calc(0.5 * var(--u)) calc(1.4 * var(--u)) rgb(0 0 0 / 0.22);
   transform: rotate(-2.5deg);
 }
 .bk-extra:nth-child(even) {
@@ -223,18 +234,18 @@
 .bk-extra::before {
   content: "";
   position: absolute;
-  top: -1.4cqw;
+  top: calc(-1.4 * var(--u));
   left: 50%;
-  width: 7cqw;
-  height: 2.6cqw;
+  width: calc(7 * var(--u));
+  height: calc(2.6 * var(--u));
   transform: translateX(-50%) rotate(3deg);
   background: color-mix(in srgb, var(--bk-paper) 55%, rgb(255 255 255 / 0.6));
-  box-shadow: 0 0.2cqw 0.4cqw rgb(0 0 0 / 0.12);
+  box-shadow: 0 calc(0.2 * var(--u)) calc(0.4 * var(--u)) rgb(0 0 0 / 0.12);
 }
 
 .bk-caption {
   flex: none;
-  font-size: 4.1cqw;
+  font-size: calc(4.1 * var(--u));
   line-height: 1.4;
   text-wrap: pretty;
 }
@@ -251,8 +262,8 @@
 }
 /* Extra shots and a memory on one page: smaller snapshots and no sticker, so the main photo keeps its room. */
 .bk-crowded .bk-extra {
-  width: 13.5cqw;
-  height: 11.5cqw;
+  width: calc(13.5 * var(--u));
+  height: calc(11.5 * var(--u));
 }
 .bk-crowded .bk-sticker,
 .book-page.bk-crowded .bk-stamp {
@@ -267,18 +278,18 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4cqw;
-  padding: 6cqw;
+  gap: calc(4 * var(--u));
+  padding: calc(6 * var(--u));
   text-align: center;
-  border: 0.35cqw solid var(--bk-accent);
-  outline: 0.25cqw solid var(--bk-accent);
-  outline-offset: -1.7cqw;
-  border-radius: 1cqw;
+  border: calc(0.35 * var(--u)) solid var(--bk-accent);
+  outline: calc(0.25 * var(--u)) solid var(--bk-accent);
+  outline-offset: calc(-1.7 * var(--u));
+  border-radius: calc(1 * var(--u));
 }
 .bk-plate img {
   flex: 0 1 auto;
   min-height: 0;
-  width: 56cqw;
+  width: calc(56 * var(--u));
   max-width: 100%;
   object-fit: contain;
 }
@@ -286,7 +297,7 @@
   flex: none;
   max-width: 100%;
   font-family: var(--bk-sub);
-  font-size: 5cqw;
+  font-size: calc(5 * var(--u));
   font-weight: 700;
   line-height: 1.3;
   text-wrap: balance;
@@ -295,67 +306,67 @@
 .bk-plate-type p {
   font-family: var(--bk-title);
   font-weight: var(--bk-title-weight, 700);
-  font-size: 9.5cqw;
+  font-size: calc(9.5 * var(--u));
   line-height: 1.15;
   color: var(--bk-title-ink, var(--bk-ink));
 }
 .bk-plate-type.bk-plate-long p {
-  font-size: 6.8cqw;
+  font-size: calc(6.8 * var(--u));
   line-height: 1.25;
 }
 .bk-plate-type p::before,
 .bk-plate-type p::after {
   content: "";
   display: block;
-  width: 14cqw;
-  height: 0.55cqw;
-  margin: 0 auto 5cqw;
-  border-radius: 1cqw;
+  width: calc(14 * var(--u));
+  height: calc(0.55 * var(--u));
+  margin: 0 auto calc(5 * var(--u));
+  border-radius: calc(1 * var(--u));
   background: var(--bk-accent);
 }
 .bk-plate-type p::after {
-  margin: 5cqw auto 0;
+  margin: calc(5 * var(--u)) auto 0;
 }
 
 /* Cover: the trip name big in the empty middle of the cover art. */
 .bk-cover-inner {
   position: absolute;
-  inset: 20cqw 17cqw 22cqw;
+  inset: calc(20 * var(--u)) calc(17 * var(--u)) calc(22 * var(--u));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 2.6cqw;
+  gap: calc(2.6 * var(--u));
   z-index: 1;
 }
 /* With AI art, words sit on a paper label with a fine printed border, like the title plate on an old book.
    Solid colour, no see-through gradient: Safari prints those as black shapes. */
 .bk-cover-inner.bk-cover-art {
-  inset: 25cqw 16cqw auto;
-  min-height: 86cqw;
-  gap: 2.2cqw;
-  padding: 6cqw 4.5cqw;
-  border-radius: 1.2cqw;
+  inset: calc(25 * var(--u)) calc(16 * var(--u)) auto;
+  min-height: calc(86 * var(--u));
+  gap: calc(2.2 * var(--u));
+  padding: calc(6 * var(--u)) calc(4.5 * var(--u));
+  border-radius: calc(1.2 * var(--u));
   background: var(--bk-panel);
-  border: 0.4cqw solid var(--bk-accent);
-  outline: 0.25cqw solid var(--bk-accent);
-  outline-offset: -1.8cqw;
-  box-shadow: 0 0 0 1.4cqw var(--bk-panel), 0 1.2cqw 4cqw 1cqw rgb(0 0 0 / 0.28);
+  border: calc(0.4 * var(--u)) solid var(--bk-accent);
+  outline: calc(0.25 * var(--u)) solid var(--bk-accent);
+  outline-offset: calc(-1.8 * var(--u));
+  box-shadow: 0 0 0 calc(1.4 * var(--u)) var(--bk-panel), 0 calc(1.2 * var(--u)) calc(4 * var(--u)) calc(1 * var(--u)) rgb(0 0 0 / 0.28);
 }
 .bk-cover-art .bk-polaroid {
-  width: 34cqw;
-  padding: 1.3cqw 1.3cqw 4cqw;
+  width: calc(34 * var(--u));
+  padding: calc(1.3 * var(--u)) calc(1.3 * var(--u)) calc(4 * var(--u));
 }
 .bk-cover-art .bk-place {
-  font-size: min(var(--bk-place-size), 13.5cqw) !important;
+  font-size: min(var(--bk-place-size), calc(13.5 * var(--u))) !important;
 }
 .book-page.bk-art .bk-inner {
-  inset: 9.5cqw 8.5cqw;
-  padding: 4.5cqw 4cqw;
-  border-radius: 2cqw;
+  inset: calc(9.5 * var(--u)) calc(8.5 * var(--u));
+  padding: calc(4.5 * var(--u)) calc(4 * var(--u));
+  border-radius: calc(2 * var(--u));
   background: color-mix(in srgb, var(--bk-panel) 88%, transparent);
-  box-shadow: 0 0 3cqw 1.5cqw
+  box-shadow: 0 0 calc(3 * var(--u)) calc(1.5 * var(--u))
     color-mix(in srgb, var(--bk-panel) 84%, transparent);
 }
 .bk-place {
@@ -369,9 +380,9 @@
 }
 .bk-polaroid {
   background: #fff;
-  padding: 1.6cqw 1.6cqw 5cqw;
-  box-shadow: 0 0.8cqw 2cqw rgb(0 0 0 / 0.22);
-  width: 44cqw;
+  padding: calc(1.6 * var(--u)) calc(1.6 * var(--u)) calc(5 * var(--u));
+  box-shadow: 0 calc(0.8 * var(--u)) calc(2 * var(--u)) rgb(0 0 0 / 0.22);
+  width: calc(44 * var(--u));
 }
 .bk-polaroid img {
   width: 100%;
@@ -385,28 +396,28 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 2cqw;
+  gap: calc(2 * var(--u));
 }
 /* Transparent cut-out with a white sticker edge and a soft shadow, as if stuck on the page. */
 .bk-sticker {
-  width: 23cqw;
-  height: 23cqw;
+  width: calc(23 * var(--u));
+  height: calc(23 * var(--u));
   flex: none;
-  margin: -7cqw -4cqw -2cqw 0;
+  margin: calc(-7 * var(--u)) calc(-4 * var(--u)) calc(-2 * var(--u)) 0;
   object-fit: contain;
   transform: rotate(7deg);
-  filter: drop-shadow(0.35cqw 0 0 #fff) drop-shadow(-0.35cqw 0 0 #fff)
-    drop-shadow(0 0.35cqw 0 #fff) drop-shadow(0 -0.35cqw 0 #fff)
-    drop-shadow(0 0.6cqw 0.8cqw rgb(0 0 0 / 0.25));
+  filter: drop-shadow(calc(0.35 * var(--u)) 0 0 #fff) drop-shadow(calc(-0.35 * var(--u)) 0 0 #fff)
+    drop-shadow(0 calc(0.35 * var(--u)) 0 #fff) drop-shadow(0 calc(-0.35 * var(--u)) 0 #fff)
+    drop-shadow(0 calc(0.6 * var(--u)) calc(0.8 * var(--u)) rgb(0 0 0 / 0.25));
 }
 .bk-maplinks {
   font-family: var(--bk-label);
-  font-size: 3.1cqw;
+  font-size: calc(3.1 * var(--u));
   color: var(--bk-accent-text);
 }
 .bk-maplinks a {
   text-decoration: underline;
-  text-underline-offset: 0.5cqw;
+  text-underline-offset: calc(0.5 * var(--u));
 }
 @media print {
   .bk-maplinks {
@@ -422,8 +433,8 @@
 .bk-map {
   position: relative;
   width: 100%;
-  border: 0.45cqw solid var(--bk-ink);
-  border-radius: 1cqw;
+  border: calc(0.45 * var(--u)) solid var(--bk-ink);
+  border-radius: calc(1 * var(--u));
   overflow: hidden;
 }
 .bk-map img {
@@ -435,28 +446,28 @@
 .bk-pin {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 5.6cqw;
-  height: 5.6cqw;
+  width: calc(5.6 * var(--u));
+  height: calc(5.6 * var(--u));
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 3.2cqw;
+  font-size: calc(3.2 * var(--u));
   font-weight: 700;
   background: var(--bk-accent);
   color: #fff;
-  border: 0.45cqw solid #fff;
-  box-shadow: 0 0 0 0.3cqw var(--bk-ink);
+  border: calc(0.45 * var(--u)) solid #fff;
+  box-shadow: 0 0 0 calc(0.3 * var(--u)) var(--bk-ink);
 }
 .bk-stops {
-  font-size: 3.8cqw;
+  font-size: calc(3.8 * var(--u));
   display: grid;
-  gap: 1.6cqw;
+  gap: calc(1.6 * var(--u));
 }
 .bk-stops li {
   display: flex;
   align-items: center;
-  gap: 2.2cqw;
+  gap: calc(2.2 * var(--u));
   min-width: 0;
   line-height: 1.2;
 }
@@ -467,16 +478,16 @@
 /* Two equal columns for long walks, and the same picture space on every row, so the names line up. */
 .bk-stops[data-two] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  font-size: 3.3cqw;
-  column-gap: 3cqw;
+  font-size: calc(3.3 * var(--u));
+  column-gap: calc(3 * var(--u));
 }
 .bk-stops[data-two] li {
-  gap: 1.6cqw;
+  gap: calc(1.6 * var(--u));
 }
 .bk-stops li > :is(img, i) {
   display: none;
-  width: 8cqw;
-  height: 8cqw;
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
   object-fit: contain;
   flex: none;
 }
@@ -485,9 +496,9 @@
 }
 /* A stop without a painting: a small dot in the same space. */
 .bk-stops[data-art] li > i {
-  width: 2cqw;
-  height: 2cqw;
-  margin: 3cqw;
+  width: calc(2 * var(--u));
+  height: calc(2 * var(--u));
+  margin: calc(3 * var(--u));
   border-radius: 50%;
   background: var(--bk-accent);
 }
@@ -495,18 +506,18 @@
 .bk-stops li > b {
   font-family: var(--bk-label);
   font-weight: 700;
-  min-width: 3.6cqw;
+  min-width: calc(3.6 * var(--u));
   color: var(--bk-accent-text);
 }
 .bk-credits dt {
   font-family: var(--bk-label);
-  font-size: 2.9cqw;
+  font-size: calc(2.9 * var(--u));
   letter-spacing: 0.12em;
   color: var(--bk-accent-text);
 }
 .bk-credits dd {
-  font-size: 4cqw;
-  margin-top: 0.6cqw;
+  font-size: calc(4 * var(--u));
+  margin-top: calc(0.6 * var(--u));
 }
 
 /* ── Styles: ink, accent and fonts on cream paper ─────────────────────── */
@@ -520,10 +531,10 @@
   --bk-label: var(--font-cinzel), Georgia, serif;
   --bk-body: var(--font-cormorant), Georgia, serif;
   --bk-sub: var(--font-cormorant), Georgia, serif;
-  font-size: 4.6cqw;
+  font-size: calc(4.6 * var(--u));
 }
 .theme-adventure .bk-caption {
-  font-size: 4.5cqw;
+  font-size: calc(4.5 * var(--u));
 }
 .theme-heist {
   --bk-paper: #efe6d2;
@@ -545,16 +556,16 @@
   --bk-label: var(--font-cormorant), Georgia, serif;
   --bk-body: var(--font-cormorant), Georgia, serif;
   --bk-sub: var(--font-cormorant), Georgia, serif;
-  font-size: 4.7cqw;
+  font-size: calc(4.7 * var(--u));
 }
 .theme-romance .bk-caption {
   font-family: var(--font-caveat), cursive;
-  font-size: 5.6cqw;
+  font-size: calc(5.6 * var(--u));
   line-height: 1.2;
 }
 .theme-romance .bk-subtitle {
   font-style: italic;
-  font-size: 4.8cqw;
+  font-size: calc(4.8 * var(--u));
 }
 .theme-mystery {
   --bk-paper: #ece6d8;
@@ -670,7 +681,7 @@
 /* Big photos: the photo fills the scene page, words sit on dark fades at the top and bottom. */
 .design-photo.bk-kind-scene .bk-inner {
   inset: 0;
-  padding: 7cqw 7cqw 6cqw;
+  padding: calc(7 * var(--u)) calc(7 * var(--u)) calc(6 * var(--u));
   justify-content: flex-end;
   background: none;
   box-shadow: none;
@@ -702,8 +713,8 @@
 .design-photo.bk-kind-scene .bk-painting ~ .bk-subtitle {
   color: #fff;
   text-shadow:
-    0 0 0.6cqw #000,
-    0 0.3cqw 1.2cqw rgb(0 0 0 / 0.9);
+    0 0 calc(0.6 * var(--u)) #000,
+    0 calc(0.3 * var(--u)) calc(1.2 * var(--u)) rgb(0 0 0 / 0.9);
 }
 .design-photo.bk-kind-scene .bk-painting {
   padding: 0;
@@ -714,7 +725,7 @@
 }
 .design-photo.bk-kind-scene :is(.bk-kicker, .bk-title, .bk-caption, .bk-maplinks) {
   color: #fff;
-  text-shadow: 0 0.3cqw 1.2cqw rgb(0 0 0 / 0.7);
+  text-shadow: 0 calc(0.3 * var(--u)) calc(1.2 * var(--u)) rgb(0 0 0 / 0.7);
 }
 .design-photo.bk-kind-scene .bk-maplinks a {
   color: #fff;
@@ -725,10 +736,10 @@
   overflow: visible;
   background: #fff;
   border: 0;
-  border-radius: 0.4cqw;
-  padding: 3cqw 3cqw 13cqw;
+  border-radius: calc(0.4 * var(--u));
+  padding: calc(3 * var(--u)) calc(3 * var(--u)) calc(13 * var(--u));
   transform: rotate(-1.6deg);
-  box-shadow: 0 1.2cqw 3cqw rgb(0 0 0 / 0.28);
+  box-shadow: 0 calc(1.2 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.28);
 }
 .design-polaroid.bk-kind-scene.bk-alt .bk-photo {
   transform: rotate(1.4deg);
@@ -737,25 +748,25 @@
   content: "";
   position: absolute;
   z-index: 2;
-  top: -2.4cqw;
+  top: calc(-2.4 * var(--u));
   left: 50%;
-  width: 22cqw;
-  height: 5cqw;
+  width: calc(22 * var(--u));
+  height: calc(5 * var(--u));
   transform: translateX(-50%) rotate(-3deg);
   background: rgb(255 244 200 / 0.75);
-  box-shadow: 0 0.3cqw 0.6cqw rgb(0 0 0 / 0.15);
+  box-shadow: 0 calc(0.3 * var(--u)) calc(0.6 * var(--u)) rgb(0 0 0 / 0.15);
 }
 .design-polaroid.bk-kind-scene .bk-photo > img,
 .design-polaroid.bk-kind-scene .bk-photo > .bk-empty,
 .design-polaroid.bk-kind-scene .bk-photo > .bk-painting {
-  border-radius: 0.3cqw;
+  border-radius: calc(0.3 * var(--u));
 }
 .design-polaroid.bk-kind-scene .bk-subtitle {
-  bottom: 2.4cqw;
+  bottom: calc(2.4 * var(--u));
   color: #1d2b3a;
   text-shadow: none;
   font-family: var(--font-caveat), cursive;
-  font-size: 5.4cqw;
+  font-size: calc(5.4 * var(--u));
   font-weight: 700;
 }
 
@@ -769,7 +780,7 @@
   background-image:
     radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.18), transparent 40%),
     radial-gradient(circle at 80% 75%, rgb(120 80 30 / 0.16), transparent 45%),
-    repeating-linear-gradient(8deg, rgb(120 80 30 / 0.05) 0 0.3cqw, transparent 0.3cqw 1.4cqw);
+    repeating-linear-gradient(8deg, rgb(120 80 30 / 0.05) 0 calc(0.3 * var(--u)), transparent calc(0.3 * var(--u)) calc(1.4 * var(--u)));
   background-color: var(--bk-paper);
   background-size: auto;
 }
@@ -780,41 +791,41 @@
 .design-scrapbook.book-page .bk-inner {
   background: none;
   box-shadow: none;
-  inset: 9cqw 8.5cqw;
+  inset: calc(9 * var(--u)) calc(8.5 * var(--u));
   padding: 0;
 }
 .design-scrapbook .bk-caption,
 .design-scrapbook.bk-kind-scene .bk-caption {
   font-family: var(--font-caveat), cursive;
-  font-size: 5.4cqw;
+  font-size: calc(5.4 * var(--u));
   line-height: 1.15;
 }
 .design-scrapbook.bk-kind-scene .bk-kicker {
   align-self: flex-start;
   display: inline-block;
-  padding: 1cqw 4cqw;
+  padding: calc(1 * var(--u)) calc(4 * var(--u));
   background: #fff7e3;
   color: #8a3523;
-  border-top: 0.4cqw dashed #c9a46b;
-  border-bottom: 0.4cqw dashed #c9a46b;
+  border-top: calc(0.4 * var(--u)) dashed #c9a46b;
+  border-bottom: calc(0.4 * var(--u)) dashed #c9a46b;
   /* Ticket-stub notches at both ends. */
-  -webkit-mask: radial-gradient(circle 1.6cqw at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 1.6cqw at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
-  mask: radial-gradient(circle 1.6cqw at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 1.6cqw at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  -webkit-mask: radial-gradient(circle calc(1.6 * var(--u)) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle calc(1.6 * var(--u)) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle calc(1.6 * var(--u)) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle calc(1.6 * var(--u)) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
 }
 .design-scrapbook.bk-kind-scene .bk-photo {
   overflow: visible;
   border: 0;
   border-radius: 0;
   background: #fff;
-  padding: 1.8cqw;
+  padding: calc(1.8 * var(--u));
   transform: rotate(0.8deg);
-  box-shadow: 0 1cqw 2.4cqw rgb(60 40 10 / 0.35);
+  box-shadow: 0 calc(1 * var(--u)) calc(2.4 * var(--u)) rgb(60 40 10 / 0.35);
 }
 /* Room under the photo so the corner tape never covers the caption. */
 .design-scrapbook.bk-kind-scene .bk-photo {
-  margin-bottom: 2.5cqw;
+  margin-bottom: calc(2.5 * var(--u));
 }
 .design-scrapbook.bk-kind-scene.bk-alt .bk-photo {
   transform: rotate(-1deg);
@@ -824,19 +835,19 @@
   content: "";
   position: absolute;
   z-index: 2;
-  width: 15cqw;
-  height: 4.4cqw;
+  width: calc(15 * var(--u));
+  height: calc(4.4 * var(--u));
   background: rgb(250 240 205 / 0.8);
-  box-shadow: 0 0.3cqw 0.5cqw rgb(0 0 0 / 0.15);
+  box-shadow: 0 calc(0.3 * var(--u)) calc(0.5 * var(--u)) rgb(0 0 0 / 0.15);
 }
 .design-scrapbook.bk-kind-scene .bk-photo::before {
-  top: -1.6cqw;
-  left: -4cqw;
+  top: calc(-1.6 * var(--u));
+  left: calc(-4 * var(--u));
   transform: rotate(-35deg);
 }
 .design-scrapbook.bk-kind-scene .bk-photo::after {
-  bottom: -1.6cqw;
-  right: -4cqw;
+  bottom: calc(-1.6 * var(--u));
+  right: calc(-4 * var(--u));
   transform: rotate(-35deg);
 }
 .design-scrapbook.bk-kind-scene .bk-stamp {
@@ -848,14 +859,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 27cqw;
-  height: 27cqw;
-  padding: 2cqw;
+  width: calc(27 * var(--u));
+  height: calc(27 * var(--u));
+  padding: calc(2 * var(--u));
   border-radius: 50%;
-  border: 0.7cqw double #a5452f;
+  border: calc(0.7 * var(--u)) double #a5452f;
   color: #a5452f;
   font-family: var(--font-special-elite), monospace;
-  font-size: 2.4cqw;
+  font-size: calc(2.4 * var(--u));
   text-transform: uppercase;
   text-align: center;
   line-height: 1.15;
@@ -866,8 +877,8 @@
   pointer-events: none;
 }
 .design-scrapbook.bk-kind-scene .bk-stamp strong {
-  font-size: 3cqw;
-  margin: 0.6cqw 0;
+  font-size: calc(3 * var(--u));
+  margin: calc(0.6 * var(--u)) 0;
   overflow-wrap: anywhere;
 }
 
@@ -888,7 +899,7 @@
 .design-cinematic.book-page .bk-inner {
   background: none;
   box-shadow: none;
-  inset: 8cqw 6cqw;
+  inset: calc(8 * var(--u)) calc(6 * var(--u));
   padding: 0;
 }
 .design-cinematic.bk-kind-scene .bk-inner {
@@ -908,24 +919,24 @@
 .design-cinematic.bk-kind-scene .bk-photo {
   flex: none;
   aspect-ratio: 2 / 1;
-  margin-inline: -6cqw;
+  margin-inline: calc(-6 * var(--u));
   border: 0;
   border-radius: 0;
-  box-shadow: 0 0 0 2.5cqw #000;
+  box-shadow: 0 0 0 calc(2.5 * var(--u)) #000;
 }
 /* The demo painting fills the widescreen frame instead of floating small in it. */
 .design-cinematic.bk-kind-scene .bk-painting,
 .design-polaroid.bk-kind-scene .bk-painting {
-  padding: 2cqw;
+  padding: calc(2 * var(--u));
 }
 .design-cinematic.bk-kind-scene .bk-painting img {
   object-fit: cover;
 }
 .design-cinematic.bk-kind-scene .bk-title {
-  font-size: 9cqw !important;
+  font-size: calc(9 * var(--u)) !important;
 }
 .design-cinematic.bk-kind-scene .bk-subtitle {
-  font-size: 3.6cqw;
+  font-size: calc(3.6 * var(--u));
   color: #fff6d8;
 }
 .design-cinematic.bk-kind-scene .bk-caption {
@@ -947,8 +958,8 @@
   --bk-title: var(--font-bangers), Impact, sans-serif;
   --bk-label: var(--font-bangers), Impact, sans-serif;
   --bk-body: var(--font-comic-neue), "Comic Sans MS", sans-serif;
-  background-image: radial-gradient(circle, rgb(0 0 0 / 0.09) 0.35cqw, transparent 0.45cqw);
-  background-size: 2.2cqw 2.2cqw;
+  background-image: radial-gradient(circle, rgb(0 0 0 / 0.09) calc(0.35 * var(--u)), transparent calc(0.45 * var(--u)));
+  background-size: calc(2.2 * var(--u)) calc(2.2 * var(--u));
   background-color: var(--bk-paper);
 }
 .design-comic.book-page::before,
@@ -958,7 +969,7 @@
 .design-comic.book-page .bk-inner {
   background: none;
   box-shadow: none;
-  inset: 6cqw;
+  inset: calc(6 * var(--u));
   padding: 0;
 }
 .design-comic .bk-title {
@@ -966,49 +977,49 @@
   font-weight: 400;
 }
 .design-comic.bk-kind-scene .bk-photo {
-  border: 1.1cqw solid #111;
+  border: calc(1.1 * var(--u)) solid #111;
   border-radius: 0;
-  box-shadow: 1.6cqw 1.6cqw 0 #111;
+  box-shadow: calc(1.6 * var(--u)) calc(1.6 * var(--u)) 0 #111;
 }
 .design-comic.bk-kind-scene .bk-subtitle {
-  left: 4cqw;
+  left: calc(4 * var(--u));
   right: auto;
-  top: 4cqw;
+  top: calc(4 * var(--u));
   bottom: auto;
   max-width: 70%;
-  padding: 2cqw 3.2cqw;
+  padding: calc(2 * var(--u)) calc(3.2 * var(--u));
   background: #fff;
   color: #111;
   text-shadow: none;
   text-align: left;
   font-family: var(--font-comic-neue), sans-serif;
   font-weight: 700;
-  font-size: 3.8cqw;
-  border: 0.6cqw solid #111;
+  font-size: calc(3.8 * var(--u));
+  border: calc(0.6 * var(--u)) solid #111;
   border-radius: 50% / 40%;
 }
 /* The demo's "your photo goes here" label sits top left: the bubble goes under it. */
 .design-comic.bk-kind-scene .bk-painting ~ .bk-subtitle {
-  top: 11cqw;
+  top: calc(11 * var(--u));
 }
 .design-comic.bk-kind-scene .bk-subtitle::after {
   content: "";
   position: absolute;
   left: 18%;
-  bottom: -3.2cqw;
-  width: 4cqw;
-  height: 4cqw;
+  bottom: calc(-3.2 * var(--u));
+  width: calc(4 * var(--u));
+  height: calc(4 * var(--u));
   background: #fff;
-  border-right: 0.6cqw solid #111;
-  border-bottom: 0.6cqw solid #111;
+  border-right: calc(0.6 * var(--u)) solid #111;
+  border-bottom: calc(0.6 * var(--u)) solid #111;
   transform: skewX(25deg) rotate(45deg);
 }
 .design-comic.bk-kind-scene .bk-caption {
-  margin-top: 1cqw;
-  padding: 2cqw 3cqw;
+  margin-top: calc(1 * var(--u));
+  padding: calc(2 * var(--u)) calc(3 * var(--u));
   background: #ffe14d;
-  border: 0.6cqw solid #111;
-  box-shadow: 0.9cqw 0.9cqw 0 #111;
+  border: calc(0.6 * var(--u)) solid #111;
+  box-shadow: calc(0.9 * var(--u)) calc(0.9 * var(--u)) 0 #111;
   font-weight: 700;
 }
 
@@ -1043,6 +1054,7 @@
     break-inside: avoid;
   }
   .book-print-all .book-page {
+    --u: 1.48mm;
     width: 100%;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
@@ -1052,13 +1064,26 @@
     break-after: auto;
   }
 }
-/* Safari ignores the A5 size above and prints on the printer's paper (A4 or Letter): bigger pages, centred with a margin.
-   -apple-system-body exists only in Safari. */
+/* Safari ignores the A5 size above and prints on the printer's paper. It never tells the page how tall that paper is,
+   it works out cqw wrongly when the window is zoomed, and it stretches millimetres: by about 7%, or 14% with its own
+   header and footer lines on (which also take 2.3 cm). So the page and its unit are both in millimetres, with room for all
+   that: a whole page fits A4, or Letter (html.paper-letter, set in flipbook.tsx). -apple-system-body is only in Safari. */
 @supports (font: -apple-system-body) {
   @media print {
     .book-print-all .book-slot {
-      width: 180mm !important;
-      padding-top: 12mm;
+      width: 158mm !important;
+      max-width: none !important;
+      padding-top: 8mm;
+    }
+    .book-print-all .book-page {
+      --u: 1.58mm;
+    }
+    .paper-letter .book-print-all .book-slot {
+      width: 148mm !important;
+      padding-top: 6mm;
+    }
+    .paper-letter .book-print-all .book-page {
+      --u: 1.48mm;
     }
     /* Safari prints every see-through gradient as solid black: plain colours and inner shadows instead. */
     .design-scrapbook.book-page:not([class*="bk-cover"]),
@@ -1075,12 +1100,12 @@
     .design-photo.bk-kind-scene .bk-inner::after {
       background: none;
       box-shadow:
-        inset 0 40cqw 28cqw -28cqw rgb(0 0 0 / 0.65),
-        inset 0 -60cqw 34cqw -28cqw rgb(0 0 0 / 0.8);
+        inset 0 calc(40 * var(--u)) calc(28 * var(--u)) calc(-28 * var(--u)) rgb(0 0 0 / 0.65),
+        inset 0 calc(-60 * var(--u)) calc(34 * var(--u)) calc(-28 * var(--u)) rgb(0 0 0 / 0.8);
     }
     .bk-cover-photo .bk-cover-inner {
       background: rgb(10 14 20 / 0.7) !important;
-      padding-top: 7cqw;
+      padding-top: calc(7 * var(--u));
     }
   }
 }
@@ -1089,12 +1114,12 @@
 .bk-memory {
   flex: none;
   font-family: var(--font-caveat), cursive;
-  font-size: 4.8cqw;
+  font-size: calc(4.8 * var(--u));
   line-height: 1.15;
   color: #1d2b3a;
   background: rgb(255 250 225 / 0.92);
-  border-left: 1.2cqw solid #f2b400;
-  padding: 1.4cqw 2.4cqw;
+  border-left: calc(1.2 * var(--u)) solid #f2b400;
+  padding: calc(1.4 * var(--u)) calc(2.4 * var(--u));
   transform: rotate(-0.8deg);
   display: -webkit-box;
   -webkit-line-clamp: 4;
@@ -1107,11 +1132,11 @@
   margin-inline: auto;
   text-align: center;
   border-left: 0;
-  border-top: 1cqw solid #f2b400;
+  border-top: calc(1 * var(--u)) solid #f2b400;
 }
 .bk-dedication {
   font-family: var(--font-caveat), cursive;
-  font-size: 7.2cqw;
+  font-size: calc(7.2 * var(--u));
   line-height: 1.25;
   max-width: 82%;
   text-align: center;
@@ -1202,7 +1227,7 @@
 .bk-cover-photo .bk-cover-inner {
   inset: auto 0 0 0;
   justify-content: flex-end;
-  padding: 10cqw 7cqw 9cqw;
+  padding: calc(10 * var(--u)) calc(7 * var(--u)) calc(9 * var(--u));
   background: linear-gradient(transparent, rgb(10 14 20 / 0.82) 38%);
   --bk-ink: #fff;
   --bk-title-ink: #fff;
@@ -1213,24 +1238,24 @@
   color: rgb(255 255 255 / 0.85);
 }
 .bk-cover-photo .bk-place {
-  font-size: min(var(--bk-place-size), 13cqw) !important;
+  font-size: min(var(--bk-place-size), calc(13 * var(--u))) !important;
 }
 .bk-cover-minimal {
   background-color: var(--bk-paper);
 }
 .bk-cover-minimal .bk-cover-inner {
-  inset: 12cqw 10cqw;
+  inset: calc(12 * var(--u)) calc(10 * var(--u));
   justify-content: flex-start;
   align-items: flex-start;
   text-align: left;
-  border-top: 1.2cqw solid var(--bk-ink);
-  padding-top: 6cqw;
+  border-top: calc(1.2 * var(--u)) solid var(--bk-ink);
+  padding-top: calc(6 * var(--u));
 }
 .bk-cover-minimal .bk-polaroid {
   padding: 0;
   box-shadow: none;
   transform: none;
-  width: 56cqw;
+  width: calc(56 * var(--u));
   margin-top: auto;
 }
 .bk-cover-minimal .bk-rule {
@@ -1242,29 +1267,29 @@
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  margin-bottom: 4cqw;
+  margin-bottom: calc(4 * var(--u));
 }
 .bk-chapter-art img {
-  width: 24cqw;
-  height: 24cqw;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
   object-fit: contain;
-  filter: drop-shadow(0 0.8cqw 1.2cqw rgb(0 0 0 / 0.18));
+  filter: drop-shadow(0 calc(0.8 * var(--u)) calc(1.2 * var(--u)) rgb(0 0 0 / 0.18));
 }
 .bk-chapter-art img:nth-child(2) {
-  width: 30cqw;
-  height: 30cqw;
-  margin-inline: -3cqw;
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  margin-inline: calc(-3 * var(--u));
   z-index: 1;
 }
 /* One or two paintings fill the space three would. */
 .bk-chapter-art[data-count="1"] img {
-  width: 48cqw;
-  height: 48cqw;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
 }
 .bk-chapter-art[data-count="2"] img {
-  width: 34cqw;
-  height: 34cqw;
-  margin-inline: -1cqw;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  margin-inline: calc(-1 * var(--u));
 }
 
 /* Photos in the reader open full screen to zoom. */

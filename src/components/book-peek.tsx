@@ -29,7 +29,7 @@ export function BookPeek({ book }: { book: Book }) {
     <div className={`mx-auto w-full max-w-[22rem] ${diaryFontVars}`}>
       {/* Not a link itself: some pages (the route map) carry their own links. */}
       <div className="-rotate-2 shadow-[0_22px_40px_-20px_rgba(29,43,58,0.55)]">
-        <div key={at} className="peek-page">
+        <div key={at} className="peek-page book-slot">
           <BookPageView
             page={page}
             style={book.style}

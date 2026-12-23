@@ -107,13 +107,13 @@ export function coverPlaceSize(name: string, style: StoryStyle): string {
   const byCount = name.length <= 6 ? 17 : name.length <= 10 ? 13 : name.length <= 16 ? 9.5 : 7.5;
   const longest = Math.max(1, ...name.split(/\s+/).map((w) => w.length));
   const fit = 58 / (longest * PLACE_LETTER_EM[style] * 1.1);
-  return `${Math.min(byCount, Math.floor(fit * 10) / 10)}cqw`;
+  return `calc(${Math.min(byCount, Math.floor(fit * 10) / 10)} * var(--u))`;
 }
 
 /** Title size (cqw): the wanted size, or smaller so the longest word still fits on one line of the page. */
 export function titleSize(text: string, style: StoryStyle, max: number): string {
   const longest = Math.max(1, ...text.split(/\s+/).map((w) => w.length));
-  return `${Math.min(max, Math.floor((740 / (longest * (PLACE_LETTER_EM[style] + 0.1)))) / 10)}cqw`;
+  return `calc(${Math.min(max, Math.floor((740 / (longest * (PLACE_LETTER_EM[style] + 0.1)))) / 10)} * var(--u))`;
 }
 
 /**

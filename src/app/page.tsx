@@ -115,7 +115,7 @@ export default function Home() {
                 Open the whole sample storybook
               </Link>
             </div>
-            <div className={`mx-auto w-full max-w-[17rem] rotate-2 shadow-[0_22px_40px_-20px_rgba(29,43,58,0.55)] ${diaryFontVars}`}>
+            <div className={`mx-auto w-full max-w-[17rem] rotate-2 shadow-[0_22px_40px_-20px_rgba(29,43,58,0.55)] book-slot ${diaryFontVars}`}>
               <BookPageView
                 page={scenePage}
                 style={book.style}

@@ -124,7 +124,7 @@ export function BookPageView({
             <div className="bk-rule" aria-hidden />
             <p
               className="bk-title"
-              style={{ fontSize: page.title.length > 26 ? "5.2cqw" : "6.4cqw" }}
+              style={{ fontSize: page.title.length > 26 ? "calc(5.2 * var(--u))" : "calc(6.4 * var(--u))" }}
             >
               {page.title}
             </p>
@@ -149,7 +149,7 @@ export function BookPageView({
         <Page style={style} lazy={lazy} art={inside} design={design} label="Locations">
           <div className="bk-inner">
             <p className="bk-kicker">The locations</p>
-            <h2 className="bk-title" style={{ fontSize: "8cqw" }}>
+            <h2 className="bk-title" style={{ fontSize: "calc(8 * var(--u))" }}>
               Where it was shot
             </h2>
             <div className="bk-map" style={{ aspectRatio: `${mw} / ${mh}` }}>
@@ -234,7 +234,7 @@ export function BookPageView({
                 ))}
               </div>
             )}
-            <p className="bk-kicker" style={{ fontSize: "4.4cqw" }}>
+            <p className="bk-kicker" style={{ fontSize: "calc(4.4 * var(--u))" }}>
               {w.part} {ROMAN[page.act - 1]}
             </p>
             <div className="bk-rule" aria-hidden />
@@ -359,7 +359,7 @@ export function BookPageView({
         <Page style={style} lazy={lazy} art={inside} design={design} label="End credits">
           <div
             className="bk-inner bk-center bk-credits"
-            style={{ gap: "3.4cqw" }}
+            style={{ gap: "calc(3.4 * var(--u))" }}
           >
             <h2 className="bk-title" style={{ fontSize: titleSize(w.end, style, 11) }}>
               {w.end}
@@ -367,7 +367,7 @@ export function BookPageView({
             <p style={{ maxWidth: "92%" }}>{page.line}</p>
             {page.message && <p className="bk-memory bk-ending">{page.message}</p>}
             <div className="bk-rule" aria-hidden />
-            <dl style={{ display: "grid", gap: "2.8cqw" }}>
+            <dl style={{ display: "grid", gap: "calc(2.8 * var(--u))" }}>
               <div>
                 <dt>Starring</dt>
                 <dd>{page.starring || "You"}</dd>
@@ -377,7 +377,7 @@ export function BookPageView({
                   <dt>Locations</dt>
                   <dd
                     style={{
-                      fontSize: locations.length > 5 ? "3.1cqw" : "3.5cqw",
+                      fontSize: locations.length > 5 ? "calc(3.1 * var(--u))" : "calc(3.5 * var(--u))",
                     }}
                   >
                     {locations.join(" · ")}

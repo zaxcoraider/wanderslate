@@ -117,6 +117,10 @@ export function Flipbook({
   useEffect(() => {
     if (warm) void loadBookFonts();
   }, [warm, book]);
+  // Safari can't tell the page its paper size: the Americas print on Letter, everyone else on A4 (diary.css, print).
+  useEffect(() => {
+    document.documentElement.classList.toggle("paper-letter", /^(America|US|Canada|Pacific\/Honolulu)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""));
+  }, []);
   // A PDF saved from the print window is named after the page title: use the book's own.
   useEffect(() => {
     let was: string | null = null;

@@ -49,7 +49,7 @@ export function StylePoster({
   const sample = STYLE_SAMPLES[style];
   return (
     <div
-      className={`pointer-events-none select-none ${diaryFontVars}`}
+      className={`book-slot pointer-events-none select-none ${diaryFontVars}`}
       aria-hidden
     >
       <BookPageView
