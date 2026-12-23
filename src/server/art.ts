@@ -175,8 +175,11 @@ export async function makeNextArt(userId: string, diaryId: string): Promise<ArtP
   const now = Date.now();
   const ready = items.filter((i) => rows.get(i.key)?.status === "ready").length;
   const coverRow = rows.get(items[0]!.key);
-  const next = items.find((i) => usable(rows.get(i.key), now) && !(i.kind === "page" && coverRow?.status !== "ready" && usable(coverRow, now)));
-  const busy = items.some((i) => rows.get(i.key)?.status === "working" && now - Date.parse(rows.get(i.key)!.updated_at) <= STALE_MS);
+  const painting = (r: ArtRow | undefined) => r?.status === "working" && now - Date.parse(r.updated_at) <= STALE_MS;
+  // The page copies the cover's look, so it waits until the cover is ready (or has failed for good).
+  const coverPending = usable(coverRow, now) || painting(coverRow);
+  const next = items.find((i) => usable(rows.get(i.key), now) && !(i.kind === "page" && coverPending));
+  const busy = items.some((i) => painting(rows.get(i.key)));
   const progress: ArtProgress = { total: items.length, ready, done: !next && !busy };
   if (!next) return progress;
 
