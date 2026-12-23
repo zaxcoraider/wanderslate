@@ -53,6 +53,7 @@ export function Flipbook({
   toolbar,
   placeKey,
   downloads,
+  painting,
   trailer,
   narration,
 }: {
@@ -61,6 +62,8 @@ export function Flipbook({
   placeKey?: string;
   /** Show the download panel (PDF, pictures, Instagram). */
   downloads?: boolean;
+  /** Set while pictures are still being painted, so nobody saves a half-finished book by accident. */
+  painting?: string | null;
   /** The trailer: "save" lets the reader save it as a video, "play" only plays it (shared links). */
   trailer?: "save" | "play";
   /** Where the trailer's narrator comes from (owner's trip or the demo); none on shared links. */
@@ -283,7 +286,7 @@ export function Flipbook({
         </div>
       </div>
       {toolbar && !full && <div className="mt-4 print:hidden">{toolbar}</div>}
-      {downloads && !full && <ExportPanel book={book} current={shown[0]} />}
+      {downloads && !full && <ExportPanel book={book} current={shown[0]} painting={painting} />}
       {trailer && !full && <TrailerPanel book={book} canSave={trailer === "save"} narration={narration} />}
       {zoom && <PhotoZoom src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
     </div>

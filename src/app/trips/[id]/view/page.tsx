@@ -31,7 +31,8 @@ function Viewer({ guest }: { guest: boolean }) {
 
   const load = useCallback(async () => setState(await fetchBook(id)), [id]);
   // Finish any art still being painted, and show each new picture as it lands.
-  useTripArt(id, state.kind === "ready" && !!state.book, load);
+  const art = useTripArt(id, state.kind === "ready" && !!state.book, load);
+  const painting = art && !art.done && art.ready < art.total ? `Still painting your pictures: ${art.ready} of ${art.total} ready.` : null;
 
   useEffect(() => {
     let live = true;
@@ -104,6 +105,7 @@ function Viewer({ guest }: { guest: boolean }) {
     <div aria-live="polite" className="min-h-6 text-sm print:hidden">
       {busy && <p className="text-slate">{busy}</p>}
       {!busy && notice && <p className="notice">{notice}</p>}
+      {!busy && painting && <p className="notice">{painting} Keep this page open; they appear by themselves.</p>}
     </div>
   );
 
@@ -149,6 +151,7 @@ function Viewer({ guest }: { guest: boolean }) {
       <Flipbook placeKey={`trip-${id}`}
         book={book}
         downloads
+        painting={painting}
         trailer="save"
         narration={{ kind: "trip", id }}
         toolbar={

@@ -22,6 +22,10 @@ export function useTripArt(diaryId: string, enabled: boolean, onPicture?: () => 
     if (!enabled) return;
     let alive = true;
     void (async () => {
+      // Say how far it is straight away: the first new picture can take half a minute.
+      const now = await fetch(`/api/diaries/${diaryId}/art`).then((r) => r.json()).catch(() => null);
+      if (!alive) return;
+      if (now?.ok) setArt({ total: now.total ?? 0, ready: now.ready ?? 0, done: !!now.done, message: now.message ?? null });
       let failed = 0;
       let ready = -1;
       for (let round = 0; alive && round < 40; round++) {
@@ -43,6 +47,8 @@ export function useTripArt(diaryId: string, enabled: boolean, onPicture?: () => 
         // Another tab is painting the same picture: wait a little before asking again.
         if (!json.made) await new Promise((r) => setTimeout(r, 4000));
       }
+      // Finished or given up: nothing is being painted any more.
+      if (alive) setArt((a) => (a && !a.done ? { ...a, done: true } : a));
     })();
     return () => {
       alive = false;

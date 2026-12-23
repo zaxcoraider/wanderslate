@@ -23,7 +23,7 @@ type Result = { files: File[]; share: boolean; label: string; pages?: BookPage[]
 type Picture = { blob: Blob; width: number; height: number };
 const made = new WeakMap<BookPage[], Map<string, Picture>>();
 
-export function ExportPanel({ book, current }: { book: Book; current: number }) {
+export function ExportPanel({ book, current, painting }: { book: Book; current: number; painting?: string | null }) {
   // Pages are laid out at their final pixel width: Safari puts shadows in the wrong place when a picture is scaled up.
   const [stage, setStage] = useState<{ pages: number[]; px: number } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -144,6 +144,7 @@ export function ExportPanel({ book, current }: { book: Book; current: number }) 
     <details className="mt-4 rounded border-2 border-board/60 bg-sheet print:hidden">
       <summary className="cursor-pointer px-4 py-3 font-bold">⬇ Download: PDF, pictures, Instagram</summary>
       <div className="space-y-3 border-t border-board/40 px-4 pb-4 pt-3">
+        {painting && <p className="notice text-sm">{painting} Wait until it is done, or your file will miss some of them.</p>}
         <div className="grid gap-2 sm:grid-cols-2">
           {EXPORTS.map((x) => {
             const on = picked === x.kind;

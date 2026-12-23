@@ -1398,7 +1398,6 @@
 /* A stop's name stays on one line when it fits. */
 .bk-chapter-stops span {
   display: inline-block;
-  white-space: pre-wrap;
 }
 /* Paintings overlap like prints dropped on a table. */
 .bk-chapter-art {
@@ -1455,6 +1454,25 @@
   left: calc(20 * var(--u));
   bottom: 0;
   transform: rotate(-1deg);
+}
+
+/* No painting: one of the trip's own photos as a white-edged print. */
+.book-page .bk-chapter-art .bk-chapter-print {
+  inset: 0 calc(5 * var(--u)) auto;
+  width: auto;
+  padding: calc(1.8 * var(--u));
+  background: #fff;
+  box-shadow: 0 calc(0.8 * var(--u)) calc(2.4 * var(--u)) rgb(0 0 0 / 0.26);
+  transform: rotate(-2deg);
+}
+.book-page .bk-chapter-art .bk-chapter-print img {
+  height: calc(56 * var(--u));
+  object-fit: cover;
+}
+/* Nothing to show at all: the number stands above the title instead of behind it. */
+.bk-chapter-num[data-bare] {
+  position: static;
+  font-size: calc(52 * var(--u));
 }
 
 /* Big photos: a close-up fills the page, in the film's own dark colour, with the title low and large. */
@@ -1528,7 +1546,7 @@
   line-height: 1.15;
   color: #1d2b3a;
 }
-.design-polaroid .bk-chapter-art + .bk-kicker ~ .bk-chapter-stops {
+.design-polaroid .bk-chapter-art:not(:has(.bk-chapter-print)) + .bk-kicker ~ .bk-chapter-stops {
   display: none;
 }
 

@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { coverPlaceSize, sameLine, titleSize, type Book, type BookPage, type PageDesign, type PhotoView } from "@/lib/book";
-import { fitMap, MAP_SIZES } from "@/lib/map-fit";
+import { fitMap, MAP_SIZES, spreadPins } from "@/lib/map-fit";
 import type { StoryStyle } from "@/lib/schemas";
 
 // The framed storybook: every page sits inside the style's watercolor frame (diary.css).
@@ -191,7 +191,7 @@ export function BookPageView({
               ) : (
                 <div className="bk-empty">Map</div>
               )}
-              {fit.pins.map((p, i) => (
+              {spreadPins(fit.pins, mw, mh, 48).map((p, i) => (
                 <span
                   key={i}
                   className="bk-pin"
@@ -255,6 +255,8 @@ export function BookPageView({
       const pictures = stops.length ? stops.filter((x) => x.art).slice(0, 3) : (page.art ?? []).map((a) => ({ name: "", art: a }));
       // Big photos opens each part on a photo, close up; without one it keeps the painted page.
       const photo = design === "photo" ? page.photo : null;
+      // No painting yet (or none passed the check): the reader's own photo, as a print, so the page is never bare.
+      const print = !photo && pictures.length === 0 ? page.photo : null;
       return (
         <Page style={style} lazy={lazy} art={photo ? null : inside} design={design} extra={`bk-kind-chapter ${photo ? "bk-chapter-full" : ""}`} label={`${w.part} ${page.act}`}>
           {photo && (
@@ -264,11 +266,19 @@ export function BookPageView({
           )}
           {design === "comic" && <ComicRays />}
           <div className="bk-inner bk-center">
-            <span className="bk-chapter-num" aria-hidden>
-              {ROMAN[page.act - 1]}
-            </span>
+            {!print && (
+              <span className="bk-chapter-num" data-bare={(!photo && pictures.length === 0) || undefined} aria-hidden>
+                {ROMAN[page.act - 1]}
+              </span>
+            )}
             {design === "cinematic" ? (
               <FilmLeader n={page.act} />
+            ) : print ? (
+              <div className="bk-chapter-art" data-count={1} aria-hidden>
+                <figure className="bk-chapter-print">
+                  <Img photo={print} alt="" lazy={lazy} />
+                </figure>
+              </div>
             ) : (
               !photo &&
               pictures.length > 0 && (
@@ -293,10 +303,9 @@ export function BookPageView({
             {stops.length > 0 && (
               <p className="bk-chapter-stops">
                 {stops.map((x, n) => (
-                  <span key={n}>
-                    {x.name}
-                    {n < stops.length - 1 && " ·"}{" "}
-                  </span>
+                  <Fragment key={n}>
+                    <span>{x.name + (n < stops.length - 1 ? "\u00a0·" : "")}</span>{" "}
+                  </Fragment>
                 ))}
               </p>
             )}
