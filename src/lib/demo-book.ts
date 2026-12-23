@@ -2,10 +2,12 @@ import { ACT_HEADINGS, actStarts, illustrate, type Book, type BookPage, type Sce
 
 // The no-login demo storybook (phases.md, Phase 4): a Kyoto mystery along a real evening walk in Higashiyama.
 // Static data: no AI and no database at runtime. The art was made once by the app's own art pipeline
-// (dgrid.ai + Nova check) and saved in public/demo/art (rules.md 4.4). There are no photos: each scene shows
-// its landmark painting where the visitor's own photo would go.
+// (dgrid.ai + Nova check) and saved in public/demo/art (rules.md 4.4). The six pictures in public/demo/photos
+// are generated too, with a fictional traveller (scripts/make-demo-photos.mts): sample content for this page only.
+// Never describe them as real photos.
 
-type Stop = { name: string; file: string; at: [number, number]; title: string; caption: string; line: string };
+/** `tall`: picture height (all are 960 wide); two are trimmed so their clue stays in every page design. */
+type Stop = { name: string; file: string; tall?: number; at: [number, number]; title: string; caption: string; line: string };
 
 const STOPS: Stop[] = [
   {
@@ -27,6 +29,7 @@ const STOPS: Stop[] = [
   {
     name: "Yasaka Pagoda",
     file: "yasaka-pagoda",
+    tall: 1240,
     at: [135.7792, 34.9986],
     title: "The five-storey witness",
     caption: "The pagoda had seen everything. Someone had chalked a tiny fox on its gate.",
@@ -35,6 +38,7 @@ const STOPS: Stop[] = [
   {
     name: "Yasaka Shrine",
     file: "yasaka-shrine",
+    tall: 1040,
     at: [135.7785, 35.0037],
     title: "A hundred lanterns",
     caption: "At the shrine the lanterns flickered on, and one of them had a brass key tied to its string.",
@@ -59,6 +63,7 @@ const STOPS: Stop[] = [
 ];
 
 const ART = "/demo/art";
+const PHOTOS = "/demo/photos";
 
 export function demoBook(): Book {
   const pages: BookPage[] = [
@@ -84,7 +89,7 @@ export function demoBook(): Book {
       title: s.title,
       caption: s.caption,
       dialogue: s.line,
-      photo: null,
+      photo: { url: `${PHOTOS}/${s.file}.webp`, width: 960, height: s.tall ?? 1440 },
       sticker: `${ART}/${s.file}.webp`,
       geo: [s.at[1], s.at[0]],
     });
