@@ -10,7 +10,7 @@ Pick a place and a story style. Wanderslate writes a short film across **real la
 
 Built for the **AWS Amplify your Ideas** competition (category: **#personal-expression**) on **AWS Amplify Gen 3**, with the **AWS Agent Toolkit Amplify skill** ([proof](docs/proof/)).
 
-**Contents:** [Try it](#try-it-in-two-minutes) · [Problem](#the-problem) · [How it works](#how-it-works) · [AWS services](#aws-services) · [Architecture](#architecture) · [AI results](#does-the-ai-actually-work) · [Cost](#cost) · [Privacy](#privacy-safety-and-guardrails) · [Run it](#run-it-locally) · [Tests](#tests)
+**Contents:** [Try it](#try-it-in-two-minutes) · [Problem](#the-problem) · [How it works](#how-it-works) · [AWS services](#aws-services) · [Paintings](#how-each-storybook-gets-its-own-paintings) · [Architecture](#architecture) · [AI results](#does-the-ai-actually-work) · [Cost](#cost) · [Privacy](#privacy-safety-and-guardrails) · [Run it](#run-it-locally) · [Tests](#tests) · [Roadmap](#roadmap)
 
 ## Try it in two minutes
 
@@ -103,7 +103,23 @@ Each style has its own colours, lettering and backdrop, and they follow you from
 | **Amazon S3** | Private photo storage (presigned uploads locked to the exact file size), cached AI art, narration and route maps |
 | **Amazon Polly** | Trailer narration, with a different voice for each story style |
 
-AI page art (cover, page frames, a sticker per landmark) is made once per city and style by an OpenAI image model through the dgrid.ai gateway, then stored in S3 and reused. Only text prompts go there, never user photos. Landmark reference photos come from Wikimedia Commons with credit, and the weather hint from Open-Meteo, using a position rounded to about 10 km.
+Landmark reference photos come from Wikimedia Commons with credit, and the weather hint from Open-Meteo, using a position rounded to about 10 km.
+
+### How each storybook gets its own paintings
+
+The paintings are made by **OpenAI GPT Image 2.5 Flare** (`openai/gpt-image-2.5-flare`), called through the **[dgrid.ai](https://dgrid.ai) gateway**.
+
+| Painting | When a new one is made |
+|---|---|
+| **Cover** | The first time anyone picks that city in that film style. Kyoto as a mystery and Kyoto as a romance get different covers |
+| **Inside page** | Together with the cover, which it copies, so the whole book matches |
+| **Landmark sticker** | The first time a landmark appears in that style. Swap a stop while planning and the new stop gets its own |
+
+1. **Ask.** The server sends a text prompt with the city, landmark and style. For the inside page it also sends the painted cover, to copy its look. User photos are never sent.
+2. **Check.** Amazon Nova looks at every painting for text, logos, real people and a clear middle for the title. A painting that fails is never shown.
+3. **Keep.** Good paintings are stored in S3. The next trip with the same city and style reuses them, so it opens faster and costs nothing extra.
+
+If a painting can't be made, the book uses a drawn frame instead. Code: [`src/server/art.ts`](src/server/art.ts) and [`src/server/prompts/art.ts`](src/server/prompts/art.ts).
 
 ## Architecture
 
@@ -127,7 +143,7 @@ flowchart LR
   A -->|scripts, director's notes,<br/>captions, art safety check| BR[Amazon Bedrock<br/>Nova 2 Lite]
   A -->|places, hours,<br/>routes, maps| LOC[Amazon Location]
   A -->|narration| PO[Amazon Polly]
-  A -->|text prompts only| ART[dgrid.ai<br/>page art]
+  A -->|text prompts and our own<br/>painted cover, never photos| ART[dgrid.ai<br/>page art]
   A --> S3
   GH[GitHub Actions<br/>keep-warm, twice a day] --> A
 ```
@@ -205,6 +221,45 @@ npm run e2e:cleanup      # removes the throwaway test users and their photos
 The browser tests need the local app running, and Brave or Chrome installed (set `BROWSER_PATH` if it isn't found). To check only the public pages of the live site: `E2E_BASE_URL=https://wanderslate.amplify.app npm run e2e -- public`.
 
 Deeper checks in [`scripts/`](scripts/): row-level security (`check-login.mjs`), uploads and EXIF (`check-upload.mjs`), cost guardrails (`check-limits.mts`), story and note evals (`eval-story.mts`, `eval-notes.mts`).
+
+## Roadmap
+
+These are plans, not finished features. The order may change once more travellers have used the app.
+
+**Works today:** 4 to 8 scenes per trip, one main photo and up to 4 extra shots per scene (shown as a small strip), six page designs, and editing of titles, captions, memories and the cover.
+
+### 1. A bigger storybook
+
+A good day gives you more photos than one per stop. This comes first.
+
+- [ ] **Add your own pages.** Put a new page anywhere in the book and fill it with new photos, from the camera or gallery.
+- [ ] **Photo page layouts.** One big photo, two side by side, or a collage of up to six.
+- [ ] **Give extra shots their own page** instead of the small strip.
+- [ ] **Pages for the moments between stops:** a meal, a train ride, a ticket, a handwritten note.
+- [ ] **Move pages** by dragging them into a new order.
+- [ ] **Matching art.** New pages use the book's own painted frame, so they cost nothing extra. A new place gets its own sticker.
+- [ ] **New pages everywhere:** in the PDF, the shared link and the trailer.
+
+### 2. More say over the art
+
+- [ ] **Paint it again.** Ask for another cover if you don't love the first, with a small limit per trip to control cost.
+- [ ] **Choose from two or three covers** before the book is made.
+- [ ] **More film styles,** such as western, fairy tale and documentary.
+
+### 3. Trips with friends
+
+- [ ] **Invite by link or QR code,** with one storyboard for everyone.
+- [ ] **A role for each person,** and photos added from their own phones.
+- [ ] **Vote for the best take** of each scene.
+- [ ] **Consent first.** Each person decides if their photos can be in a shared book or trailer.
+
+### 4. Off the screen
+
+- [ ] **Printed books,** delivered to your door.
+- [ ] **More languages** for scripts, captions and the narrator.
+- [ ] **A yearbook** that joins several trips into one volume.
+
+**What won't change:** your photos are never AI-edited, your trips stay private until you share them, and trying the app needs no sign-up.
 
 ## Project layout
 
