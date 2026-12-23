@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy --env production  # The app becomes your film, via aws-amplify skill, 2026-12-23
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.9s
+
+DeploymentID jfnyafffyg created in Environment production!
+  Visit:    https://wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/production/jfnyafffyg
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 8.6s (0 applied, 14 skipped)
+  ✓ Built in 22s
+  ✓ Deployed in 8.3s
+  ✓ Deployment succeeded! (41s)
+✓ Backend READY on branch production: no new migrations, 14 already applied; /health answers 200 after 3s
+✓ https://wanderslate.amplify.app answers 200 after 3s
+The change reaches all visitors in about 5 to 10 seconds.
