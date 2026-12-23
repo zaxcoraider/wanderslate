@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { STORY_STYLES, STYLE_INFO, type StoryStyle } from "@/lib/schemas";
-import { useFilm } from "@/lib/use-film";
+import { STORY_STYLES, STYLE_INFO } from "@/lib/schemas";
+import { pickFilm, usePickedFilm } from "@/lib/use-film";
 import { StylePoster } from "./style-poster";
 
-/** Home: tap a poster and the whole site becomes that film, the way a trip does. Tap it again for the house lights. */
+/** Home: tap a poster and the whole site becomes that film, and stays that way on every page. Tap it again for the house lights. */
 export function FilmPicker() {
-  const [film, setFilm] = useState<StoryStyle | null>(null);
-  useFilm(film);
+  const film = usePickedFilm();
   return (
     <section aria-labelledby="films" className="space-y-5">
       <div className="space-y-2">
@@ -26,7 +24,7 @@ export function FilmPicker() {
             key={s}
             type="button"
             aria-pressed={film === s}
-            onClick={() => setFilm(film === s ? null : s)}
+            onClick={() => pickFilm(film === s ? null : s)}
             className="w-32 shrink-0 cursor-pointer snap-start rounded-md border-2 border-transparent bg-sheet p-1.5 text-left transition-transform hover:border-board aria-pressed:-translate-y-1 aria-pressed:border-tape motion-reduce:transition-none sm:w-auto"
           >
             <StylePoster style={s} place="" />
@@ -39,7 +37,7 @@ export function FilmPicker() {
           <>
             <span className="font-bold">Now showing: {STYLE_INFO[film].name}.</span> {STYLE_INFO[film].tagline}{" "}
             <Link href="/trips/new" className="font-bold underline underline-offset-4">
-              Start a trip
+              Start a trip in this film
             </Link>
           </>
         )}

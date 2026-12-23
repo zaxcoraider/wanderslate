@@ -1,3 +1,4 @@
+import { FILM_SCRIPT } from "@/lib/film-script";
 import type { Metadata, Viewport } from "next";
 import { Archivo, Big_Shoulders, Courier_Prime } from "next/font/google";
 import { AuthLanding } from "@/components/auth-landing";
@@ -50,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${courierPrime.variable} ${bigShoulders.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT + ACCOUNT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: FILM_SCRIPT + ";" + SPLASH_SCRIPT + ACCOUNT_SCRIPT }} />
         <Splash overlay />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-paper focus:px-3 focus:py-2">
           Skip to content

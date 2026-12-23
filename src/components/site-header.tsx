@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AccountButton } from "@/components/account-button";
+import { FilmOff } from "@/components/film-off";
 import { fullScreen } from "@/components/bottom-nav";
 import { MiniGlobe } from "@/components/mini-globe";
 import { useCurrentTrip } from "@/lib/current-trip";
@@ -70,6 +71,7 @@ export function SiteHeader() {
           >
             Start a trip
           </Link>
+          <FilmOff />
           {/* Phones: top right, except on full-screen pages, where the menu has it. */}
           <AccountButton current={path === "/account"} className={phoneMenu ? "hidden sm:inline-flex" : "inline-flex"} />
 

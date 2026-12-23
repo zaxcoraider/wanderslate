@@ -11,7 +11,7 @@ import { DestinationTicket } from "@/components/destination-ticket";
 import { RequireAuth } from "@/components/require-auth";
 import { backend, friendlyError } from "@/lib/backend";
 import { CONCEPTS, INTENSITIES, OCCASIONS, TONES, conceptFor, storyLabel, withStory, type StoryOptions } from "@/lib/story-options";
-import { useFilm } from "@/lib/use-film";
+import { useFilm, usePickedFilm } from "@/lib/use-film";
 import { newDiarySchema, SCENE_MAX, SCENE_MIN, STORY_STYLES, STYLE_INFO, type StoryStyle } from "@/lib/schemas";
 
 export default function NewDiaryPage() {
@@ -21,7 +21,10 @@ export default function NewDiaryPage() {
 function NewDiaryForm() {
   const router = useRouter();
   const [place, setPlace] = useState<PickedPlace | null>(null);
-  const [style, setStyle] = useState<StoryStyle>("adventure");
+  // The film picked on the home page is already chosen here.
+  const picked = usePickedFilm();
+  const [chosen, setStyle] = useState<StoryStyle | null>(null);
+  const style = chosen ?? picked ?? "adventure";
   const [scenes, setScenes] = useState(6);
   const [custom, setCustom] = useState(false);
   const [plan, setPlan] = useState(DEFAULT_PLAN);
