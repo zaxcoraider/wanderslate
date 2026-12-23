@@ -191,7 +191,9 @@
     0 calc(0.3 * var(--u)) calc(1.2 * var(--u)) rgb(0 0 0 / 0.9);
 }
 /* On a real photo the line sits on a soft dark band, like film subtitles, so it reads on bright or white photos too. */
-.bk-photo > img + .bk-subtitle > span {
+.bk-photo > img + .bk-subtitle > span,
+.design-photo.bk-kind-scene .bk-subtitle > span,
+.design-cinematic.bk-kind-scene .bk-subtitle > span {
   background: rgb(0 0 0 / 0.55);
   padding: 0.1em 0.45em;
   border-radius: calc(0.6 * var(--u));
@@ -1021,6 +1023,15 @@
   border: calc(0.6 * var(--u)) solid #111;
   box-shadow: calc(0.9 * var(--u)) calc(0.9 * var(--u)) 0 #111;
   font-weight: 700;
+}
+/* Safari draws shadows upside down in downloaded pictures: turn Comic's hard shadows over so they fall down there too. */
+@supports (font: -apple-system-body) {
+  .export-stage .design-comic.bk-kind-scene .bk-photo {
+    box-shadow: calc(1.6 * var(--u)) calc(-1.6 * var(--u)) 0 #111;
+  }
+  .export-stage .design-comic.bk-kind-scene .bk-caption {
+    box-shadow: calc(0.9 * var(--u)) calc(-0.9 * var(--u)) 0 #111;
+  }
 }
 
 /* ── Print / PDF: every page on its own A5 sheet ──────────────────────── */
