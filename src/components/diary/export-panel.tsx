@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { domToCanvas } from "modern-screenshot";
 import type { Book, BookPage } from "@/lib/book";
@@ -14,8 +14,7 @@ import { diaryFontVars } from "./fonts";
 // Downloads made in the browser: pages are drawn to pictures here, then packed as a PDF, a zip,
 // or handed to the phone's share sheet. Nothing is sent to the server, so it costs nothing to run.
 
-/** Pages are laid out at this CSS width off screen, then drawn bigger (everything on a page is sized by its width). */
-const STAGE_W = 600;
+
 
 /** A finished file, remembered with the book version and design it was made from. */
 type Result = { files: File[]; share: boolean; label: string; pages?: BookPage[]; design?: string };
@@ -25,7 +24,8 @@ type Picture = { blob: Blob; width: number; height: number };
 const made = new WeakMap<BookPage[], Map<string, Picture>>();
 
 export function ExportPanel({ book, current }: { book: Book; current: number }) {
-  const [stage, setStage] = useState<number[] | null>(null);
+  // Pages are laid out at their final pixel width: Safari puts shadows in the wrong place when a picture is scaled up.
+  const [stage, setStage] = useState<{ pages: number[]; px: number } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [last, setResult] = useState<Result | null>(null);
@@ -46,10 +46,10 @@ export function ExportPanel({ book, current }: { book: Book; current: number }) 
     }
   }, [stage]);
 
-  const mount = (pages: number[]) =>
+  const mount = (pages: number[], px: number) =>
     new Promise<void>((resolve) => {
       staged.current = resolve;
-      setStage(pages);
+      setStage({ pages, px });
     });
 
   async function pagePicture(i: number, px: number): Promise<Picture> {
@@ -81,7 +81,7 @@ export function ExportPanel({ book, current }: { book: Book; current: number }) 
     setPicked(kind);
     setBusy("Getting the pages ready…");
     try {
-      await mount(pages);
+      await mount(pages, px);
       await document.fonts.ready;
       const pictures: ({ i: number } & Picture)[] = [];
       for (const [n, i] of pages.entries()) {
@@ -198,10 +198,10 @@ export function ExportPanel({ book, current }: { book: Book; current: number }) 
             aria-hidden
             inert
             className={`export-stage ${diaryFontVars}`}
-            style={{ position: "fixed", left: -10000, top: 0, width: STAGE_W, pointerEvents: "none" }}
+            style={{ position: "fixed", left: -10000, top: 0, width: stage.px, pointerEvents: "none", "--stage-u": `${stage.px / 100}px` } as CSSProperties}
           >
-            {stage.map((i) => (
-              <div key={i} data-export-page={i} className="book-slot" style={{ width: STAGE_W }}>
+            {stage.pages.map((i) => (
+              <div key={i} data-export-page={i} className="book-slot" style={{ width: stage.px }}>
                 <BookPageView page={book.pages[i]} style={book.style} mapSrc={book.mapSrc} locations={locations} art={book.art} sample={!!book.sample} design={book.design} />
               </div>
             ))}

@@ -16,7 +16,7 @@
   initial-value: 4px;
 }
 .export-stage .book-page {
-  --u: 6px !important;
+  --u: var(--stage-u) !important;
 }
 .book-page {
   --u: 1cqw;
