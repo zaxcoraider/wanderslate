@@ -1026,8 +1026,28 @@
 }
 /* Safari draws shadows upside down in downloaded pictures: turn Comic's hard shadows over so they fall down there too. */
 @supports (font: -apple-system-body) {
+  /* The photo's shadow lost its bottom strip even when turned over, so here it is two plain black bars. */
   .export-stage .design-comic.bk-kind-scene .bk-photo {
-    box-shadow: calc(1.6 * var(--u)) calc(-1.6 * var(--u)) 0 #111;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .export-stage .design-comic.bk-kind-scene .bk-photo::before,
+  .export-stage .design-comic.bk-kind-scene .bk-photo::after {
+    content: "";
+    position: absolute;
+    background: #111;
+  }
+  .export-stage .design-comic.bk-kind-scene .bk-photo::before {
+    top: calc(0.5 * var(--u));
+    bottom: calc(-2.7 * var(--u));
+    left: calc(100% + 1 * var(--u));
+    width: calc(1.7 * var(--u));
+  }
+  .export-stage .design-comic.bk-kind-scene .bk-photo::after {
+    left: calc(0.5 * var(--u));
+    right: calc(-2.7 * var(--u));
+    top: calc(100% + 1 * var(--u));
+    height: calc(1.7 * var(--u));
   }
   .export-stage .design-comic.bk-kind-scene .bk-caption {
     box-shadow: calc(0.9 * var(--u)) calc(-0.9 * var(--u)) 0 #111;

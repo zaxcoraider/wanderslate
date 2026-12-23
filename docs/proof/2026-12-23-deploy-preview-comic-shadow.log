@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy  # whole Comic shadow in Safari downloads, via aws-amplify skill, 2026-12-23
+Deploying to App "wanderslate"
+→ Uploading files
+✓ Files uploaded in 0.9s
+
+DeploymentID fgo8dfibf5 created in Environment preview!
+  Visit:    https://preview-5pcj--wanderslate.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/wanderslate/deployments/preview/fgo8dfibf5
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 5.7s (0 applied, 14 skipped)
+  ✓ Built in 14s
+  ✓ Deployed in 8.0s
+  ✓ Deployment succeeded! (30s)
+✓ Backend READY on branch source-upload: no new migrations, 14 already applied; /health answers 200
+✓ https://preview-5pcj--wanderslate.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.
