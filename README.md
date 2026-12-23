@@ -4,7 +4,7 @@
 
 <h1 align="center">Wanderslate</h1>
 
-<h3 align="center">Your trip is a movie. We write the script.<br>Real landmarks become scenes, a director checks every shot,<br>and your own photos become an illustrated storybook.</h3>
+<h3 align="center">Your trip is a movie. We write the script.<br>Real landmarks become scenes, a director checks every shot,<br>and your own photos become a storybook and a short trailer.</h3>
 
 <p align="center">
   <a href="https://wanderslate.amplify.app"><img alt="Open the live app" src="https://img.shields.io/badge/%E2%96%B6_Open_the_app-live-F5B700?style=for-the-badge&labelColor=1D2B3A"></a>
@@ -44,7 +44,7 @@
 
 ---
 
-**Wanderslate** is an AI film director for real trips. Pick a place and a story style. It writes a short film across **real landmarks in walking order** and hands you a **shot card** for every stop: pose, angle, prop and a line of dialogue. It checks each photo like a film director, then turns your **real, unedited photos** into an illustrated storybook you can share or print.
+**Wanderslate** is an AI film director for real trips. Pick a place and a story style. It writes a short film across **real landmarks in walking order** and hands you a **shot card** for every stop: pose, angle, prop and a line of dialogue. It checks each photo like a film director, then turns your **real, unedited photos** into an illustrated storybook you can share or print, and a short trailer.
 
 <table>
   <tr>
@@ -127,7 +127,7 @@ Wanderslate gives a walk a plot. A heist in Mumbai, a mystery in Kyoto, a romanc
 2. **Script.** Amazon Bedrock (Nova 2 Lite) writes one scene per stop, and the scenes appear one by one while you watch. Don't like a scene? Rewrite just that one.
 3. **Shoot.** Each shot card tells you where to stand, how to pose and what to say, with a drawing of the framing. The **director** (Nova vision) then looks at your photo: *"We can't see you in this one. Step into the frame and take it again."* It's advice only: you can always keep a take. Trips can be saved for offline, and photos taken with no signal upload later.
 4. **Storybook.** Your photos become an illustrated book with a cover, route map, captions and end credits. Edit it, pick one of six page designs, then share it with a link (optional password and end date) or download it as a PDF, page pictures or a poster.
-5. **Trailer.** The same trip becomes a 15 to 60 second film with music and a narrator, made in your browser.
+5. **Trailer.** The same trip becomes a 15, 30 or 60 second video with music, subtitles and a narrator, made in your browser and ready to download. It is made from your photos, not from filmed clips.
 
 You can start without signing up. Signing in with Google or an emailed 6-digit code moves your trips to an account you can open on any device.
 

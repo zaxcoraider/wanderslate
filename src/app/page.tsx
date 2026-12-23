@@ -43,7 +43,7 @@ export default function Home() {
           </h1>
           <p className="max-w-prose text-pretty text-base leading-relaxed sm:text-lg">
             Pick a place and a story style. Wanderslate writes a story across real landmarks, gives you a shot card for every
-            spot, and turns your real photos into a storybook.
+            spot, and turns your real photos into a storybook and a short trailer.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/trips/new" className="btn-primary">
@@ -112,7 +112,7 @@ export default function Home() {
             <div className="space-y-2">
               <p className="title text-lg">3. The storybook</p>
               <p className="text-sm">
-                Your real photos become a storybook styled like the film you chose. Share it with a link or save it as a PDF.
+                Your real photos become a storybook styled like the film you chose, and a short trailer with music and a narrator. Share the book with a link or save it as a PDF.
               </p>
               <Link href="/demo" className="inline-block text-sm underline underline-offset-4">
                 Open the whole sample storybook

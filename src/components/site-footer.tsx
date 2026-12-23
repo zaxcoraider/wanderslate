@@ -19,7 +19,7 @@ export function SiteFooter() {
           </Link>
           <p className="max-w-sm text-sm text-onslab/75">
             Your trip is a movie. Wanderslate writes the script across real
-            landmarks, and turns your photos into a storybook.
+            landmarks, and turns your photos into a storybook and a short trailer.
           </p>
         </div>
         <nav aria-label="Footer" className="text-sm">
