@@ -75,6 +75,12 @@ export type Book = {
   editable?: EditableScene[];
 };
 
+/** True when two lines say the same thing, give or take capitals, quotes and punctuation (so a page never prints one twice). */
+export function sameLine(a: string | null | undefined, b: string | null | undefined): boolean {
+  const bare = (s: string | null | undefined) => (s ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  return bare(a) !== "" && bare(a) === bare(b);
+}
+
 /** Acts for chapter pages: a three-act film over N scenes. */
 export function actStarts(count: number): number[] {
   if (count < 4) return [0];
@@ -102,6 +108,12 @@ export function coverPlaceSize(name: string, style: StoryStyle): string {
   const longest = Math.max(1, ...name.split(/\s+/).map((w) => w.length));
   const fit = 58 / (longest * PLACE_LETTER_EM[style] * 1.1);
   return `${Math.min(byCount, Math.floor(fit * 10) / 10)}cqw`;
+}
+
+/** Title size (cqw): the wanted size, or smaller so the longest word still fits on one line of the page. */
+export function titleSize(text: string, style: StoryStyle, max: number): string {
+  const longest = Math.max(1, ...text.split(/\s+/).map((w) => w.length));
+  return `${Math.min(max, Math.floor((740 / (longest * (PLACE_LETTER_EM[style] + 0.1)))) / 10)}cqw`;
 }
 
 /**

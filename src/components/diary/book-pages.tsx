@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { coverPlaceSize, type Book, type BookPage, type PageDesign, type PhotoView } from "@/lib/book";
+import { coverPlaceSize, sameLine, titleSize, type Book, type BookPage, type PageDesign, type PhotoView } from "@/lib/book";
 import { fitMap, MAP_SIZES } from "@/lib/map-fit";
 import type { StoryStyle } from "@/lib/schemas";
 
@@ -187,23 +187,19 @@ export function BookPageView({
             )}
             <ol
               className="bk-stops"
-              style={
-                page.names.length > 5
-                  ? {
-                      gridTemplateColumns: "1fr 1fr",
-                      fontSize: "3.3cqw",
-                      columnGap: "3cqw",
-                    }
-                  : undefined
-              }
+              data-two={page.names.length > 5 || undefined}
+              data-art={page.stickers?.some(Boolean) || undefined}
             >
               {page.names.map((n, i) => (
-                <li key={i} className={page.stickers?.[i] ? "bk-stop-art" : undefined}>
-                  {page.stickers?.[i] && (
+                <li key={i}>
+                  <b aria-hidden>{i + 1}</b>
+                  {page.stickers?.[i] ? (
                     // eslint-disable-next-line @next/next/no-img-element -- landmark painting (places only)
                     <img src={page.stickers[i]!} alt="" loading={lazy ? "lazy" : "eager"} aria-hidden />
+                  ) : (
+                    <i aria-hidden />
                   )}
-                  {n}
+                  <span>{n}</span>
                 </li>
               ))}
             </ol>
@@ -228,7 +224,7 @@ export function BookPageView({
         <Page style={style} art={inside} design={design} label={`${w.part} ${page.act}`}>
           <div className="bk-inner bk-center">
             {page.art && page.art.length > 0 && (
-              <div className="bk-chapter-art" aria-hidden>
+              <div className="bk-chapter-art" data-count={page.art.length} aria-hidden>
                 {page.art.map((src, n) => (
                   // eslint-disable-next-line @next/next/no-img-element -- landmark painting (places only)
                   <img key={n} src={src} alt="" loading={lazy ? "lazy" : "eager"} />
@@ -239,7 +235,7 @@ export function BookPageView({
               {w.part} {ROMAN[page.act - 1]}
             </p>
             <div className="bk-rule" aria-hidden />
-            <h2 className="bk-title" style={{ fontSize: "12cqw" }}>
+            <h2 className="bk-title" style={{ fontSize: titleSize(page.heading, style, 12) }}>
               {page.heading}
             </h2>
           </div>
@@ -250,19 +246,26 @@ export function BookPageView({
       // In the demo, the landmark painting stands in for the visitor's own photo.
       const painting =
         sample && !page.photo && page.sticker ? page.sticker : null;
+      // A stop without a photo gets a printed plate: the landmark's painting, or the scene's line in big type.
+      const plate = !page.photo && !painting;
+      // Captions sometimes repeat the spoken line: print it once.
+      const repeated = sameLine(page.caption, page.dialogue);
+      // A wide photo keeps its own shape instead of being cropped to a tall frame.
+      const ratio = page.photo ? page.photo.width / page.photo.height : 0;
+      const wide = ratio > 1.1;
       return (
-        <Page style={style} art={inside} design={design} extra={`bk-kind-scene ${page.scene % 2 ? "" : "bk-alt"}`} label={`Scene ${page.scene}`}>
+        <Page style={style} art={inside} design={design} extra={`${plate ? "bk-kind-plate" : "bk-kind-scene"} ${wide ? "bk-wide" : ""} ${page.extras?.length && page.memory ? "bk-crowded" : ""} ${page.scene % 2 ? "" : "bk-alt"}`} label={`Scene ${page.scene}`}>
           <div className="bk-inner">
             <header className="bk-scene-head">
               <div>
                 <p className="bk-kicker">
                   Scene {page.scene} · {page.landmark}
                 </p>
-                <h2 className="bk-title" style={{ fontSize: "7cqw" }}>
+                <h2 className="bk-title" style={{ fontSize: titleSize(page.title, style, 7) }}>
                   {page.title}
                 </h2>
               </div>
-              {page.sticker && !painting && (
+              {page.sticker && !painting && !plate && (
                 // eslint-disable-next-line @next/next/no-img-element -- AI sticker from our own S3 (places only, checked by Nova)
                 <img
                   className="bk-sticker"
@@ -272,7 +275,16 @@ export function BookPageView({
                 />
               )}
             </header>
-            <div className="bk-photo">
+            {plate ? (
+              <div className={`bk-plate ${page.sticker ? "" : "bk-plate-type"} ${(page.dialogue || page.landmark).length > 28 ? "bk-plate-long" : ""}`}>
+                {page.sticker && (
+                  // eslint-disable-next-line @next/next/no-img-element -- landmark painting (places only)
+                  <img src={page.sticker} alt={`Painting of ${page.landmark}`} loading={lazy ? "lazy" : "eager"} />
+                )}
+                <p>{page.dialogue || page.landmark}</p>
+              </div>
+            ) : (
+            <div className="bk-photo" style={wide ? ({ "--bk-ratio": Math.min(ratio, 1.6).toFixed(3) } as CSSProperties) : undefined}>
               {page.photo ? (
                 <Img
                   photo={page.photo}
@@ -287,11 +299,10 @@ export function BookPageView({
                   />
                   <span>Your photo goes here</span>
                 </div>
-              ) : (
-                <div className="bk-empty">This scene wasn&apos;t shot.</div>
-              )}
-              {page.dialogue && <p className="bk-subtitle"><span>{page.dialogue}</span></p>}
+              ) : null}
+              {page.dialogue && !repeated && <p className="bk-subtitle"><span>{page.dialogue}</span></p>}
             </div>
+            )}
             {page.extras && page.extras.length > 0 && (
               <ul className="bk-extras" aria-label="Extra shots">
                 {page.extras.map((x, n) => (
@@ -303,7 +314,7 @@ export function BookPageView({
                 ))}
               </ul>
             )}
-            <p className="bk-caption">{page.caption}</p>
+            {!(plate && repeated) && <p className="bk-caption">{page.caption}</p>}
             {/* Scrapbook design only: a passport-style stamp for the stop (hidden in the other designs). */}
             <span className="bk-stamp" aria-hidden>
               <span>Visited</span>
@@ -347,7 +358,7 @@ export function BookPageView({
             className="bk-inner bk-center bk-credits"
             style={{ gap: "3.4cqw" }}
           >
-            <h2 className="bk-title" style={{ fontSize: "11cqw" }}>
+            <h2 className="bk-title" style={{ fontSize: titleSize(w.end, style, 11) }}>
               {w.end}
             </h2>
             <p style={{ maxWidth: "92%" }}>{page.line}</p>

@@ -188,7 +188,7 @@ export function ExportPanel({ book, current }: { book: Book; current: number }) 
           <button type="button" className="underline underline-offset-4" onClick={() => void loadWholeBook().then(() => window.print())}>
             Print from your browser
           </button>{" "}
-          (A5 paper).
+          (one page per sheet).
         </p>
       </div>
       {stage &&

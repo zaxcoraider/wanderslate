@@ -60,7 +60,7 @@ export const NOTE_PROMPT_VERSION = "note-v3";
 /** Vision gets the small review copy (rules.md 4.2), never the full photo. */
 export const REVIEW_MAX_BYTES = 2 * 1024 * 1024;
 /** Diary captions: bump to rewrite cached captions when the prompt changes. */
-export const CAPTION_PROMPT_VERSION = "captions-v1";
+export const CAPTION_PROMPT_VERSION = "captions-v2";
 
 /** AI page art through the dgrid.ai gateway (Google Nano Banana 3). Text prompts only: photos never leave AWS. */
 export const ART_API_URL = "https://api.dgrid.ai/v1/chat/completions";

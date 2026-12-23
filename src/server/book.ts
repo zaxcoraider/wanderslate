@@ -4,7 +4,7 @@ import { applyEdits, readEdits, swapMain } from "@/lib/book-edits";
 
 import { createHash } from "node:crypto";
 import { generateText, Output } from "ai";
-import { ACT_HEADINGS, actStarts, type Book, type BookPage, type PhotoRef, type SceneLayout, type StoredPage, illustrate } from "@/lib/book";
+import { ACT_HEADINGS, actStarts, type Book, type BookPage, type PhotoRef, sameLine, type SceneLayout, type StoredPage, illustrate } from "@/lib/book";
 import { pickPhotos, type BookPhoto as PhotoRow } from "@/lib/kept-photos";
 import { type StoryStyle } from "@/lib/schemas";
 import { sceneTitle } from "@/lib/titles";
@@ -85,6 +85,11 @@ async function writeCaptions(
     }
   }
   return { captions: fallback, source: "template", cost };
+}
+
+/** The AI sometimes hands back the scene's spoken line as its caption: then tell the scene's story beat instead. */
+function ownCaption(caption: string, s: Pick<SceneRow, "story_beat" | "dialogue">): string {
+  return caption && !sameLine(caption, s.dialogue) ? caption : (s.story_beat ?? caption);
 }
 
 const smallCopies = memo<boolean>(5000);
@@ -199,7 +204,7 @@ export async function assembleBook(userId: string, diaryId: string, canUseAi: bo
       scene: i + 1,
       landmark: s.landmark_name,
       title: sceneTitle(s.scene_title, s.landmark_name),
-      caption: captions.captions[i] ?? s.story_beat ?? "",
+      caption: ownCaption(captions.captions[i] ?? "", s),
       dialogue: s.dialogue,
       photo: refs[i] ?? null,
       extras: extraRefs[i] ?? [],
@@ -224,7 +229,7 @@ export async function loadBook(diaryId: string, mapSrc: string | null, forOwner 
   const [{ data: diary }, { data: rows }, { data: sceneRows }, art] = await Promise.all([
     db.from("diaries").select("title, style, place_name, user_id, book_edits, preferences").eq("id", diaryId).maybeSingle(),
     db.from("pages").select("content_json").eq("diary_id", diaryId).order("order_index"),
-    db.from("scenes").select("id, user_id, kept_photo_id, order_index, landmark_lat, landmark_lng").eq("diary_id", diaryId).order("order_index"),
+    db.from("scenes").select("id, user_id, kept_photo_id, order_index, landmark_lat, landmark_lng, story_beat").eq("diary_id", diaryId).order("order_index"),
     bookArt(diaryId).catch(() => ({ cover: null, page: null, stickers: {} as Record<string, string> })),
   ]);
   if (!diary || !rows || rows.length === 0) return null;
@@ -246,12 +251,14 @@ export async function loadBook(diaryId: string, mapSrc: string | null, forOwner 
       s.landmark_lat != null && s.landmark_lng != null ? ([s.landmark_lat, s.landmark_lng] as [number, number]) : null,
     ]),
   );
+  const beats = new Map(sceneRows.map((s) => [s.order_index + 1, s.story_beat as string | null]));
   const pages: BookPage[] = await Promise.all(
     (rows as { content_json: StoredPage }[]).map(async ({ content_json: p }): Promise<BookPage> => {
       if (p.kind === "cover") return { ...p, photo: await selected(p.photo, first) };
       if (p.kind === "scene")
         return {
           ...p,
+          caption: ownCaption(p.caption, { story_beat: beats.get(p.scene) ?? null, dialogue: p.dialogue }),
           photo: await selected(p.photo, chosen.get(p.scene)),
           extras: (await Promise.all((p.extras ?? []).map(visible))).filter((x): x is NonNullable<typeof x> => x !== null),
           sticker: art.stickers[stickerKey(p.landmark)] ?? null,

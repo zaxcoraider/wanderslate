@@ -8,7 +8,7 @@ import { nextStart, pageCount, pageLabel, prevStart, readPlace, spreadPages, spr
 import { BookPageView } from "./book-pages";
 import { ExportPanel } from "./export-panel";
 import { PhotoZoom } from "./photo-zoom";
-import { WARM_EVENT } from "@/lib/book-loading";
+import { loadBookFonts, WARM_EVENT } from "@/lib/book-loading";
 import { Ambience } from "./ambience";
 import { TrailerPanel } from "./trailer-panel";
 import type { NarrationSource } from "./trailer-studio";
@@ -114,6 +114,27 @@ export function Flipbook({
       clearTimeout(timer);
     };
   }, []);
+  useEffect(() => {
+    if (warm) void loadBookFonts();
+  }, [warm, book]);
+  // A PDF saved from the print window is named after the page title: use the book's own.
+  useEffect(() => {
+    let was: string | null = null;
+    const before = () => {
+      was ??= document.title;
+      document.title = book.title;
+    };
+    const after = () => {
+      if (was !== null) document.title = was;
+      was = null;
+    };
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, [book.title]);
   // The page you're looking at gets the whole connection first; its neighbours load once everything on screen has.
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -158,9 +179,9 @@ export function Flipbook({
           </button>
         </p>
       )}
-      <div className="mx-auto w-full print:max-w-none" style={{ maxWidth: width }}>
+      <div className="book-stage mx-auto w-full" style={{ maxWidth: width }}>
         <div
-          className={`relative touch-pan-y select-none ${two ? "grid grid-cols-2" : ""}`}
+          className={`book-spread relative touch-pan-y select-none ${two ? "grid grid-cols-2" : ""}`}
           onClick={(e) => {
             const el = e.target as HTMLElement;
             // A photo opens full screen to zoom in.

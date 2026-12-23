@@ -38,6 +38,7 @@ export function captionsPrompt(style: StoryStyle, title: string, logline: string
     instructions: `You write the captions for a finished travel storybook. ${VOICE[style]}
 Write in the past tense, as "I" (the traveller remembering the day). Never use he, she, him or her for the traveller.
 Each caption is one or two short sentences (under 30 words) and names or hints at the place.
+A caption tells what happened there. It never repeats the scene's line, which is already printed on the page.
 You cannot see the photos: never describe what the person looks like, wears, or how the photo looks.
 Plain English, no emojis, no hashtags, no quotes around lines.`,
     prompt: `Film: ${fence("title", title)}

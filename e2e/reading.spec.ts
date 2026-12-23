@@ -9,7 +9,7 @@ test("reading: illustrations, zoom, edge taps, ambience", async ({ page }, info)
   const lazyImgs = page.locator('.book-print-all img[loading="lazy"]');
   expect(await lazyImgs.count()).toBeGreaterThan(0);
   await expect(lazyImgs).toHaveCount(0, { timeout: 8_000 });
-  await expect(page.locator(".bk-stop-art img").first()).toBeAttached();
+  await expect(page.locator(".bk-stops img").first()).toBeAttached();
   await expect(page.locator(".bk-chapter-art img").first()).toBeAttached();
 
   // Open a scene photo full screen, zoom with a double tap, close with Escape.
