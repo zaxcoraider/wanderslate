@@ -64,6 +64,8 @@ You can start without signing up. Signing in with Google or an emailed 6-digit c
 
 **Photos stay real.** Wanderslate never edits faces, bodies or clothes. AI art only paints the frames, places and objects *around* your photos, and every picture is checked to contain no real people.
 
+The sample storybook uses AI-made pictures of a fictional traveller. Your own storybook only uses your real photos.
+
 ### The app becomes your film
 
 Each style has its own colours, lettering and backdrop, and they follow you from the first tap to the last page of the book.
