@@ -179,6 +179,9 @@ export function Flipbook({
           </button>
         </p>
       )}
+      {/* The painted frame is a CSS background, which browsers skip on hidden pages: keep it loaded so printing always has it. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- same picture as the page background */}
+      {warm && book.art.page && <img src={book.art.page} alt="" aria-hidden className="pointer-events-none absolute h-px w-px opacity-0" />}
       <div className="book-stage mx-auto w-full" style={{ maxWidth: width }}>
         <div
           className={`book-spread relative touch-pan-y select-none ${two ? "grid grid-cols-2" : ""}`}
