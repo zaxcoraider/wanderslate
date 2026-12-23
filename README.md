@@ -4,34 +4,45 @@
 
 Pick a place and a story style. Wanderslate writes a short film across **real landmarks in walking order**, hands you a **shot card** for every stop (pose, angle, prop, a line of dialogue), checks each photo like a film director, and turns your **real, unedited photos** into an illustrated storybook you can share or print.
 
-**Live app:** https://wanderslate.amplify.app · **Sample storybook (no sign-in):** https://wanderslate.amplify.app/demo
+**[Open the live app](https://wanderslate.amplify.app)** · **[Flip through the sample storybook](https://wanderslate.amplify.app/demo)** · no sign-up needed
+
+[![The sample Kyoto storybook open at two scenes](docs/screenshots/00-storybook-open.jpg)](https://wanderslate.amplify.app/demo)
 
 Built for the **AWS Amplify your Ideas** competition (category: **#personal-expression**) on **AWS Amplify Gen 3**, with the **AWS Agent Toolkit Amplify skill** ([proof](docs/proof/)).
+
+**Contents:** [Try it](#try-it-in-two-minutes) · [Problem](#the-problem) · [How it works](#how-it-works) · [AWS services](#aws-services) · [Architecture](#architecture) · [AI results](#does-the-ai-actually-work) · [Cost](#cost) · [Privacy](#privacy-safety-and-guardrails) · [Run it](#run-it-locally) · [Tests](#tests)
+
+## Try it in two minutes
+
+1. Open the [sample storybook](https://wanderslate.amplify.app/demo). Turn the pages, change the page design, then play the trailer.
+2. On the [home page](https://wanderslate.amplify.app), tap a film poster. The whole app changes to match.
+3. [Start a trip](https://wanderslate.amplify.app/trips/new): tap **Rome**, pick a film and watch the script arrive scene by scene.
+4. Open a scene and upload any photo. The director tells you whether to keep it or shoot again.
 
 <table>
   <tr>
     <td><img src="docs/screenshots/01-landing.jpg" width="200" alt="Home page: Your trip is a movie. We write the script."></td>
     <td><img src="docs/screenshots/02-story-styles.jpg" width="200" alt="Choosing a story style from illustrated posters"></td>
-    <td><img src="docs/screenshots/03-walk-planner.jpg" width="200" alt="Reviewing the walk: distance, time, map, sunset and weather"></td>
-    <td><img src="docs/screenshots/04-storyboard.jpg" width="200" alt="Storyboard for a heist in Paris: story, route map and scenes"></td>
+    <td><img src="docs/screenshots/03-walk-planner.jpg" width="200" alt="Reviewing the walk: distance, time, stop order, sunset and weather"></td>
+    <td><img src="docs/screenshots/04-storyboard.jpg" width="200" alt="Storyboard for a heist in Paris: the story, a film strip of scenes and the next stop"></td>
   </tr>
   <tr>
-    <td align="center">One idea</td>
-    <td align="center">Pick a story</td>
-    <td align="center">Plan a real walk</td>
-    <td align="center">Get the script</td>
+    <td align="center">1. One idea</td>
+    <td align="center">2. Pick a film</td>
+    <td align="center">3. Check the walk</td>
+    <td align="center">4. Get the script</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/05-shot-card.jpg" width="200" alt="Shooting screen with the shot card for scene one"></td>
-    <td><img src="docs/screenshots/06-storybook-cover.jpg" width="200" alt="Cover of the Kyoto storybook, The lantern key"></td>
-    <td><img src="docs/screenshots/07-storybook-scene.jpg" width="200" alt="A scene page in the Kyoto storybook"></td>
-    <td><img src="docs/screenshots/08-trailer.jpg" width="200" alt="The trailer made from the storybook, playing in the browser"></td>
+    <td><img src="docs/screenshots/05-shot-card.jpg" width="200" alt="Shooting screen for scene one, with a picture of the landmark and the shot card"></td>
+    <td><img src="docs/screenshots/06-storybook-cover.jpg" width="200" alt="Cover of the sample Kyoto storybook, The lantern key"></td>
+    <td><img src="docs/screenshots/07-storybook-scene.jpg" width="200" alt="A scene page in the sample Kyoto storybook"></td>
+    <td><img src="docs/screenshots/08-trailer.jpg" width="200" alt="The trailer made from the sample storybook, playing in the browser"></td>
   </tr>
   <tr>
-    <td align="center">Shoot each scene</td>
-    <td align="center">Get a storybook</td>
-    <td align="center">Your photos, framed</td>
-    <td align="center">And a trailer</td>
+    <td align="center">5. Shoot each scene</td>
+    <td align="center">6. Open your storybook</td>
+    <td align="center">7. Turn the pages</td>
+    <td align="center">8. Watch the trailer</td>
   </tr>
 </table>
 
@@ -46,12 +57,39 @@ Wanderslate gives a walk a plot. A heist in Mumbai, a mystery in Kyoto, a romanc
 1. **Plan.** Choose a place, who's going and one of six styles: adventure, heist, romance, mystery, comedy or sci-fi. Amazon Location finds real landmarks and puts them in walking order. You can swap, add, pin or reorder stops on the map, split the walk over up to 3 days, and see walking times, opening hours, weather and sunset.
 2. **Script.** Amazon Bedrock (Nova 2 Lite) writes one scene per stop, and the scenes appear one by one while you watch. Don't like a scene? Rewrite just that one.
 3. **Shoot.** Each shot card tells you where to stand, how to pose and what to say, with a drawing of the framing. The **director** (Nova vision) then looks at your photo: *"We can't see you in this one. Step into the frame and take it again."* It's advice only: you can always keep a take. Trips can be saved for offline, and photos taken with no signal upload later.
-4. **Storybook.** Your photos become an illustrated book with a cover, route map, captions and end credits. Edit it, pick a page design, then share it with a link (optional password and end date) or download it as a PDF, page pictures or a poster.
+4. **Storybook.** Your photos become an illustrated book with a cover, route map, captions and end credits. Edit it, pick one of six page designs, then share it with a link (optional password and end date) or download it as a PDF, page pictures or a poster.
 5. **Trailer.** The same trip becomes a 15 to 60 second film with music and a narrator, made in your browser.
 
 You can start without signing up. Signing in with Google or an emailed 6-digit code moves your trips to an account you can open on any device.
 
 **Photos stay real.** Wanderslate never edits faces, bodies or clothes. AI art only paints the frames, places and objects *around* your photos, and every picture is checked to contain no real people.
+
+### The app becomes your film
+
+Each style has its own colours, lettering and backdrop, and they follow you from the first tap to the last page of the book.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/film-adventure.jpg" width="270" alt="The home page in the adventure look: old map paper and a compass"></td>
+    <td><img src="docs/screenshots/film-heist.jpg" width="270" alt="The home page in the heist look: a blueprint"></td>
+    <td><img src="docs/screenshots/film-romance.jpg" width="270" alt="The home page in the romance look: falling petals"></td>
+  </tr>
+  <tr>
+    <td align="center">Adventure</td>
+    <td align="center">Heist</td>
+    <td align="center">Romance</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/film-mystery.jpg" width="270" alt="The home page in the mystery look: fog and lamplight"></td>
+    <td><img src="docs/screenshots/film-comedy.jpg" width="270" alt="The home page in the comedy look: bright dots"></td>
+    <td><img src="docs/screenshots/film-scifi.jpg" width="270" alt="The home page in the sci-fi look: stars and a neon grid"></td>
+  </tr>
+  <tr>
+    <td align="center">Mystery</td>
+    <td align="center">Comedy</td>
+    <td align="center">Sci-fi</td>
+  </tr>
+</table>
 
 ## AWS services
 
@@ -63,7 +101,7 @@ You can start without signing up. Signing in with Google or an emailed 6-digit c
 | **Amazon S3** | Private photo storage (presigned uploads locked to the exact file size), cached AI art, narration and route maps |
 | **Amazon Polly** | Trailer narration, with a different voice for each story style |
 
-AI page art (cover, page frames, a sticker per landmark) is made once per city and style through the dgrid.ai gateway, then stored in S3 and reused. Only text prompts go there, never user photos. Landmark reference photos come from Wikimedia Commons with credit, and the weather hint from Open-Meteo, using a position rounded to about 10 km.
+AI page art (cover, page frames, a sticker per landmark) is made once per city and style by an OpenAI image model through the dgrid.ai gateway, then stored in S3 and reused. Only text prompts go there, never user photos. Landmark reference photos come from Wikimedia Commons with credit, and the weather hint from Open-Meteo, using a position rounded to about 10 km.
 
 ## Architecture
 
@@ -76,7 +114,7 @@ flowchart LR
   end
   subgraph Amplify["AWS Amplify Gen 3"]
     A[Hosting: Next.js SSR<br/>+ API routes]
-    AU[Auth: guests and<br/>email codes]
+    AU[Auth: guests, Google<br/>and email codes]
     DB[(Postgres<br/>row-level security)]
   end
   UI --> A
@@ -155,12 +193,14 @@ POLLY_ACCESS_KEY_ID=...            # optional, with POLLY_SECRET_ACCESS_KEY: tra
 ## Tests
 
 ```bash
-npm test                 # 99 unit tests: planner, scripts, notes, storybook, trailer, exports, retries, accounts
-npm run e2e              # Playwright in a real browser, desktop + phone (15 spec files): public pages, trips,
+npm test                 # 104 unit tests: planner, scripts, notes, storybook, trailer, exports, films, accounts
+npx tsc --noEmit && npm run lint && npm run build
+npm run e2e              # Playwright in a real browser, desktop + phone (18 spec files): public pages, trips,
                          # photo upload, offline, bad signal, storybook editing, trailer, accounts
 npm run e2e:cleanup      # removes the throwaway test users and their photos
-npm run lint && npx tsc --noEmit && npm run build
 ```
+
+The browser tests need the local app running, and Brave or Chrome installed (set `BROWSER_PATH` if it isn't found). To check only the public pages of the live site: `E2E_BASE_URL=https://wanderslate.amplify.app npm run e2e -- public`.
 
 Deeper checks in [`scripts/`](scripts/): row-level security (`check-login.mjs`), uploads and EXIF (`check-upload.mjs`), cost guardrails (`check-limits.mts`), story and note evals (`eval-story.mts`, `eval-notes.mts`).
 
