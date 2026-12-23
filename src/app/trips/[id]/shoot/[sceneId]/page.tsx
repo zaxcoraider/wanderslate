@@ -18,6 +18,8 @@ import { PhotoError, preparePhoto } from "@/lib/prepare-photo";
 import { postJson, sendPrepared, uploadPhoto, type Prepared } from "@/lib/upload-photo";
 import { addPending } from "@/lib/offline-queue";
 import { PendingUploads } from "@/components/pending-uploads";
+import type { StoryStyle } from "@/lib/schemas";
+import { useFilm } from "@/lib/use-film";
 import { isOffline, reachable, readOfflineTrip } from "@/lib/offline-trip";
 import { EXTRAS_PER_SCENE } from "@/lib/schemas";
 import type { SceneRow } from "@/lib/types";
@@ -45,6 +47,8 @@ function Shoot() {
   const [scene, setScene] = useState<SceneRow | null | undefined>(undefined);
   const [history, setHistory] = useState<Take[]>([]);
   const [plan, setPlan] = useState<Preferences | null>(null);
+  const [style, setStyle] = useState<StoryStyle | null>(null);
+  useFilm(style, id);
   const [take, setTake] = useState<Take | null>(null);
   const [note, setNote] = useState<Note | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -91,6 +95,7 @@ function Shoot() {
         const here = saved?.scenes.find((x) => x.id === sceneId);
         if (!saved || !here) return false;
         setPlan(readPlan(saved.diary.preferences));
+        setStyle(saved.diary.style);
         setSiblings(saved.scenes as Sibling[]);
         setSkipped(readSkipped(id));
         try {
@@ -109,7 +114,7 @@ function Shoot() {
       };
       if (!navigator.onLine && fromPhone()) return;
       const loaded = await Promise.all([
-        backend().from("diaries").select("preferences").eq("id", id).maybeSingle(),
+        backend().from("diaries").select("preferences, style").eq("id", id).maybeSingle(),
         backend()
           .from("scenes")
           .select(
@@ -131,6 +136,7 @@ function Shoot() {
       const [trip, { data, error }, all] = loaded;
       setOfflineCopy(false);
       setPlan(readPlan(trip.data?.preferences));
+      setStyle((trip.data?.style as StoryStyle | undefined) ?? null);
       setSiblings((all.data ?? []) as Sibling[]);
       setSkipped(readSkipped(id));
       try {
@@ -416,7 +422,7 @@ function Shoot() {
   // Before the first take, the shot card comes first: on a phone you arrive at the spot and need the pose
   // and angle, not an empty frame. Once there is a take, the photo leads so you can compare it with the card.
   const frame = (
-    <figure className="overflow-hidden rounded border-2 border-dashed border-board bg-white">
+    <figure className="overflow-hidden rounded border-2 border-dashed border-board bg-sheet">
       {take ? (
         <button
           type="button"
@@ -538,7 +544,7 @@ function Shoot() {
         </p>
       )}
       {take ? (
-        <details className="rounded border border-board bg-white">
+        <details className="rounded border border-board bg-sheet">
           <summary className="title cursor-pointer px-4 py-3 text-md">How to frame it</summary>
           <FrameGuide
             key={scenery ? "scenery" : "people"}
@@ -616,7 +622,7 @@ function Shoot() {
                         </select>
                         <button type="button" className="block w-full cursor-zoom-in" onClick={() => setViewer({ url: row.url, alt: "Take " + row.number })} aria-label={`View take ${row.number} full screen`}>
                           {/* eslint-disable-next-line @next/next/no-img-element -- signed owner-only photo */}
-                          <img src={row.url} alt={"Take " + row.number} className="aspect-[4/5] w-full rounded bg-ink object-contain" />
+                          <img src={row.url} alt={"Take " + row.number} className="aspect-[4/5] w-full rounded bg-slab object-contain" />
                         </button>
                         <button
                           type="button"
@@ -637,7 +643,7 @@ function Shoot() {
                     type="button"
                     key={row.photoId}
                     data-photo={row.photoId}
-                    className="rounded border border-board bg-white p-2 text-sm aria-pressed:border-ink aria-pressed:shadow-[inset_0_-4px_var(--color-tape)]"
+                    className="rounded border border-board bg-sheet p-2 text-sm aria-pressed:border-ink aria-pressed:shadow-[inset_0_-4px_var(--color-tape)]"
                     disabled={busy || scene.kept_photo_id === row.photoId}
                     aria-pressed={scene.kept_photo_id === row.photoId}
                     onClick={() => keepTake(row)}
@@ -650,7 +656,7 @@ function Shoot() {
               </div>
               {take.number > history.length && <p className="text-xs text-slate">Showing the most recent {history.length} takes.</p>}
               {pick && pick !== "busy" ? (
-                <div className="space-y-2 rounded border-l-4 border-tape bg-white p-3 text-sm" role="status">
+                <div className="space-y-2 rounded border-l-4 border-tape bg-sheet p-3 text-sm" role="status">
                   {pick.best && <p className="title text-md">The director&apos;s pick: take {pick.best.number}</p>}
                   <p>{pick.why}</p>
                   {pick.best &&
@@ -687,7 +693,7 @@ function Shoot() {
           </p>
         )}
         {phase.kind !== "working" && note && (note.score || note.tips?.length) ? (
-          <div className="rounded border border-board/60 bg-white p-3 text-sm">
+          <div className="rounded border border-board/60 bg-sheet p-3 text-sm">
             {note.score ? (
               <p>
                 <span className="font-bold">Matches the card:</span>{" "}
@@ -773,7 +779,7 @@ function Shoot() {
       )}
 
       {scene.status === "approved" && phase.kind !== "working" && (
-        <section aria-label="Next stop" className="space-y-2 rounded border-2 border-ink bg-white p-4">
+        <section aria-label="Next stop" className="space-y-2 rounded border-2 border-ink bg-sheet p-4">
           {upNext ? (
             <>
               <p className="text-xs uppercase tracking-wide text-slate">Next stop · scene {upNext.order_index + 1}</p>
@@ -901,7 +907,7 @@ function PhotoViewer({ url, alt, onClose }: { url: string; alt: string; onClose:
       aria-modal="true"
       aria-label={alt}
       data-noswipe
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/95 p-2"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slab/95 p-2"
       onClick={onClose}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed S3 URL */}
@@ -911,7 +917,7 @@ function PhotoViewer({ url, alt, onClose }: { url: string; alt: string; onClose:
         type="button"
         onClick={onClose}
         aria-label="Close photo"
-        className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] flex size-11 items-center justify-center rounded-full border border-paper bg-ink text-lg text-paper"
+        className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] flex size-11 items-center justify-center rounded-full border border-onslab bg-slab text-lg text-onslab"
       >
         ✕
       </button>

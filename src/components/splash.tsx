@@ -36,7 +36,7 @@ export function Splash({ overlay = false }: { overlay?: boolean }) {
             </svg>
           </span>
         </span>
-        <span className="title ws-splash-word">Wanderslate</span>
+        <span className="title brand ws-splash-word">Wanderslate</span>
       </Link>
       <span className="sr-only">Loading…</span>
     </div>

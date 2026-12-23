@@ -36,7 +36,7 @@ export function ShareSetup({ busy, onMake, onCancel }: { busy: boolean; onMake: 
               role="radio"
               aria-checked={days === l.days}
               onClick={() => setDays(l.days)}
-              className={`rounded-full border-2 px-3 py-1 font-bold ${days === l.days ? "border-ink bg-tape" : "border-board/60 bg-white"}`}
+              className={`rounded-full border-2 px-3 py-1 font-bold ${days === l.days ? "border-ink bg-tape" : "border-board/60 bg-sheet"}`}
             >
               {l.label}
             </button>
@@ -49,7 +49,7 @@ export function ShareSetup({ busy, onMake, onCancel }: { busy: boolean; onMake: 
           type="text"
           autoComplete="off"
           maxLength={64}
-          className="w-full rounded border border-board bg-white px-3 py-2"
+          className="w-full rounded border border-board bg-sheet px-3 py-2"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Leave empty for no password"

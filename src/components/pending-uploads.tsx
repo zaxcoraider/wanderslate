@@ -46,7 +46,7 @@ export function PendingUploads({ tripId, sceneId, onUploaded }: { tripId: string
 
   if (!items.length && !status) return null;
   return (
-    <section aria-label="Photos waiting for signal" className="space-y-2 rounded border-2 border-dashed border-tape bg-white p-3 text-sm">
+    <section aria-label="Photos waiting for signal" className="space-y-2 rounded border-2 border-dashed border-tape bg-sheet p-3 text-sm">
       {items.length > 0 && (
         <>
           <p>

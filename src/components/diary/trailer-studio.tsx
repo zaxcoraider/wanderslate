@@ -238,7 +238,7 @@ export function TrailerStudio({ book, canSave, narration }: { book: Book; canSav
                 role="radio"
                 aria-checked={length === n}
                 onClick={() => setLength(n)}
-                className={`rounded-full border-2 px-4 py-1.5 font-bold ${length === n ? "border-ink bg-tape" : "border-board/60 bg-white"}`}
+                className={`rounded-full border-2 px-4 py-1.5 font-bold ${length === n ? "border-ink bg-tape" : "border-board/60 bg-sheet"}`}
               >
                 {n} s
               </button>
@@ -255,7 +255,7 @@ export function TrailerStudio({ book, canSave, narration }: { book: Book; canSav
                 role="radio"
                 aria-checked={shape === k}
                 onClick={() => setShape(k)}
-                className={`rounded-full border-2 px-4 py-1.5 font-bold ${shape === k ? "border-ink bg-tape" : "border-board/60 bg-white"}`}
+                className={`rounded-full border-2 px-4 py-1.5 font-bold ${shape === k ? "border-ink bg-tape" : "border-board/60 bg-sheet"}`}
               >
                 {TRAILER_SHAPES[k].name}
               </button>

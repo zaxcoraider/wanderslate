@@ -1,0 +1,109 @@
+/* The premiere: a clapperboard snaps shut, then the film's cover rises with its title. About three seconds, one tap skips it. */
+.premiere {
+  position: fixed;
+  inset: 0;
+  margin: 0 !important; /* it sits in a spaced column, whose gap would lift it off the bottom */
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: var(--color-slab);
+  color: var(--color-onslab);
+  cursor: pointer;
+}
+.premiere > * {
+  grid-area: 1 / 1;
+}
+.premiere-clap {
+  width: min(78vw, 24rem);
+}
+.premiere-stick,
+.premiere-base {
+  height: 2.6rem;
+  border: 2px solid var(--color-onslab);
+  background: repeating-linear-gradient(115deg, var(--color-onslab) 0 2rem, var(--color-slab) 2rem 4rem);
+}
+.premiere-stick {
+  border-radius: 6px 6px 0 0;
+  transform-origin: 0.5rem 100%;
+}
+.premiere-board {
+  border: 2px solid var(--color-onslab);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  padding: 1rem 1.25rem 1.25rem;
+}
+.premiere-cover {
+  width: min(62vw, 19rem, 46dvh);
+  opacity: 0;
+}
+/* No motion wanted: simply the finished cover. */
+.premiere-clap {
+  opacity: 0;
+}
+.premiere-cover {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .premiere {
+    animation: premiere-out 350ms ease 3050ms both;
+  }
+  .premiere-clap {
+    animation: premiere-clap-out 300ms ease 1150ms both;
+  }
+  .premiere-stick {
+    animation: premiere-snap 750ms both;
+  }
+  .premiere-board,
+  .premiere-base {
+    animation: premiere-jolt 200ms 700ms;
+  }
+  .premiere-cover {
+    animation: premiere-rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 1250ms both;
+  }
+  @keyframes premiere-snap {
+    0%,
+    45% {
+      transform: rotate(-26deg);
+      animation-timing-function: cubic-bezier(0.7, 0, 1, 1);
+    }
+    88% {
+      transform: rotate(0);
+    }
+    94% {
+      transform: rotate(-3deg);
+    }
+    100% {
+      transform: rotate(0);
+    }
+  }
+  @keyframes premiere-jolt {
+    40% {
+      transform: translateY(5px);
+    }
+  }
+  @keyframes premiere-clap-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+  }
+  @keyframes premiere-rise {
+    from {
+      opacity: 0;
+      transform: translateY(50px) scale(0.92) rotate(-3deg);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-1.5deg);
+    }
+  }
+  @keyframes premiere-out {
+    to {
+      opacity: 0;
+    }
+  }
+}

@@ -61,13 +61,13 @@ export function LandmarkPreview({ preview, sceneId, name, label }: { preview: Pr
             <path
               d="M12 1C6 1 1.5 5.5 1.5 11.3 1.5 19 12 31 12 31s10.5-12 10.5-19.7C22.5 5.5 18 1 12 1Z"
               fill="var(--color-tape)"
-              stroke="var(--color-ink)"
+              stroke="var(--color-ontape)"
               strokeWidth="2"
             />
-            <circle cx="12" cy="11.5" r="3.6" fill="var(--color-ink)" />
+            <circle cx="12" cy="11.5" r="3.6" fill="var(--color-ontape)" />
           </svg>
         )}
-        {label && <span className="absolute left-2 top-2 rounded-sm bg-ink px-2 py-0.5 text-xs font-bold text-paper">{label}</span>}
+        {label && <span className="absolute left-2 top-2 rounded-sm bg-slab px-2 py-0.5 text-xs font-bold text-onslab">{label}</span>}
       </div>
       <figcaption className="px-2 py-1 text-[11px] text-slate wrap-anywhere">
         {photo ? (

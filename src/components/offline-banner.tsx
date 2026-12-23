@@ -27,7 +27,7 @@ export function OfflineBanner() {
     >
       {/* One slim line: it must not hide the shot card or the waiting photos. */}
       <span className="flex max-w-full min-w-0 items-center gap-2 rounded-full border border-ink bg-tape px-3 py-1 text-xs font-bold text-ink shadow">
-        <span aria-hidden className="size-2 shrink-0 rounded-full bg-ink" />
+        <span aria-hidden className="size-2 shrink-0 rounded-full bg-slab" />
         {/* The dot sits beside the words, so the words themselves must shrink with a "…" on narrow screens. */}
         <span className="min-w-0 truncate">Offline · saved trips still work</span>
       </span>

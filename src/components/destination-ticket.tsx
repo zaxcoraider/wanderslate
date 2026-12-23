@@ -11,33 +11,33 @@ export function DestinationTicket({ place }: { place: PickedPlace | null }) {
   const where = (rest.filter(Boolean).length ? rest.filter(Boolean) : fromAddress).join(", ");
   const has = !!city;
   return (
-    <div className="relative flex overflow-hidden rounded-lg bg-ink text-paper shadow-[0_6px_20px_rgb(29_43_58/0.25)]" aria-hidden>
+    <div className="relative flex overflow-hidden rounded-lg bg-slab text-onslab shadow-[0_6px_20px_rgb(29_43_58/0.25)]" aria-hidden>
       <div className="min-w-0 flex-1 space-y-1 p-4 pr-3">
         <p className="text-[0.65rem] tracking-[0.25em] text-tape">BOARDING PASS · YOUR FILM</p>
-        <p className={`title truncate text-3xl leading-tight sm:text-4xl ${has ? "" : "text-paper/40"}`}>{has ? city : "Destination"}</p>
-        <p className="truncate text-xs text-paper/70">{has ? where || "Real landmarks nearby" : "Type a city, area or landmark below"}</p>
+        <p className={`title truncate text-3xl leading-tight sm:text-4xl ${has ? "" : "text-onslab/40"}`}>{has ? city : "Destination"}</p>
+        <p className="truncate text-xs text-onslab/70">{has ? where || "Real landmarks nearby" : "Type a city, area or landmark below"}</p>
         <dl className="flex gap-5 pt-2 text-[0.65rem] tracking-wider">
           <div>
-            <dt className="text-paper/50">SCENE</dt>
+            <dt className="text-onslab/50">SCENE</dt>
             <dd className="font-bold">01</dd>
           </div>
           <div>
-            <dt className="text-paper/50">TAKE</dt>
+            <dt className="text-onslab/50">TAKE</dt>
             <dd className="font-bold">1</dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-paper/50">LOCATION</dt>
+            <dt className="text-onslab/50">LOCATION</dt>
             <dd className="truncate font-bold">{place?.lat != null && place.lng != null ? `${coord(place.lat, "N", "S")} · ${coord(place.lng, "E", "W")}` : "— · —"}</dd>
           </div>
         </dl>
       </div>
       {/* Tear-off stub: perforation, then clapperboard stripes. */}
-      <div className="relative flex w-20 shrink-0 flex-col justify-between border-l-2 border-dashed border-paper/40 p-3 sm:w-24">
+      <div className="relative flex w-20 shrink-0 flex-col justify-between border-l-2 border-dashed border-onslab/40 p-3 sm:w-24">
         <span className="absolute -left-2.5 -top-2.5 h-5 w-5 rounded-full bg-paper" />
         <span className="absolute -bottom-2.5 -left-2.5 h-5 w-5 rounded-full bg-paper" />
         <div className="h-5 rounded-sm bg-[repeating-linear-gradient(135deg,var(--color-tape)_0_8px,transparent_8px_16px)]" />
         <p className="title text-center text-2xl text-tape">{has ? "GO" : "?"}</p>
-        <div className="h-5 rounded-sm bg-[repeating-linear-gradient(135deg,var(--color-paper)_0_8px,transparent_8px_16px)] opacity-60" />
+        <div className="h-5 rounded-sm bg-[repeating-linear-gradient(135deg,var(--color-onslab)_0_8px,transparent_8px_16px)] opacity-60" />
       </div>
     </div>
   );

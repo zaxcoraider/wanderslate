@@ -371,7 +371,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
               style={{ left: pin.left + "%", top: pin.top + "%" }}
               className={
                 "title absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-content-center rounded-full border-2 border-ink hover:scale-110 " +
-                (edit === i ? "z-10 bg-ink text-paper" : "bg-tape text-ink")
+                (edit === i ? "z-10 bg-slab text-onslab" : "bg-tape text-ink")
               }
             >
               {i + 1}
@@ -439,9 +439,9 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
             }
           >
             {days > 1 && starts.includes(i) && (
-              <p className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 rounded bg-ink px-3 py-1.5 text-paper">
+              <p className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 rounded bg-slab px-3 py-1.5 text-onslab">
                 <span className="title text-md">Day {dayIndex(starts, i) + 1}</span>
-                <span className="text-xs text-paper/80">
+                <span className="text-xs text-onslab/80">
                   {dayStops[dayIndex(starts, i)]!.length} stops · {aboutDistance(dayEst[dayIndex(starts, i)]!.metres)} · {dayEst[dayIndex(starts, i)]!.minutes} min
                 </span>
               </p>
@@ -473,7 +473,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
               >
                 ⠿
               </span>
-              <span className="title flex size-8 shrink-0 items-center justify-center rounded bg-ink text-md text-paper">
+              <span className="title flex size-8 shrink-0 items-center justify-center rounded bg-slab text-md text-onslab">
                 {i + 1}
               </span>
               <span className="flex-1">
@@ -626,7 +626,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
       </ol>
       {added && route.every((p) => p.id !== added.id) && (
         <div
-          className="rounded-md border-l-4 border-tape bg-white p-4"
+          className="rounded-md border-l-4 border-tape bg-sheet p-4"
           role="group"
           aria-label={"Where to put " + added.name}
         >
@@ -709,7 +709,7 @@ export function WalkEditor({ trip, initial, write, problem }: Props) {
       <p className="text-sm text-slate" role="status">
         {notice}
       </p>
-      <div className="flex flex-wrap items-center gap-3 rounded border border-board bg-white p-3">
+      <div className="flex flex-wrap items-center gap-3 rounded border border-board bg-sheet p-3">
         <button
           type="button"
           className="btn-secondary"

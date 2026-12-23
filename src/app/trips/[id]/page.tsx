@@ -11,12 +11,14 @@ import { WalkEditor } from "@/components/walk-editor";
 import { CastLine } from "@/components/trip-options";
 import { DeleteTrip } from "@/components/delete-trip";
 import { RequireAuth } from "@/components/require-auth";
+import { Premiere } from "@/components/premiere";
 import { RouteMap } from "@/components/route-map";
 import { ShotCard } from "@/components/shot-card";
 import { CardSkeleton } from "@/components/skeleton";
 import { forgetTrip, setCurrentTrip } from "@/lib/current-trip";
 import { backend, friendlyError } from "@/lib/backend";
 import { STYLE_INFO } from "@/lib/schemas";
+import { useFilm } from "@/lib/use-film";
 import { useTripArt } from "@/lib/use-trip-art";
 import { TripStrip } from "@/components/trip-strip";
 import { LandmarkPreview, useLandmarkPreviews } from "@/components/landmark-preview";
@@ -38,6 +40,10 @@ function Storyboard() {
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0); // bump to reload
   const [live, setLive] = useState<LiveScript | null>(null);
+  useFilm(diary?.style, id);
+  // The clapperboard moment, once, when a new script has just been saved.
+  const [premiere, setPremiere] = useState<{ title: string; quote: string } | null>(null);
+  const endPremiere = useCallback(() => setPremiere(null), []);
   const plan = useMemo(() => readPlan(diary?.preferences), [diary?.preferences]);
   // Multi-day trips: the same balanced split the planner showed (scenes keep the walk's order).
   const dayStarts = useMemo(() => {
@@ -183,6 +189,7 @@ function Storyboard() {
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "";
       let done = false;
+      let film: { title: string; quote: string } | null = null;
       while (!done) {
         const chunk = await reader.read();
         if (chunk.done) break;
@@ -193,11 +200,13 @@ function Storyboard() {
           if (!line.trim()) continue;
           const e = JSON.parse(line) as StreamEvent;
           if (e.type === "error") throw new Error(e.message);
+          if (e.type === "meta") film = { title: e.title, quote: e.logline };
           if (e.type === "done") done = true;
           setLive((l) => (l ? applyEvent(l, e) : l));
         }
       }
       if (!done) throw new Error("The connection dropped before the script was saved. Refresh to check, or try again.");
+      setPremiere(film);
       setState("loading");
       setLive(null);
       setVersion((v) => v + 1);
@@ -209,7 +218,16 @@ function Storyboard() {
     }
   }
 
-  if (state === "loading") return <CardSkeleton label="Loading the storyboard…" />;
+  const opening = premiere && diary && (
+    <Premiere title={premiere.title} quote={premiere.quote} style={diary.style} place={diary.place_name} onDone={endPremiere} />
+  );
+  if (state === "loading")
+    return (
+      <>
+        {opening}
+        <CardSkeleton label="Loading the storyboard…" />
+      </>
+    );
   if (state === "missing")
     return (
       <div className="w-full max-w-3xl space-y-4 pt-4">
@@ -228,6 +246,7 @@ function Storyboard() {
 
   return (
     <div className="w-full max-w-3xl space-y-6">
+      {opening}
       <div>
         <Link href="/trips" className="mb-3 inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline">
           ← My trips
@@ -241,7 +260,7 @@ function Storyboard() {
             {plan.mode} · {plan.cast.map((c, i) => (c.name || "Traveller " + (i + 1)) + " (" + c.role + ")").join(" · ")}
           </p>
         )}
-        {(live?.logline ?? diary.cover_quote) && <p className="mt-2 max-w-prose italic">{live?.logline ?? diary.cover_quote}</p>}
+        {(live?.logline ?? diary.cover_quote) && <p className="mt-2 max-w-prose font-script italic">{live?.logline ?? diary.cover_quote}</p>}
       </div>
 
       {live ? (
@@ -296,9 +315,9 @@ function Storyboard() {
               return (
                 <li key={s.id} id={`scene-${s.order_index + 1}`} className="drop-in scroll-mt-20" style={{ animationDelay: `${i * 90}ms` }}>
                   {day >= 0 && dayStarts.length > 1 && (
-                    <h2 className="title mb-3 rounded bg-ink px-3 py-1.5 text-lg text-paper">
+                    <h2 className="title mb-3 rounded bg-slab px-3 py-1.5 text-lg text-onslab">
                       Day {day + 1}
-                      <span className="ml-2 text-xs font-normal text-paper/80">
+                      <span className="ml-2 text-xs font-normal text-onslab/80">
                         Scenes {i + 1}–{dayStarts[day + 1] ?? scenes.length}
                       </span>
                     </h2>

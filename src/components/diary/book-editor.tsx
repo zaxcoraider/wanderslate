@@ -74,7 +74,7 @@ export function BookEditor({
     setState({ message: "Saved. Your storybook shows your changes." });
   }
 
-  const field = "w-full rounded border border-board bg-white px-3 py-2 text-sm";
+  const field = "w-full rounded border border-board bg-sheet px-3 py-2 text-sm";
   return (
     <section ref={box} aria-label="Edit your storybook" className="scroll-mt-20 min-w-0 space-y-5 rounded border-2 border-ink bg-paper p-4">
       <div className="flex items-center justify-between gap-3">
@@ -129,7 +129,7 @@ export function BookEditor({
                 disabled={needsPhoto}
                 title={needsPhoto ? "Needs at least one photo" : d.hint}
                 onClick={() => set({ cover: d.id })}
-                className={`rounded-full border-2 px-4 py-1.5 font-bold disabled:opacity-40 ${on ? "border-ink bg-tape" : "border-board/60 bg-white"}`}
+                className={`rounded-full border-2 px-4 py-1.5 font-bold disabled:opacity-40 ${on ? "border-ink bg-tape" : "border-board/60 bg-sheet"}`}
               >
                 {d.name}
               </button>
@@ -146,7 +146,7 @@ export function BookEditor({
             return (
               <label
                 key={d.id}
-                className={`cursor-pointer rounded border-2 bg-white p-2 ${on ? "border-ink shadow-[0_0_0_3px_var(--color-tape)]" : "border-board/50"}`}
+                className={`cursor-pointer rounded border-2 bg-sheet p-2 ${on ? "border-ink shadow-[0_0_0_3px_var(--color-tape)]" : "border-board/50"}`}
               >
                 <input type="radio" name="page-design" className="sr-only" checked={on} onChange={() => set({ design: d.id })} />
                 <span className={`design-swatch design-swatch-${d.id}`} aria-hidden />
@@ -180,7 +180,7 @@ export function BookEditor({
           const e = edits.scenes?.[String(s.scene)] ?? {};
           const out = hidden.has(s.scene) || (!!edits.hideEmpty && !s.photo);
           return (
-            <details key={s.scene} className={`rounded border border-board bg-white ${out ? "opacity-60" : ""}`}>
+            <details key={s.scene} className={`rounded border border-board bg-sheet ${out ? "opacity-60" : ""}`}>
               <summary className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm">
                 {s.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element -- signed owner-only photo

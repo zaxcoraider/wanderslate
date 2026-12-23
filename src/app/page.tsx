@@ -4,6 +4,7 @@ import { BookPageView } from "@/components/diary/book-pages";
 import { diaryFontVars } from "@/components/diary/fonts";
 import { GlobeLogo } from "@/components/globe-logo";
 import "@/components/diary/diary.css";
+import { FilmPicker } from "@/components/film-picker";
 import { ShotCard } from "@/components/shot-card";
 import { demoBook } from "@/lib/demo-book";
 
@@ -32,11 +33,11 @@ export default function Home() {
         </div>
         <div className="space-y-5">
           <p className="text-[0.7rem] font-bold tracking-[0.18em] text-slate">AN AI FILM DIRECTOR FOR REAL TRIPS</p>
-          <h1 className="title text-balance text-[2.6rem] leading-[0.95] sm:text-[3.6rem]">
+          <h1 className="title hero-title text-balance leading-[0.95]">
             Your trip is a movie.
             <br />
             {/* A gaffer-tape highlighter under the second line; it follows the words if they wrap. */}
-            <span className="box-decoration-clone bg-[linear-gradient(transparent_64%,rgb(245_183_0/0.85)_64%,rgb(245_183_0/0.85)_90%,transparent_90%)] px-[0.06em]">
+            <span className="hero-mark box-decoration-clone px-[0.06em]">
               We write the script.
             </span>
           </h1>
@@ -55,6 +56,8 @@ export default function Home() {
         </div>
         <BookPeek book={book} />
       </section>
+
+      <FilmPicker />
 
       {/* The journey, shown with the real pieces of one trip: the script, a shot card, a storybook page. */}
       <section aria-labelledby="how" className="space-y-10">
@@ -75,11 +78,11 @@ export default function Home() {
               </p>
             </div>
             <div className="card overflow-hidden" aria-label="A sample script">
-              <div className="flex items-stretch bg-ink text-paper">
+              <div className="flex items-stretch bg-slab text-onslab">
                 <div className="slate-stripes w-6 shrink-0" aria-hidden />
                 <p className="title px-3 py-2 text-lg">{book.title}</p>
               </div>
-              <ol className="divide-y divide-board/40 text-sm">
+              <ol className="divide-y divide-board/40 font-script text-sm">
                 {scenes.slice(0, 4).map((s) => (
                   <li key={s.scene} className="grid grid-cols-[4rem_1fr] gap-2 px-3 py-2">
                     <span className="whitespace-nowrap pt-0.5 text-xs text-slate">Scene {s.scene}</span>

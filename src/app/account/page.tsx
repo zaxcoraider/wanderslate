@@ -181,7 +181,7 @@ function YourData({ account }: { account: boolean }) {
           </button>
         </p>
       ) : (
-        <div role="group" aria-labelledby="wipe-q" className="space-y-3 rounded-md border-2 border-take/60 bg-white p-4">
+        <div role="group" aria-labelledby="wipe-q" className="space-y-3 rounded-md border-2 border-take/60 bg-sheet p-4">
           <p id="wipe-q" className="text-sm">
             Delete all your trips, photos and storybooks{account ? ", and your account," : ""} for good? Share links stop working. This can&apos;t be undone.
           </p>

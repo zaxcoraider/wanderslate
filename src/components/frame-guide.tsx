@@ -65,7 +65,7 @@ export function FrameGuide({
   return (
     <section
       aria-labelledby="frame-guide"
-      className="rounded border border-board bg-white p-4"
+      className="rounded border border-board bg-sheet p-4"
     >
       <h2 id="frame-guide" className="title text-lg">
         How to frame it
@@ -80,7 +80,7 @@ export function FrameGuide({
             key={key}
             type="button"
             aria-pressed={mode === key}
-            className="btn min-h-10 px-1 text-xs whitespace-nowrap aria-pressed:bg-ink aria-pressed:text-paper"
+            className="btn min-h-10 px-1 text-xs whitespace-nowrap aria-pressed:bg-slab aria-pressed:text-onslab"
             onClick={() => setMode(key)}
           >
             {name}

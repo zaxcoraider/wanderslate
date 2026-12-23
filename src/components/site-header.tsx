@@ -47,7 +47,7 @@ export function SiteHeader() {
           className="flex items-center gap-2.5 no-underline"
         >
           <MiniGlobe />
-          <span className="title text-[1.6rem] tracking-wide">Wanderslate</span>
+          <span className="title brand text-[1.6rem] tracking-wide">Wanderslate</span>
         </Link>
 
         <nav aria-label="Main" className="flex items-center gap-2 sm:gap-6">

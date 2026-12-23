@@ -30,9 +30,9 @@ export function PhotoZoom({ src, alt, onClose }: { src: string; alt: string; onC
 
   return (
     <div role="dialog" aria-modal="true" aria-label={`Photo: ${alt}`} className="fixed inset-0 z-[70] flex flex-col bg-black/95 print:hidden" data-noswipe>
-      <div className="flex items-center justify-between gap-3 p-3 text-sm text-paper">
-        <span className="text-paper/70">Pinch or double-tap to zoom</span>
-        <button ref={close} type="button" onClick={onClose} className="btn min-h-10 whitespace-nowrap border-2 border-paper/60 px-3 text-paper">
+      <div className="flex items-center justify-between gap-3 p-3 text-sm text-onslab">
+        <span className="text-onslab/70">Pinch or double-tap to zoom</span>
+        <button ref={close} type="button" onClick={onClose} className="btn min-h-10 whitespace-nowrap border-2 border-onslab/60 px-3 text-onslab">
           ✕ Close
         </button>
       </div>

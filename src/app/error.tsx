@@ -13,12 +13,12 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   return (
     <div className="mx-auto max-w-md space-y-6 pt-6 text-center">
       <div className="card overflow-hidden text-left shadow-[0_18px_30px_-18px_rgba(29,43,58,0.45)]">
-        <div className="flex items-stretch bg-ink text-paper">
+        <div className="flex items-stretch bg-slab text-onslab">
           <div className="slate-stripes w-6 shrink-0" aria-hidden />
           <dl className="grid flex-1 grid-cols-[auto_auto_1fr] gap-x-4 px-3 py-2 text-xs">
-            <dt className="text-paper/70">Scene</dt>
-            <dt className="text-paper/70">Take</dt>
-            <dt className="text-paper/70">Status</dt>
+            <dt className="text-onslab/70">Scene</dt>
+            <dt className="text-onslab/70">Take</dt>
+            <dt className="text-onslab/70">Status</dt>
             <dd className="title text-lg">?</dd>
             <dd className="title text-lg">1</dd>
             <dd className="title truncate text-lg text-tape">Cut</dd>

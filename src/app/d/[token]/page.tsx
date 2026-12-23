@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Flipbook } from "@/components/diary/flipbook";
 import { loadBook } from "@/server/book";
+import { FilmTheme } from "@/components/film-theme";
 import { ShareUnlock } from "@/components/share-unlock";
 import { shareState } from "@/server/share";
 
@@ -43,6 +44,7 @@ export default async function SharedDiaryPage({ params }: PageProps<"/d/[token]"
 
   return (
     <div className="w-full max-w-3xl space-y-4 lg:max-w-6xl print:max-w-none print:p-0">
+      <FilmTheme style={book.style} />
       <h1 className="title text-2xl print:hidden">{book.title}</h1>
       <Flipbook placeKey={`share-${token}`}
         book={book}

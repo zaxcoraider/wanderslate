@@ -42,9 +42,14 @@ export const STYLE_SAMPLES: Record<
 export function StylePoster({
   style,
   place,
+  title,
+  quote,
 }: {
   style: StoryStyle;
   place: string;
+  /** A real trip's own title and line; without them, the style's sample film. */
+  title?: string;
+  quote?: string;
 }) {
   const sample = STYLE_SAMPLES[style];
   return (
@@ -55,8 +60,8 @@ export function StylePoster({
       <BookPageView
         page={{
           kind: "cover",
-          title: sample.title,
-          quote: sample.quote,
+          title: title || sample.title,
+          quote: quote ?? sample.quote,
           place: place || "Your city",
           photo: null,
         }}

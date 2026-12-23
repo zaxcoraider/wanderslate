@@ -54,7 +54,7 @@ export function DeleteTrip({ id, title }: { id: string; title: string }) {
         <div
           role="group"
           aria-labelledby="delete-q"
-          className="space-y-3 rounded-md border-2 border-take/60 bg-white p-4"
+          className="space-y-3 rounded-md border-2 border-take/60 bg-sheet p-4"
         >
           <p id="delete-q" className="text-sm">
             Delete &ldquo;{title}&rdquo; for good? Its script, photos and

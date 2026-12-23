@@ -141,7 +141,7 @@ export function ExportPanel({ book, current }: { book: Book; current: number }) 
   }
 
   return (
-    <details className="mt-4 rounded border-2 border-board/60 bg-white print:hidden">
+    <details className="mt-4 rounded border-2 border-board/60 bg-sheet print:hidden">
       <summary className="cursor-pointer px-4 py-3 font-bold">⬇ Download: PDF, pictures, Instagram</summary>
       <div className="space-y-3 border-t border-board/40 px-4 pb-4 pt-3">
         <div className="grid gap-2 sm:grid-cols-2">

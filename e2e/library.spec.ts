@@ -91,6 +91,8 @@ test("my trips: shelf, continue, stats, search, filters, favourites, calendar, m
   await page.getByRole("radio", { name: "Map" }).click();
   await expect(page.getByRole("heading", { name: "2 places in 2 countries" })).toBeVisible();
   await expect(page.getByTestId("travel-globe")).toHaveAttribute("data-ready", "1", { timeout: 20_000 });
+  // A city label near the globe's edge must not widen the page: on a phone that shifts every tap.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await page.getByRole("button", { name: /^Turn the globe to Rome/ }).click();
   await expect(page.getByRole("heading", { name: "Your year in film" })).toBeVisible();
   await page.waitForTimeout(1500);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useFilm } from "@/lib/use-film";
 import { fetchRetry } from "@/lib/retry";
 
 import Link from "next/link";
@@ -86,6 +87,8 @@ function Viewer({ guest }: { guest: boolean }) {
     }
   }
 
+  useFilm(state.kind === "ready" ? state.book?.style : null, id);
+
   if (state.kind === "loading") return <p className="w-full max-w-3xl pt-4 text-slate">Opening your storybook…</p>;
   if (state.kind === "error")
     return (
@@ -134,7 +137,7 @@ function Viewer({ guest }: { guest: boolean }) {
       </div>
       {status}
       {stale && !busy && (
-        <div role="status" className="flex flex-col gap-3 rounded border-2 border-tape bg-white p-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
+        <div role="status" className="flex flex-col gap-3 rounded border-2 border-tape bg-sheet p-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
           <p className="text-sm">
             <span className="font-bold">You&apos;ve shot new photos since this storybook was made.</span> Update it to put them in.
           </p>

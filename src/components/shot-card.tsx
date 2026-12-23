@@ -42,20 +42,20 @@ export function ShotCard({
   ];
   return (
     <article
-      className={`relative overflow-hidden rounded border border-board bg-white ${className}`}
+      className={`relative overflow-hidden rounded border border-board bg-sheet ${className}`}
     >
-      <header className="flex items-stretch bg-ink text-paper">
+      <header className="flex items-stretch bg-slab text-onslab">
         <div className="slate-stripes w-6 shrink-0" aria-hidden />
         <dl className="grid flex-1 grid-cols-[auto_auto_1fr] gap-x-4 px-3 py-2 text-xs">
-          <dt className="text-paper/70">Scene</dt>
-          <dt className="text-paper/70">Take</dt>
-          <dt className="text-paper/70">Location</dt>
+          <dt className="text-onslab/70">Scene</dt>
+          <dt className="text-onslab/70">Take</dt>
+          <dt className="text-onslab/70">Location</dt>
           <dd className="title text-lg">{card.scene}</dd>
           <dd className="title text-lg">{card.take ?? 1}</dd>
           <dd className="title truncate text-lg">{card.location}</dd>
         </dl>
       </header>
-      <div className="space-y-2 p-4">
+      <div className="space-y-2 p-4 font-script">
         <h3 className="title text-lg">
           {sceneTitle(card.title, card.location)}
         </h3>
@@ -77,7 +77,7 @@ export function ShotCard({
         )}
       </div>
       {card.note && (
-        <p className="tape drop-in mx-2 mb-3 -rotate-1 px-4 py-2 text-sm font-bold text-ink">
+        <p className="tape drop-in mx-2 font-script mb-3 -rotate-1 px-4 py-2 text-sm font-bold text-ink">
           <span className="sr-only">Director&apos;s note: </span>
           {card.note}
         </p>

@@ -146,7 +146,7 @@ function Library({ guest }: { guest: boolean }) {
                   ["Photos kept", stats.photos],
                 ] as const
               ).map(([label, n]) => (
-                <div key={label} className="rounded border border-board bg-white px-2 py-2 text-center">
+                <div key={label} className="rounded border border-board bg-sheet px-2 py-2 text-center">
                   <dd className="title text-2xl">{n}</dd>
                   <dt className="text-xs text-slate">{label}</dt>
                 </div>
@@ -174,7 +174,7 @@ function Library({ guest }: { guest: boolean }) {
                     role="radio"
                     aria-checked={view === v.id}
                     onClick={() => setView(v.id)}
-                    className={"min-h-11 px-3 pt-[0.14em] text-sm font-semibold " + (view === v.id ? "bg-ink text-paper" : "bg-white")}
+                    className={"min-h-11 px-3 text-sm font-semibold " + (view === v.id ? "bg-slab text-onslab" : "bg-sheet")}
                   >
                     {v.label}
                   </button>
@@ -191,7 +191,7 @@ function Library({ guest }: { guest: boolean }) {
                     role="radio"
                     aria-checked={stage === s.id}
                     onClick={() => setStage(s.id as Filter["stage"])}
-                    className={"min-h-11 rounded-full border-2 border-ink px-3 pt-[0.14em] text-sm " + (stage === s.id ? "bg-tape font-bold" : "bg-white")}
+                    className={"min-h-11 rounded-full border-2 border-ink px-3 text-sm " + (stage === s.id ? "bg-tape font-bold" : "bg-sheet")}
                   >
                     {s.label} <span className="text-slate">{n}</span>
                   </button>
@@ -233,7 +233,7 @@ function Library({ guest }: { guest: boolean }) {
             </div>
           )}
           {view === "map" && (
-            <section aria-label="Your travel map" className="grid items-start gap-6 sm:grid-cols-2">
+            <section aria-label="Your travel map" className="-mx-5 grid overflow-x-clip px-5 items-start gap-6 sm:grid-cols-2">
               {places.length ? <TravelGlobe places={places} focus={focus} /> : <p className="notice">Your trips&apos; places will show on the globe.</p>}
               <div className="space-y-3">
                 <h2 className="title text-lg">
@@ -267,13 +267,13 @@ function Library({ guest }: { guest: boolean }) {
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {recaps.map((r) => (
-                  <article key={r.year} className="rounded border-2 border-ink bg-ink p-4 text-paper">
+                  <article key={r.year} className="rounded border-2 border-ink bg-slab p-4 text-onslab">
                     <p className="title text-3xl text-tape">{r.year}</p>
                     <p className="mt-1">
                       {r.stats.trips} {r.stats.trips === 1 ? "trip" : "trips"} · {r.stats.finished} {r.stats.finished === 1 ? "storybook" : "storybooks"} · {r.stats.photos}{" "}
                       {r.stats.photos === 1 ? "photo" : "photos"} kept
                     </p>
-                    <p className="mt-1 text-sm text-paper/80">
+                    <p className="mt-1 text-sm text-onslab/80">
                       {r.firstPlace === r.lastPlace ? (
                         <>Filmed in {r.firstPlace}</>
                       ) : (
@@ -359,7 +359,7 @@ function StarButton({ trip, onStar, className = "" }: { trip: LibraryTrip; onSta
       onClick={() => onStar(trip)}
       className={"flex size-11 items-center justify-center rounded-full text-xl " + className}
     >
-      <span aria-hidden className={trip.favorite ? "text-tape [text-shadow:0_0_2px_#1d2b3a]" : "text-paper [text-shadow:0_0_3px_#1d2b3a]"}>
+      <span aria-hidden className={trip.favorite ? "text-tape [text-shadow:0_0_2px_#1d2b3a]" : "text-onslab [text-shadow:0_0_3px_#1d2b3a]"}>
         {trip.favorite ? "★" : "☆"}
       </span>
     </button>
@@ -368,7 +368,7 @@ function StarButton({ trip, onStar, className = "" }: { trip: LibraryTrip; onSta
 
 function ContinueCard({ trip }: { trip: LibraryTrip }) {
   return (
-    <section aria-label="Continue where you left off" className="flex items-center gap-4 rounded border-2 border-ink bg-white p-3 sm:p-4">
+    <section aria-label="Continue where you left off" className="flex items-center gap-4 rounded border-2 border-ink bg-sheet p-3 sm:p-4">
       <Cover trip={trip} eager className="h-24 w-18 shrink-0 rounded border border-ink/20" />
       <div className="min-w-0 flex-1 space-y-1">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate">Continue where you left off</p>
@@ -396,10 +396,10 @@ function Shelf({ trips, onStar }: { trips: LibraryTrip[]; onStar: (t: LibraryTri
             >
               <span className="relative block aspect-[3/4] overflow-hidden rounded-r-md rounded-l-sm border-2 border-ink shadow-[4px_4px_0_#1d2b3a] transition-transform group-hover:-translate-y-1">
                 <Cover trip={t} eager={i < 8} className="absolute inset-0 size-full" />
-                <span className="absolute inset-y-0 left-0 w-2 bg-ink/40" aria-hidden />
+                <span className="absolute inset-y-0 left-0 w-2 bg-slab/40" aria-hidden />
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/95 via-ink/70 to-transparent p-2 pt-8">
-                  <span className="title block text-base leading-tight text-paper wrap-anywhere">{t.title}</span>
-                  <span className="block text-xs text-paper/80">
+                  <span className="title block text-base leading-tight text-onslab wrap-anywhere">{t.title}</span>
+                  <span className="block text-xs text-onslab/80">
                     {t.place} · {styleName(t.style)}
                   </span>
                 </span>
@@ -420,7 +420,7 @@ function Shelf({ trips, onStar }: { trips: LibraryTrip[]; onStar: (t: LibraryTri
 
 function TripRow({ trip, onStar }: { trip: LibraryTrip; onStar: (t: LibraryTrip) => void }) {
   return (
-    <div className="flex items-center gap-3 rounded border border-board bg-white p-2">
+    <div className="flex items-center gap-3 rounded border border-board bg-sheet p-2">
       <Cover trip={trip} className="h-16 w-12 shrink-0 rounded border border-ink/20" />
       <Link href={href(trip)} className="min-w-0 flex-1 no-underline">
         <span className="title block wrap-anywhere">{trip.title}</span>
@@ -430,7 +430,7 @@ function TripRow({ trip, onStar }: { trip: LibraryTrip; onStar: (t: LibraryTrip)
         </span>
         <Progress trip={trip} />
       </Link>
-      <StarButton trip={trip} onStar={onStar} className="bg-ink/70" />
+      <StarButton trip={trip} onStar={onStar} className="bg-slab/70" />
     </div>
   );
 }
@@ -461,7 +461,7 @@ function SavedOffline({ saved }: { saved: OfflineIndexEntry[] }) {
       <ul className="grid gap-3 sm:grid-cols-2">
         {saved.map((t) => (
           <li key={t.id}>
-            <Link href={`/trips/${t.id}`} className="block rounded border-2 border-ink bg-white p-4 hover:bg-tape/10">
+            <Link href={`/trips/${t.id}`} className="block rounded border-2 border-ink bg-sheet p-4 hover:bg-tape/10">
               <span className="title block text-lg wrap-anywhere">{t.title}</span>
               <span className="text-xs text-slate">
                 {t.scenes} scenes · saved {new Date(t.savedAt).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" })}

@@ -47,8 +47,8 @@ export function StylePreview({ style, place }: { style: StoryStyle; place: strin
   const s = STYLE_STORYLINES[style];
   const city = place || "your city";
   return (
-    <section aria-labelledby="style-preview" className="overflow-hidden rounded-md border-2 border-ink bg-white">
-      <header className="flex items-stretch bg-ink text-paper">
+    <section aria-labelledby="style-preview" className="overflow-hidden rounded-md border-2 border-ink bg-sheet">
+      <header className="flex items-stretch bg-slab text-onslab">
         <div className="slate-stripes w-6 shrink-0" aria-hidden />
         <h3 id="style-preview" className="title px-3 py-2 text-lg">
           Your {STYLE_INFO[style].name.toLowerCase()} storybook

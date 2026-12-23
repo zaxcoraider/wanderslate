@@ -14,10 +14,10 @@ export function CardSkeleton({ label }: { label: string }) {
       {[0, 1].map((i) => (
         <div
           key={i}
-          className="overflow-hidden rounded border border-board/60 bg-white"
+          className="overflow-hidden rounded border border-board/60 bg-sheet"
           aria-hidden
         >
-          <div className="flex h-10 items-stretch bg-ink/85">
+          <div className="flex h-10 items-stretch bg-slab/85">
             <div className="slate-stripes w-6 shrink-0 opacity-60" />
           </div>
           <div className="space-y-3 p-4">

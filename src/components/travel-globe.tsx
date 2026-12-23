@@ -39,7 +39,7 @@ export function TravelGlobe({ places, focus }: { places: GlobePlace[]; focus?: s
         const d = document.createElement("div");
         d.className = "pointer-events-none absolute left-0 top-0";
         d.innerHTML =
-          '<span class="absolute -left-[5px] -top-[5px] block size-[10px] rounded-full border-2 border-ink bg-tape"></span><span class="absolute left-2 -top-3 whitespace-nowrap rounded bg-ink/85 px-1.5 py-0.5 text-[11px] font-semibold text-paper"></span>';
+          '<span class="absolute -left-[5px] -top-[5px] block size-[10px] rounded-full border-2 border-ink bg-tape"></span><span class="absolute left-2 -top-3 whitespace-nowrap rounded bg-slab/85 px-1.5 py-0.5 text-[11px] font-semibold text-onslab"></span>';
         d.querySelector("span:last-child")!.textContent = p.name;
         host.appendChild(d);
         return { ...p, el: d };
@@ -80,6 +80,11 @@ export function TravelGlobe({ places, focus }: { places: GlobePlace[]; focus?: s
           const s = world.project({ lat: p.lat, lng: p.lng, alt: 0.01 });
           p.el.style.transform = `translate(${s.x}px, ${s.y}px)`;
           p.el.style.opacity = s.visible ? "1" : "0";
+          // Right half of the globe: the name goes left of its dot, so a phone's edge never cuts it.
+          const name = p.el.lastElementChild as HTMLElement;
+          const left = s.x > el.clientWidth / 2;
+          name.style.left = left ? "auto" : "";
+          name.style.right = left ? "8px" : "";
         }
         raf = visible ? requestAnimationFrame(frame) : 0;
       };

@@ -237,7 +237,11 @@ export function Flipbook({
         </div>
       </div>
 
-      <nav aria-label="Pages" className="mt-4 flex items-center justify-between gap-3 print:hidden">
+      {/* On phones the row floats above the bottom bar until you reach its own place, so Next is always in view. */}
+      <nav
+        aria-label="Pages"
+        className="mt-4 flex items-center justify-between gap-3 max-sm:sticky max-sm:bottom-[calc(var(--bottom-nav,0px)+0.5rem)] max-sm:z-10 max-sm:-mx-2 max-sm:rounded-lg max-sm:bg-paper/95 max-sm:p-2 max-sm:shadow-[0_4px_16px_rgb(0_0_0/0.2)] print:hidden"
+      >
         <button type="button" className="btn-secondary whitespace-nowrap px-4" onClick={back} disabled={at === 0}>
           ← Back
         </button>
@@ -257,7 +261,7 @@ export function Flipbook({
           onToggle={(e) => e.currentTarget.open && e.currentTarget.querySelector("ol")?.scrollIntoView({ behavior: "smooth", block: "nearest" })}
         >
           <summary className="cursor-pointer whitespace-nowrap py-3 text-sm font-bold underline-offset-4 hover:underline">Contents</summary>
-          <ol className="mt-2 max-h-72 space-y-1 overflow-y-auto rounded border border-board bg-white p-2 text-sm" aria-label="Contents">
+          <ol className="mt-2 max-h-72 space-y-1 overflow-y-auto rounded border border-board bg-sheet p-2 text-sm" aria-label="Contents">
             {book.pages.map((page, i) => (
               <li key={i}>
                 <button

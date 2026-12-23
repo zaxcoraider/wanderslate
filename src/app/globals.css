@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./films.css";
 
 /* Design tokens: docs/design.md section 3. Use these, never one-off colors or fonts. */
 @theme {
@@ -8,7 +9,13 @@
   --color-tape: #f5b700;       /* gaffer yellow */
   --color-slate: #5e6a75;      /* slate grey */
   --color-take: #c2362b;       /* take red: errors and retake only */
+  /* Roles, so a film (films.css) can turn the lights down without turning anything inside out. */
+  --color-sheet: #ffffff;      /* cards and fields */
+  --color-slab: #1d2b3a;       /* dark bands: slates, footer, pressed chips */
+  --color-onslab: #f6f8f7;     /* words on a slab */
+  --color-ontape: #1d2b3a;     /* words on tape */
 
+  --font-ui: var(--font-archivo), system-ui, sans-serif; /* buttons, labels, small text */
   --font-script: var(--font-courier-prime), "Courier New", monospace;
   --font-marquee: var(--font-big-shoulders), "Arial Narrow", sans-serif;
 
@@ -28,7 +35,7 @@ html {
 }
 
 body {
-  font-family: var(--font-script);
+  font-family: var(--font-ui);
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -42,22 +49,21 @@ body {
 }
 
 /* Custom utilities (Tailwind 4 @utility), so they can be combined with normal classes. */
-/* pt 0.14em: Courier Prime sits high in its line, this puts the letters in the true middle of the button. */
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 pt-[0.14em] text-center leading-tight font-bold no-underline transition-transform active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 text-center leading-tight font-bold no-underline transition-transform active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply btn bg-tape text-ink;
+  @apply btn bg-tape text-ontape;
 }
 @utility btn-secondary {
   @apply btn border-2 border-ink text-ink;
 }
 @utility field {
-  @apply min-h-11 w-full rounded-md border-2 border-ink/80 bg-white px-3 py-2 text-ink placeholder:text-slate;
+  @apply min-h-11 w-full rounded-md border-2 border-ink/80 bg-sheet px-3 py-2 text-ink placeholder:text-slate;
 }
 /* Shared surfaces and messages (design-system pass, Dec 21): one look for cards, tips and errors everywhere. */
 @utility card {
-  @apply rounded-md border border-board/70 bg-white;
+  @apply rounded-md border border-board/70 bg-sheet;
 }
 @utility notice {
   @apply border-l-4 border-tape pl-3 text-sm;
@@ -79,8 +85,14 @@ body {
 }
 
 /* Gaffer tape strip for director's notes */
+.bg-tape,
+.bg-tape .text-ink,
+.tape.text-ink {
+  color: var(--color-ontape);
+}
 .tape {
   background: var(--color-tape);
+  color: var(--color-ontape);
   clip-path: polygon(1% 8%, 99% 0, 100% 92%, 0 100%);
 }
 
@@ -100,8 +112,8 @@ body {
 .slate-stripes {
   background: repeating-linear-gradient(
     -45deg,
-    var(--color-paper) 0 6px,
-    var(--color-ink) 6px 12px
+    var(--color-onslab) 0 6px,
+    var(--color-slab) 6px 12px
   );
 }
 
@@ -113,7 +125,23 @@ body {
   @apply flex min-h-11 items-center px-4 no-underline hover:bg-ink/5 aria-[current=page]:font-bold;
 }
 @utility footer-link {
-  @apply inline-flex min-h-11 items-center text-paper/85 no-underline hover:text-paper hover:underline;
+  @apply inline-flex min-h-11 items-center text-onslab/85 no-underline hover:text-onslab hover:underline;
+}
+
+/* Home headline: its size, and a gaffer-tape highlighter under the second line that follows the words if they wrap. */
+.hero-title {
+  --hero-size: 2.6rem;
+  font-size: var(--hero-size);
+}
+@media (min-width: 40rem) {
+  .hero-title {
+    --hero-size: 3.6rem;
+  }
+}
+.hero-mark {
+  --mark: 85%;
+  --hl: color-mix(in srgb, var(--color-tape) var(--mark), transparent);
+  background: linear-gradient(transparent 64%, var(--hl) 64%, var(--hl) 90%, transparent 90%);
 }
 
 /* Home: the globe logo as the hero's background. Large, slightly faded, never in the way of a tap. */
@@ -137,7 +165,7 @@ body {
 }
 
 /* Home: sections rise into view as you scroll, where the browser supports scroll-linked animation.
-   Without support, or with reduced motion, everything is simply visible. */
+   They only move, never fade from nothing: a full-page screenshot or a script-free reader sees everything. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .reveal {
@@ -147,7 +175,6 @@ body {
     }
     @keyframes reveal {
       from {
-        opacity: 0;
         transform: translateY(24px);
       }
     }
@@ -168,11 +195,11 @@ body {
 /* Loading placeholders: storyboard-blue bars with a slow shimmer (still with reduced motion). */
 .skeleton {
   border-radius: 4px;
-  background: color-mix(in srgb, var(--color-board) 22%, white);
+  background: color-mix(in srgb, var(--color-board) 22%, var(--color-sheet));
 }
 @media (prefers-reduced-motion: no-preference) {
   .skeleton {
-    background: linear-gradient(90deg, color-mix(in srgb, var(--color-board) 22%, white) 30%, color-mix(in srgb, var(--color-board) 10%, white) 50%, color-mix(in srgb, var(--color-board) 22%, white) 70%) 0 0 / 300% 100%;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-board) 22%, var(--color-sheet)) 30%, color-mix(in srgb, var(--color-board) 10%, var(--color-sheet)) 50%, color-mix(in srgb, var(--color-board) 22%, var(--color-sheet)) 70%) 0 0 / 300% 100%;
     animation: skeleton 1.4s ease-in-out infinite;
   }
   @keyframes skeleton {
@@ -189,7 +216,7 @@ body {
   }
   html.has-bottom-nav body {
     padding-bottom: var(--bottom-nav);
-    background: linear-gradient(to top, var(--color-ink) var(--bottom-nav), transparent 0);
+    background: linear-gradient(to top, var(--color-slab) var(--bottom-nav), transparent 0);
   }
 }
 

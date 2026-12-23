@@ -144,7 +144,7 @@ export function PlacePicker({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border-2 border-ink bg-white shadow-lg"
+          className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border-2 border-ink bg-sheet shadow-lg"
         >
           {results.map((s, i) => (
             <li

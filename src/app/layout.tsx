@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Big_Shoulders, Courier_Prime } from "next/font/google";
+import { Archivo, Big_Shoulders, Courier_Prime } from "next/font/google";
 import { AuthLanding } from "@/components/auth-landing";
 import { BottomNav } from "@/components/bottom-nav";
 import { OfflineBanner } from "@/components/offline-banner";
@@ -15,7 +15,10 @@ const courierPrime = Courier_Prime({
   weight: ["400", "700"],
   style: ["normal", "italic"],
   subsets: ["latin"],
+  preload: false,
 });
+
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"] });
 
 const bigShoulders = Big_Shoulders({
   variable: "--font-big-shoulders",
@@ -45,7 +48,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${courierPrime.variable} ${bigShoulders.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${courierPrime.variable} ${bigShoulders.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT + ACCOUNT_SCRIPT }} />
         <Splash overlay />

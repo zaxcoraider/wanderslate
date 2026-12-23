@@ -55,7 +55,7 @@ export function TripOptions({
               type="button"
               key={mode}
               aria-pressed={plan.mode === mode}
-              className="flex flex-col items-center rounded-lg border-2 border-board/60 bg-white px-1 pb-2 pt-1 text-sm font-bold text-ink hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:shadow-[inset_0_-4px_var(--color-tape)]"
+              className="flex flex-col items-center rounded-lg border-2 border-board/60 bg-sheet px-1 pb-2 pt-1 text-sm font-bold text-ink hover:border-ink aria-pressed:border-ink aria-pressed:bg-slab aria-pressed:text-onslab aria-pressed:shadow-[inset_0_-4px_var(--color-tape)]"
               onClick={() =>
                 resize(
                   partySize(
@@ -86,8 +86,8 @@ export function TripOptions({
         </p>
         <ul className="grid gap-2 sm:grid-cols-2">
           {plan.cast.map((p, i) => (
-            <li key={i} className="overflow-hidden rounded-lg border-2 border-ink bg-white">
-              <div className="flex items-center justify-between bg-ink px-3 py-1 text-[0.65rem] tracking-[0.2em] text-paper">
+            <li key={i} className="overflow-hidden rounded-lg border-2 border-ink bg-sheet">
+              <div className="flex items-center justify-between bg-slab px-3 py-1 text-[0.65rem] tracking-[0.2em] text-onslab">
                 <span>CAST · {String(i + 1).padStart(2, "0")}</span>
                 <span className="text-tape">{i === 0 ? "LEAD" : "CO-STAR"}</span>
               </div>
@@ -193,7 +193,7 @@ function Chips<T extends string | number>({
             role="radio"
             aria-checked={value === o.value}
             onClick={() => onPick(o.value)}
-            className={`min-h-11 rounded-full border-2 px-4 pt-[0.14em] text-sm font-bold ${value === o.value ? "border-ink bg-tape text-ink" : "border-board/60 bg-white text-ink hover:border-ink"}`}
+            className={`min-h-11 rounded-full border-2 px-4 text-sm font-bold ${value === o.value ? "border-ink bg-tape text-ink" : "border-board/60 bg-sheet text-ink hover:border-ink"}`}
           >
             {o.text}
           </button>

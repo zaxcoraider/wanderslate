@@ -11,6 +11,7 @@ import { DestinationTicket } from "@/components/destination-ticket";
 import { RequireAuth } from "@/components/require-auth";
 import { backend, friendlyError } from "@/lib/backend";
 import { CONCEPTS, INTENSITIES, OCCASIONS, TONES, conceptFor, storyLabel, withStory, type StoryOptions } from "@/lib/story-options";
+import { useFilm } from "@/lib/use-film";
 import { newDiarySchema, SCENE_MAX, SCENE_MIN, STORY_STYLES, STYLE_INFO, type StoryStyle } from "@/lib/schemas";
 
 export default function NewDiaryPage() {
@@ -29,6 +30,8 @@ function NewDiaryForm() {
   const [error, setError] = useState<string | null>(null);
   const [placeError, setPlaceError] = useState<string | null>(null);
   const [step, setStep] = useState(0);
+  // From the style step on, the page itself becomes the chosen film.
+  useFilm(step >= 2 ? style : null);
   const placeName = place?.name.split(",")[0]?.trim() ?? "";
 
   /** Step 1 must have a place before moving on. Our own message, not the browser's. */
@@ -94,6 +97,7 @@ function NewDiaryForm() {
   const minutes = custom ? plan.minutes : scenes * 10 + 30;
 
   return (
+    <div className="lg:grid lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-12">
     <form
       onSubmit={(e) => {
         if (step < 3) {
@@ -155,13 +159,13 @@ function NewDiaryForm() {
             Who&apos;s in the film?
           </h2>
           <div className="space-y-4">
-            <div className="grid grid-cols-2 rounded-md border border-board bg-white p-1">
+            <div className="grid grid-cols-2 rounded-md border border-board bg-sheet p-1">
               {["Quick trip", "Plan my walk"].map((name, i) => (
                 <button
                   key={name}
                   type="button"
                   aria-pressed={custom === !!i}
-                  className="btn px-2 text-sm aria-pressed:bg-ink aria-pressed:text-paper"
+                  className="btn px-2 text-sm aria-pressed:bg-slab aria-pressed:text-onslab"
                   onClick={() => {
                     setCustom(!!i);
                     setPlaceError(null);
@@ -220,7 +224,7 @@ function NewDiaryForm() {
             {STORY_STYLES.map((s) => (
               <label
                 key={s}
-                className={`group block cursor-pointer rounded-md border-2 bg-white p-1.5 transition-transform has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink motion-reduce:transition-none ${style === s ? "-translate-y-1 border-ink shadow-[0_14px_24px_-14px_rgba(29,43,58,0.6)]" : "border-transparent hover:border-board"}`}
+                className={`group block cursor-pointer rounded-md border-2 bg-sheet p-1.5 transition-transform has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink motion-reduce:transition-none ${style === s ? "-translate-y-1 border-ink shadow-[0_14px_24px_-14px_rgba(29,43,58,0.6)]" : "border-transparent hover:border-board"}`}
               >
                 <input
                   type="radio"
@@ -260,7 +264,7 @@ function NewDiaryForm() {
               <StylePoster style={style} place={placeName} />
             </div>
             <article className="card overflow-hidden">
-              <header className="flex items-stretch bg-ink text-paper">
+              <header className="flex items-stretch bg-slab text-onslab">
                 <div className="slate-stripes w-6 shrink-0" aria-hidden />
                 <p className="title px-3 py-2 text-lg">{STYLE_INFO[style].name} in {placeName}</p>
               </header>
@@ -314,6 +318,18 @@ function NewDiaryForm() {
         )}
       </div>
     </form>
+    {/* Computers have room beside the form: the cover fills in as you choose. The last step has it on the slate. */}
+    {step < 3 && (
+      <aside className="hidden lg:block" aria-hidden>
+        <div className="sticky top-24 mx-auto max-w-72 space-y-4">
+          <div className="rotate-2 shadow-[0_24px_44px_-20px_rgb(0_0_0/0.5)]">
+            <StylePoster style={style} place={placeName} />
+          </div>
+          <p className="text-center text-sm text-slate">{placeName ? `Your cover, so far: ${placeName}` : "Your cover fills in as you choose"}</p>
+        </div>
+      </aside>
+    )}
+    </div>
   );
 }
 
@@ -328,7 +344,7 @@ function StoryChoices({ style, story, onChange }: { style: StoryStyle; story: St
           {CONCEPTS[style].map((c) => (
             <label
               key={c.id}
-              className="block cursor-pointer rounded-md border-2 border-board/50 bg-white p-3 has-[input:checked]:border-ink has-[input:checked]:bg-tape/15 has-[input:checked]:shadow-[inset_4px_0_var(--color-tape)] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ink"
+              className="block cursor-pointer rounded-md border-2 border-board/50 bg-sheet p-3 has-[input:checked]:border-ink has-[input:checked]:bg-tape/15 has-[input:checked]:shadow-[inset_4px_0_var(--color-tape)] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ink"
             >
               <input
                 type="radio"
@@ -361,7 +377,7 @@ function StoryChoices({ style, story, onChange }: { style: StoryStyle; story: St
   );
 }
 
-const CHIP = "btn min-h-10 flex-1 border border-board bg-white px-2 text-sm aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper";
+const CHIP = "btn min-h-10 flex-1 border border-board bg-sheet px-2 text-sm aria-pressed:border-ink aria-pressed:bg-slab aria-pressed:text-onslab";
 /** A row of toggle chips; tapping the chosen one again clears it. */
 function Choice<T extends string>({ label, options, value, set }: { label: string; options: readonly T[]; value?: T; set: (v?: T) => void }) {
   return (
