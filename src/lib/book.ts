@@ -49,7 +49,7 @@ export const PAGE_DESIGNS = [
   { id: "photo", name: "Big photos", hint: "Your photo fills the page, words on top" },
   { id: "polaroid", name: "Polaroid", hint: "Tilted instant photos, handwritten line" },
   { id: "scrapbook", name: "Scrapbook", hint: "Kraft paper, tape, ticket stubs and stamps" },
-  { id: "cinematic", name: "Cinematic", hint: "Dark pages, widescreen photos, subtitles" },
+  { id: "cinematic", name: "Cinematic", hint: "A strip of film, clapperboard and subtitles" },
   { id: "comic", name: "Comic", hint: "Bold panels, speech bubbles, caption boxes" },
 ] as const;
 export type PageDesign = (typeof PAGE_DESIGNS)[number]["id"];

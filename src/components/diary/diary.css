@@ -772,6 +772,10 @@
   font-weight: 700;
 }
 
+.design-polaroid.bk-kind-scene .bk-painting {
+  padding: calc(2 * var(--u));
+}
+
 /* Scrapbook: kraft paper, taped photo, the scene label as a ticket stub, a passport stamp for the stop. */
 .design-scrapbook.book-page {
   --bk-paper: #dcc7a1;
@@ -884,69 +888,151 @@
   overflow-wrap: anywhere;
 }
 
-/* Cinematic: dark pages, a widescreen frame with black bars, white subtitles, credits-style titles. */
+/* Cinematic: every page is a piece of film. Sprocket holes down both sides, a clapperboard with the scene on it,
+   one big frame, yellow film subtitles and movie-poster lettering. Only solid colours and solid stripes here:
+   Safari prints see-through ones as black. */
 .design-cinematic.book-page {
-  --bk-paper: #0e0f12;
-  --bk-ink: #ece8df;
-  --bk-accent: #c9a24a;
-  --bk-accent-text: #d8b866;
-  --bk-title-ink: #fff;
+  --bk-paper: #100e0d;
+  --bk-ink: #f1ebdd;
+  --bk-accent: #e0a63a;
+  --bk-accent-text: #f0bd58;
+  --bk-title-ink: #fff8e7;
+  --bk-title-weight: 800;
+  --bk-title-track: 0.02em;
+  --bk-title: var(--font-cinzel), Georgia, serif;
+  --bk-label: var(--font-archivo-narrow), Arial, sans-serif;
+  --bk-body: var(--font-archivo-narrow), Arial, sans-serif;
+  --bk-sub: var(--font-archivo-narrow), Arial, sans-serif;
   background-image: none;
   background-color: var(--bk-paper);
 }
+/* The sprocket holes: 20 to a page, so they start and end evenly. */
 .design-cinematic.book-page::before,
 .design-cinematic.book-page::after {
-  display: none;
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0 auto 0 calc(2 * var(--u));
+  width: calc(4.4 * var(--u));
+  border: 0;
+  border-radius: 0;
+  opacity: 1;
+  background: repeating-linear-gradient(
+    to bottom,
+    #100e0d 0 calc(1.9 * var(--u)),
+    #f1e8d3 calc(1.9 * var(--u)) calc(5.195 * var(--u)),
+    #100e0d calc(5.195 * var(--u)) calc(7.095 * var(--u))
+  );
+}
+.design-cinematic.book-page::after {
+  inset: 0 calc(2 * var(--u)) 0 auto;
 }
 .design-cinematic.book-page .bk-inner {
   background: none;
   box-shadow: none;
-  inset: calc(8 * var(--u)) calc(6 * var(--u));
+  inset: calc(6 * var(--u)) calc(9.5 * var(--u));
   padding: 0;
-}
-.design-cinematic.bk-kind-scene .bk-inner {
-  justify-content: center;
-  text-align: center;
-}
-.design-cinematic.bk-kind-scene .bk-scene-head {
-  justify-content: center;
-}
-.design-cinematic.bk-kind-scene .bk-sticker {
-  display: none;
 }
 .design-cinematic .bk-title {
   text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
-.design-cinematic.bk-kind-scene .bk-photo {
+.design-cinematic .bk-center .bk-title {
+  font-size: calc(9.5 * var(--u)) !important;
+}
+.design-cinematic .bk-kicker,
+.design-cinematic .bk-credits dt {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+/* The clapperboard: a striped stick on top, the scene written on the board. */
+.design-cinematic .bk-scene-head {
   flex: none;
-  aspect-ratio: 2 / 1;
-  margin-inline: calc(-6 * var(--u));
+  display: block;
+  background: #26221f;
+  border: calc(0.4 * var(--u)) solid #f1e8d3;
+  border-radius: calc(1 * var(--u));
+  overflow: hidden;
+  padding: 0 calc(3.4 * var(--u)) calc(2.6 * var(--u));
+}
+.design-cinematic .bk-scene-head::before {
+  content: "";
+  display: block;
+  height: calc(4.6 * var(--u));
+  margin: 0 calc(-3.4 * var(--u)) calc(2.2 * var(--u));
+  border-bottom: calc(0.4 * var(--u)) solid #f1e8d3;
+  background: repeating-linear-gradient(115deg, #f1e8d3 0 calc(5 * var(--u)), #100e0d calc(5 * var(--u)) calc(10 * var(--u)));
+}
+.design-cinematic .bk-scene-head .bk-title {
+  font-size: calc(6 * var(--u)) !important;
+  margin-top: calc(0.8 * var(--u));
+}
+.design-cinematic .bk-scene-head .bk-sticker {
+  display: none;
+}
+/* The film frame: as tall as the page allows, with the round corners of a camera gate. */
+.design-cinematic.bk-kind-scene .bk-photo {
   border: 0;
-  border-radius: 0;
-  box-shadow: 0 0 0 calc(2.5 * var(--u)) #000;
+  border-radius: calc(2.4 * var(--u));
+  box-shadow: none;
 }
-/* The demo painting fills the widescreen frame instead of floating small in it. */
-.design-cinematic.bk-kind-scene .bk-painting,
-.design-polaroid.bk-kind-scene .bk-painting {
-  padding: calc(2 * var(--u));
+/* A wide photo keeps most of its shape; the page's room goes above and below it evenly. */
+.design-cinematic.bk-wide .bk-photo {
+  flex: 0 1 auto;
+  aspect-ratio: min(var(--bk-ratio), 1.25);
 }
-.design-cinematic.bk-kind-scene .bk-painting img {
-  object-fit: cover;
+.design-cinematic.bk-wide .bk-inner {
+  justify-content: center;
 }
-.design-cinematic.bk-kind-scene .bk-title {
-  font-size: calc(9 * var(--u)) !important;
+/* No photo yet: the painting on light paper, like a storyboard drawing. */
+.design-cinematic.bk-kind-scene .bk-painting {
+  background: #f1e8d3;
+  padding: calc(3 * var(--u)) calc(3 * var(--u)) calc(9 * var(--u));
+}
+.design-cinematic.bk-kind-scene .bk-painting span {
+  background: #26221f;
+}
+.design-cinematic .bk-plate:not(.bk-plate-type) {
+  background: #f1e8d3;
+  color: #26221f;
 }
 .design-cinematic.bk-kind-scene .bk-subtitle {
-  font-size: calc(3.6 * var(--u));
-  color: #fff6d8;
+  font-size: calc(4.6 * var(--u));
+  font-weight: 700;
+  color: #ffe27a;
 }
-.design-cinematic.bk-kind-scene .bk-caption {
-  font-style: italic;
-  opacity: 0.9;
+.design-cinematic .bk-caption {
+  text-align: center;
+  text-wrap: balance;
+  font-size: calc(4.3 * var(--u));
 }
 .design-cinematic .bk-memory {
   margin-inline: auto;
+}
+.design-cinematic .bk-subtitle > span {
+  background: #1b1816 !important;
+}
+.design-cinematic .bk-maplinks {
+  text-align: center;
+}
+/* Part openers: the paintings in a full film frame, like the first shot of a reel. */
+.design-cinematic .bk-chapter-art {
+  width: 100%;
+  max-width: none;
+  height: calc(66 * var(--u));
+  align-items: center;
+  justify-content: center;
+  padding: calc(3 * var(--u));
+  margin-bottom: calc(3 * var(--u));
+  background: #f1e8d3;
+  border-radius: calc(2.4 * var(--u));
+}
+.design-cinematic .bk-chapter-art img {
+  filter: none;
+}
+.design-cinematic .bk-chapter-art[data-count="2"] img {
+  width: calc(38 * var(--u));
+  height: calc(46 * var(--u));
 }
 
 /* Comic: white page with print dots, thick panel borders, a speech bubble and a yellow caption box. */
@@ -1229,11 +1315,14 @@
   border: 2px double #a5452f;
 }
 .design-swatch-cinematic {
-  background: #0e0f12;
+  background: repeating-linear-gradient(to bottom, #100e0d 0 2px, #f1e8d3 2px 6px, #100e0d 6px 8px);
 }
 .design-swatch-cinematic::after {
-  inset: 0.95rem 0;
-  border: 0;
+  inset: 0.3rem 0.45rem;
+  border: 0.3rem solid #100e0d;
+  border-width: 0 0.35rem;
+  outline: 0.35rem solid #100e0d;
+  outline-offset: -1px;
 }
 .design-swatch-comic {
   background: radial-gradient(circle, rgb(0 0 0 / 0.15) 1px, transparent 1.5px) 0 0 / 5px 5px, #fffdf6;
