@@ -33,7 +33,7 @@ Illustrations are made once per city, style and landmark and then reused for eve
 
 - Monthly caps: AI $5, illustrations $15. Past a cap, the AI pauses and ready-made scripts take over.
 - Daily limits per traveller for every paid call, reserved in one locked step so parallel requests can't slip past.
-- New guests: 5 per connection per day and a daily total for the whole site. Share passwords: 10 tries per visitor per link per day.
+- New guests: 30 per connection per day and a daily total for the whole site. Share passwords: 10 tries per visitor per link per day.
 - If the AI service fails 3 times in 3 minutes, the app uses ready-made fallbacks straight away instead of waiting.
 - Cached so they're paid for once: scripts, captions, opening hours (weekly), countries, street paths (30 days), route maps, narration clips and illustrations.
 - No paid firewall (Amplify firewall / WAF): it isn't free tier. The app-level limits above cover the hackathon traffic.
