@@ -37,6 +37,14 @@
   <a href="#roadmap">Roadmap</a>
 </p>
 
+## Test it in 60 seconds
+
+No sign-up, on a phone or a computer.
+
+1. Open the **[sample storybook](https://wanderslate.amplify.app/demo)** and press **Next →** a few times.
+2. Under the book, tap **🎬 Trailer: your trip as a short film**.
+3. Press **▶ Play trailer** and watch the same trip as a 30-second film.
+
 <p align="center">
   <a href="https://wanderslate.amplify.app/demo"><img src="docs/screenshots/00-storybook-open.jpg" alt="The sample Kyoto storybook open at two scenes, with painted frames, stickers and captions" width="100%"></a>
   <br><sub>The sample storybook: Kyoto as a mystery. Click it to turn the pages.</sub>
@@ -88,12 +96,11 @@ Trip photos all look the same: a person, a landmark, a smile, hundreds of times.
 
 ## Try it in two minutes
 
-No sign-up. **Only have 60 seconds? Do step 1.**
+Now make your own trip. Still no sign-up.
 
-1. Open the [sample storybook](https://wanderslate.amplify.app/demo), turn a few pages, then press **▶ Play trailer**.
-2. [Start a trip](https://wanderslate.amplify.app/trips/new): tap **Rome**, press **Next →** until you can pick a film, then **Create trip**.
-3. Check the walk, press **Write my script →** and watch the scenes arrive.
-4. Open a scene and press **Upload from gallery**. The director tells you whether to keep the photo or shoot again.
+1. [Start a trip](https://wanderslate.amplify.app/trips/new): tap **Rome**, press **Next →** until you can pick a film, then **Create trip**.
+2. Check the walk, press **Write my script →** and watch the scenes arrive.
+3. Open a scene and press **Upload from gallery**. The director tells you whether to keep the photo or shoot again.
 
 ## For judges: where to find the proof
 
@@ -177,7 +184,7 @@ Raw results: [`docs/eval/`](docs/eval/).
 | First trip in a new city and style | up to **$0.40**. The paintings are made once, then reused |
 | Monthly caps, for everyone together | **$5** for AI and **$15** for paintings |
 
-Checked against the real AWS bill: [`docs/costs.md`](docs/costs.md).
+AWS costs are checked against the real bill. Paintings are billed by the outside image service: [`docs/costs.md`](docs/costs.md).
 
 ## Privacy, safety and guardrails
 
@@ -194,10 +201,11 @@ You need Node.js 22.12+, the latest AWS CLI v2 (with `aws amplifygen3`), and Doc
 
 ```bash
 npm ci
+mkdir -p .secrets && echo "GOOGLE_CLIENT_SECRET=anything" > .secrets/client_secrets.env
 aws amplifygen3 local run          # database + sign-in in a container, then the app on http://localhost:3000
 ```
 
-With Finch, put `AWS_AMPLIFY_CONTAINER_RUNTIME=finch` in front of the second command. The AI, maps, photos and narration need your own keys: [settings and keys](docs/DETAILS.md#settings-and-keys-envlocal).
+With Finch, put `AWS_AMPLIFY_CONTAINER_RUNTIME=finch` in front of the last command. The placeholder secret only switches off the Google button. The AI, maps, photos and narration need your own keys: [settings and keys](docs/DETAILS.md#settings-and-keys-envlocal).
 
 ## Tests
 
