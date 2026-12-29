@@ -23,3 +23,8 @@ test("homeowner associations and road junctions are not landmarks", () => {
   for (const n of ["Synd Copro du 13 Quai Conti", "Syndicat Copropriété Rue Dauphine", "Condominio Via Roma", "Pom Mahakan Intersection", "Carrefour de Buci", "Bible Society"]) assert.match(n, ORGANISATION_NAME, n);
   for (const n of ["Pont des Arts", "Square Gabriel Pierné", "Conciergerie", "Copper Horse", "Syndney Tower", "Castel Santangelo", "Fushimi Inari Taisha"]) assert.doesNotMatch(n, ORGANISATION_NAME, n);
 });
+
+test("gyms are not landmarks, even when the map files them as temples", () => {
+  for (const n of ["Inch by Inch the Body Temple", "Gold's Gym Colaba", "Fitness First"]) assert.match(n, ORGANISATION_NAME, n);
+  for (const n of ["Man Mo Temple", "Shri Khadadevi Temple", "Gateway of India"]) assert.doesNotMatch(n, ORGANISATION_NAME, n);
+});
