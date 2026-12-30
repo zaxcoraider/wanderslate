@@ -14,6 +14,11 @@
 </p>
 
 <p align="center">
+  <b><a href="https://youtu.be/ANVpdOKDY8k">▶ Watch the demo video (1:45)</a></b> ·
+  <b><a href="https://builder.aws.com/content/3OBuqkGuTbyccjF0n6G6zkNNG4F/wanderslate-your-trip-is-a-movie-and-ai-writes-the-script">Read the article</a></b>
+</p>
+
+<p align="center">
   <a href="#aws-services"><img alt="AWS Amplify Gen 3" src="https://img.shields.io/badge/AWS_Amplify-Gen_3-FF9900?style=flat-square&labelColor=1D2B3A"></a>
   <a href="#does-the-ai-actually-work"><img alt="Amazon Bedrock: Nova 2 Lite" src="https://img.shields.io/badge/Amazon_Bedrock-Nova_2_Lite-FF9900?style=flat-square&labelColor=1D2B3A"></a>
   <a href="docs/proof/"><img alt="Built with the AWS Agent Toolkit Amplify skill" src="https://img.shields.io/badge/Agent_Toolkit-Amplify_skill_proof-FF9900?style=flat-square&labelColor=1D2B3A"></a>
@@ -24,6 +29,7 @@
 
 <p align="center">
   <a href="#the-problem">The problem</a> ·
+  <a href="#the-solution">The solution</a> ·
   <a href="#who-its-for">Who it's for</a> ·
   <a href="#whats-new-here">What's new</a> ·
   <a href="#try-it-in-two-minutes">Try it</a> ·
@@ -36,6 +42,23 @@
   <a href="#run-it-locally">Run it</a> ·
   <a href="#roadmap">Roadmap</a>
 </p>
+
+## The problem
+
+You visit a beautiful place. You stand in front of it, smile, and take a photo. At the next place, you do the same.
+
+You come home with hundreds of photos that all look alike, and you never open them again. A better camera doesn't fix this. **You need a reason to take a different photo.**
+
+## The solution
+
+**Wanderslate turns your trip into a movie, and you play the lead.** You pick a city and a film style, such as mystery or comedy. The app does the rest:
+
+| The problem | How Wanderslate solves it |
+|---|---|
+| You don't know **what** to shoot | It finds real landmarks and writes one story across them |
+| You don't know **how** to pose | A shot card gives you a pose, a camera angle and a line to say |
+| You notice a bad photo **when you're already home** | An AI director checks it on the spot, so you can take it again |
+| Your photos are **never looked at again** | They become a storybook, plus a short trailer made from your photos |
 
 ## Test it in 60 seconds
 
@@ -64,10 +87,6 @@ No sign-up, on a phone or a computer.
 
 Built for the **AWS Amplify your Ideas** competition, category **#personal-expression**.
 
-## The problem
-
-Trip photos all look the same: a person, a landmark, a smile, hundreds of times. Nobody scrolls back through them. People don't need another camera. They need **a reason to take a different photo**.
-
 ## Who it's for
 
 - **Solo travellers** who get the same stiff pose every time they ask a stranger for a photo.
@@ -78,7 +97,6 @@ Trip photos all look the same: a person, a landmark, a smile, hundreds of times.
 
 - **The story comes before the photos.** Photo books start from pictures you already took. Here the script comes first, so you take different ones.
 - **Real places only.** The AI may only write scenes for landmarks that Amazon Location found.
-- **A director on the spot.** You get a note on each photo while you can still retake it.
 - **Your photos stay real.** AI paints the pages around them and never edits a face or a body.
 
 <table>
@@ -108,8 +126,8 @@ Now make your own trip. Still no sign-up.
 |---|---|
 | **Technical innovation and originality** | [What's new](#whats-new-here), [five AWS services in one flow](#aws-services) |
 | **Craft and execution** | [AI results](#does-the-ai-actually-work), [tests](#tests), [guardrails](#privacy-safety-and-guardrails) |
-| **Usefulness and impact** | [The problem](#the-problem), [who it's for](#who-its-for), [cost](#cost) |
-| **Creativity and storytelling** | [The sample storybook and its trailer](https://wanderslate.amplify.app/demo) |
+| **Usefulness and impact** | [The problem](#the-problem), [how we solve it](#the-solution), [who it's for](#who-its-for), [cost](#cost) |
+| **Creativity and storytelling** | [Demo video](https://youtu.be/ANVpdOKDY8k), [article](https://builder.aws.com/content/3OBuqkGuTbyccjF0n6G6zkNNG4F/wanderslate-your-trip-is-a-movie-and-ai-writes-the-script), [sample storybook and trailer](https://wanderslate.amplify.app/demo) |
 | **Built with the Amplify skill** | [Command logs, from the first day to the latest deploy](docs/proof/) |
 
 ## AWS services
